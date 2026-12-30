@@ -1,0 +1,5 @@
+/* Global styles. The design tokens (colors, spacing) arrive with the layout feature. */
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+}
