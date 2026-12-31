@@ -193,6 +193,23 @@ describe('routes: pages', () => {
     expect(signinRedirect).not.toHaveBeenCalled()
   })
 
+  it('shows the error page, not a new login, when even a renewed token is refused', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const signinRedirect = mockSigninRedirect()
+    vi.spyOn(userManager, 'signinSilent').mockResolvedValue(fakeUser())
+    mockApi(() => [401, { code: 'auth.unauthenticated', requestId: 'req-7' }])
+    await logInAs()
+
+    renderAt('/')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server did not accept your login. Try again',
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Error id: req-7')
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled()
+    expect(signinRedirect).not.toHaveBeenCalled()
+  })
+
   it('shows "login failed" when a refused token cannot be renewed and gatekeeper is unreachable', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mockApi(() => [401, { code: 'auth.unauthenticated', requestId: 'req-1' }])

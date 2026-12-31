@@ -210,17 +210,20 @@ describe('api', () => {
     expect(logged).toHaveBeenCalledExactlyOnceWith('Token renewal failed', 'ErrorResponse: invalid_grant')
   })
 
-  it('sends the user to the login when the renewed token is refused too', async () => {
-    vi.spyOn(userManager, 'signinSilent').mockResolvedValue(fakeUser())
+  it('fails without a new login when the renewed token is refused too: it would never end', async () => {
+    const signinSilent = vi.spyOn(userManager, 'signinSilent').mockResolvedValue(fakeUser())
     const signinRedirect = vi.spyOn(userManager, 'signinRedirect').mockResolvedValue()
-    mockFetch(
-      jsonResponse(401, { code: 'auth.unauthenticated' }),
-      jsonResponse(401, { code: 'auth.unauthenticated' }),
+    const fetchMock = mockFetch(
+      jsonResponse(401, { code: 'auth.unauthenticated', requestId: 'req-6' }),
+      jsonResponse(401, { code: 'auth.unauthenticated', requestId: 'req-7' }),
     )
 
-    void api.get('/foods')
+    const error = await apiErrorFrom(api.get('/profile'))
 
-    await waitFor(() => expect(signinRedirect).toHaveBeenCalledOnce())
+    expect(error).toMatchObject({ status: 401, code: 'auth.unauthenticated', requestId: 'req-7' })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(signinSilent).toHaveBeenCalledOnce()
+    expect(signinRedirect).not.toHaveBeenCalled()
   })
 
   it('shares one renewal between calls refused at the same time: a refresh token works only once', async () => {

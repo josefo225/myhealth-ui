@@ -199,7 +199,9 @@ Follow *Login flow (web apps)* and *React setup* in
   request), sends and reads JSON, and turns every error into one `ApiError` (status, `code`,
   `args`, field `errors`, `requestId`).
 - On `401`: renew the login once (`renewLogin`, one renewal shared by calls at the same time, because a
-  refresh token works only once) and repeat the request, then `signinRedirect()`.
+  refresh token works only once) and repeat the request. If the renewal fails, `signinRedirect()`. If it
+  works but the new token is refused too, it is an error like any other (`ErrorPage`), never a new login:
+  gatekeeper's open session would bring the user back at once, and it would never end.
 - On `403` (`auth.forbidden`): show "no access", never a new login.
 - When the backend can't be reached, the `ApiError` has status `0` and the code `network.unavailable`,
   which is ours.

@@ -49,14 +49,14 @@ async function request(
   if (response.status === 401) {
     // The token expired or was refused: renew it once and repeat the request.
     const renewed = await renewLogin()
-    if (renewed) {
-      ;({ response, requestId } = await send(method, path, body, options, renewed.access_token))
-    }
-    if (response.status === 401) {
+    if (!renewed) {
       await login(window.location.pathname + window.location.search)
       // The browser is leaving for gatekeeper's login: this request never ends.
       return new Promise<never>(() => {})
     }
+    // A new token refused too is an error like any other: a new login would come back with the same
+    // kind of token, again and again.
+    ;({ response, requestId } = await send(method, path, body, options, renewed.access_token))
   }
 
   if (!response.ok) {

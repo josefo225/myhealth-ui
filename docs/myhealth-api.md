@@ -45,7 +45,7 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 |---|---|---|---|
 | `request.validation` | 400 | — | Invalid body; see `errors` |
 | `request.invalidSort` | 400 | `property` | Unknown `sort` property |
-| `request.invalid` | 4xx | — | Any other invalid request (malformed JSON, unknown enum value, wrong date, unknown path) |
+| `request.invalid` | 4xx | — | Any other invalid request (malformed JSON, unknown enum value, a decimal in a whole number, wrong date, unknown path) |
 | `auth.unauthenticated` | 401 | — | No valid access token |
 | `auth.forbidden` | 403 | — | The user doesn't have the role `USER` |
 | `profile.notFound` | 404 | `id` | The user has no profile yet: show the form to create it |
@@ -71,6 +71,13 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `food.kcalTooHigh` | 422 | `max`, `unit` | More than `max` kcal per 100 g or ml: probably a typing mistake, or kJ |
 | `food.nutrientsTooHigh` | 422 | `max`, `unit` | Protein + carbohydrates + fat are more than `max` g per 100 g or ml |
 | `food.portionRepeated` | 422 | `name` | Two portions have the same name (ignoring case) |
+| `food.unitInUse` | 422 | `unit` | Some recipe has the food (maybe a hidden recipe), so it stays in `unit` |
+| `food.unknown` | 422 | `foodId` | An ingredient's food doesn't exist or belongs to another user |
+| `recipe.notFound` | 404 | `id` | It doesn't exist or belongs to another user |
+| `recipe.nameTaken` | 422 | `id`, `name`, `active` | The user already has a recipe with that name (ignoring case and accents). If `active` is `false` it is hidden: offer to show it again |
+| `recipe.amountOrPortion` | 422 | `position` | The ingredient in that position (from 0) has both `amount` and `portion`, or neither |
+| `recipe.foodHidden` | 422 | `foodId`, `foodName` | That food is hidden and wasn't in the recipe: show it again first |
+| `recipe.portionUnknown` | 422 | `foodId`, `foodName`, `portion` | The food doesn't have that portion now (it was renamed or removed): let the user choose another one |
 | `usda.notFound` | 404 | `id` | The USDA doesn't have that food, or not with all its values |
 | `usda.unavailable` | 503 | — | The USDA doesn't answer. The user's own list still works |
 | `usda.limit` | 503 | — | Too many searches in the last hour, by all the users together: try again later |
@@ -284,7 +291,7 @@ The user's list: their own foods and the ones they saved from the USDA. A food i
 
 - **The form of a label:** `amount` and `nutrients` are what is printed ("per 30 g: 120 kcal"), without converting.
   `per100` is calculated: show it, never send it.
-- `unit`: `G` or `ML`. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
+- `unit`: `G` or `ML`. It can't change while some recipe has the food. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
 - The four values are required, and 0 is accepted. **Remind the user to type kcal, not kJ**: many labels have both.
 - `name`: up to 200 characters. There is no field for the brand: suggest writing it in the name.
 - `portions`: required, from 0 to 30, in the order to show them. `name` up to 100 characters and `amount` from 0.1 to
@@ -318,6 +325,55 @@ not on every letter (the searches per hour are limited).
   Use `page.totalPages`.
 - **The USDA asks to be named as the source:** show "U.S. Department of Agriculture, FoodData Central" with a link to
   https://fdc.nal.usda.gov.
+
+## Recipes
+
+A dish made of the user's foods. A recipe is hidden, never deleted.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /recipes` | By name, only the ones that aren't hidden, with the values of one serving and without the ingredients. Optional `name` (part of it, ignoring case and accents) and `active=false` (only the hidden ones) |
+| `GET /recipes/{id}` | One recipe, with its ingredients |
+| `POST /recipes` | Creates it (201) |
+| `PUT /recipes/{id}` | Changes everything, with `version` |
+| `PATCH /recipes/{id}/active` | Hides it or shows it again: `{ "active": false, "version": 0 }` |
+
+To save one, each ingredient has `amount` **or** `portion`:
+
+```json
+{ "name": "Toast", "servings": 2,
+  "ingredients": [ { "foodId": 1, "portion": { "name": "1 slice", "quantity": 2 } },
+                   { "foodId": 6, "amount": 10 } ] }
+```
+
+The answer:
+
+```json
+{ "id": 1, "name": "Toast", "servings": 2,
+  "ingredients": [
+    { "food": { "id": 1, "name": "Bread", "unit": "G", "active": true }, "amount": 60.00,
+      "portion": { "name": "1 slice", "quantity": 2.00 },
+      "nutrients": { "kcal": 240.0, "proteinGrams": 6.0, "carbsGrams": 41.0, "fatGrams": 5.0 } },
+    { "food": { "id": 6, "name": "Butter", "unit": "G", "active": true }, "amount": 10.00, "portion": null,
+      "nutrients": { "kcal": 70.0, "proteinGrams": 0.0, "carbsGrams": 0.0, "fatGrams": 8.0 } } ],
+  "total": { "kcal": 310.0, "proteinGrams": 6.0, "carbsGrams": 41.0, "fatGrams": 13.0 },
+  "perServing": { "kcal": 155.0, "proteinGrams": 3.0, "carbsGrams": 20.5, "fatGrams": 6.5 },
+  "active": true, "version": 0 }
+```
+
+- An item of the list has only `id`, `name`, `servings`, `perServing`, `active` and `version`.
+- `name`: up to 200 characters. `servings`: a whole number from 1 to 100.
+- `ingredients`: from 1 to 50, in the order to show them. The same food can be there twice. A `PUT` replaces the whole
+  list. An error's field is, for example, `ingredients[0].portion.quantity`.
+- `amount`: from 0.1 to 5,000, in the food's `unit`. `portion`: the name of one of the food's portions, and a `quantity`
+  from 0.1 to 100. Both with up to 2 decimals.
+- **When editing,** send `portion` back if it isn't `null`, without `amount`. The backend calculates the amount.
+- **If a portion of a food changes,** its recipes keep their amount until they are saved again. A save calculates all the
+  portions again, so tell the user when an amount changed.
+- **A hidden food** (`food.active` is `false`) can stay in the recipe, with another amount too. Mark it, and don't offer
+  hidden foods when adding an ingredient.
+- The values are always calculated from the foods: correcting a food changes its recipes at once. Only the answer is
+  rounded, so the ingredients can add up to a bit more or less than `total`.
 
 ## Goals
 

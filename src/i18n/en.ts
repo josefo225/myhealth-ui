@@ -30,7 +30,9 @@ export const en = {
   'api.request.invalidSort': 'The list cannot be sorted by "{property}". Choose another order.',
   'api.request.invalid':
     'The server did not understand the request. Try again, and if it happens again, report the error id.',
-  'api.auth.unauthenticated': 'Your session has ended. Log in again.',
+  // Shown when even a renewed token is refused: a new login wouldn't help.
+  'api.auth.unauthenticated':
+    'The server did not accept your login. Try again, and if it happens again, report the error id.',
   'api.auth.forbidden': 'Your account does not have access to myhealth. Ask the administrator to grant it.',
   'api.profile.notFound': "You don't have a profile yet. Create it first.",
   'api.profile.exists': 'You already have a profile. Edit it instead of creating another one.',
@@ -65,6 +67,17 @@ export const en = {
   'api.food.nutrientsTooHigh':
     'The protein, carbohydrates and fat add up to more than {max} g per 100 g or ml. Check the numbers.',
   'api.food.portionRepeated': 'Two portions are called "{name}". Change the name of one of them.',
+  'api.food.unitInUse':
+    'This food is in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
+  'api.food.unknown': 'The food of one ingredient does not exist. Remove it and choose another one.',
+  'api.recipe.notFound': 'This recipe does not exist. Go back to your list and choose another one.',
+  'api.recipe.nameTaken':
+    'You already have a recipe called "{name}". Choose another name. If you don\'t see that recipe in your list, it is hidden.',
+  'api.recipe.amountOrPortion': 'One ingredient needs an amount or a portion, and not both. Check them.',
+  'api.recipe.foodHidden':
+    '"{foodName}" is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.recipe.portionUnknown':
+    '"{foodName}" does not have the portion "{portion}" any more. Choose another portion, or type the amount.',
   'api.usda.notFound':
     'The USDA does not have this food, or some of its values are missing. Choose another one.',
   'api.usda.unavailable':
