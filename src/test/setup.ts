@@ -11,6 +11,9 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
   HTMLDialogElement.prototype.close = closeDialog
 }
 
+// jsdom has no layout, so nothing scrolls.
+window.scrollTo = () => {}
+
 function openDialog(this: HTMLDialogElement) {
   this.setAttribute('open', '')
 }

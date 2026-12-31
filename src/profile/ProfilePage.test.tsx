@@ -32,7 +32,11 @@ beforeEach(async () => {
     stored = { ...body, version: (stored?.version ?? -1) + 1 }
     return jsonResponse(200, stored)
   }
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    if (String(url).includes('/weights')) {
+      const page = { size: 20, number: 0, totalElements: 0, totalPages: 0 }
+      return jsonResponse(200, { content: [], page })
+    }
     if (init?.method === 'GET') {
       return stored ? jsonResponse(200, stored) : notFound()
     }
@@ -63,7 +67,7 @@ describe('the first profile', () => {
     stored = null
   })
 
-  it('opens from the home page, creates the profile and goes to Today', async () => {
+  it('opens from the home page, creates the profile and goes to the weights', async () => {
     const router = open('/')
     expect(await screen.findByRole('heading', { level: 1, name: 'Create your profile' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/more/profile')
@@ -75,8 +79,8 @@ describe('the first profile', () => {
     fireEvent.click(option(/^Light movement/))
     fireEvent.click(saveButton())
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
-    expect(screen.getByText('Your profile was created.')).toHaveFocus()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Weight' })).toBeInTheDocument()
+    expect(screen.getByText(/^Your profile was created\./)).toHaveFocus()
     expect(saves).toEqual([
       {
         method: 'POST',
@@ -187,7 +191,9 @@ describe('editing the profile', () => {
     fireEvent.click(saveButton())
 
     await screen.findByRole('alert')
-    expect(birthDate()).toHaveAccessibleDescription('The age must be from 18 to 120 years. Check the date.')
+    expect(birthDate()).toHaveAccessibleDescription(
+      'The age must be from 18 to 120 years. Check the birth date.',
+    )
     expect(birthDate()).toHaveFocus()
     expect(birthDate()).toHaveValue('2020-01-01')
   })

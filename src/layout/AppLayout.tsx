@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigation } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useNavigation } from 'react-router'
 import { LoggedOutPage } from '../auth/LoggedOutPage.tsx'
 import { NoAccessPage } from '../auth/NoAccessPage.tsx'
 import { useAuthUser } from '../auth/useAuthUser.ts'
@@ -12,6 +12,7 @@ import { Loading } from './Loading.tsx'
 /** The app's sections, in the navigation's order. Each one is added with its first page (see CLAUDE.md). */
 const SECTIONS: { to: string; icon: IconName; label: MessageKey }[] = [
   { to: '/', icon: 'home', label: 'nav.today' },
+  { to: '/body', icon: 'body', label: 'nav.body' },
   { to: '/more', icon: 'more', label: 'nav.more' },
 ]
 
@@ -51,6 +52,8 @@ export function AppLayout() {
       <main id="main" tabIndex={-1} className={styles.main}>
         <Outlet />
       </main>
+      {/* A new page opens at its top, and the back button where it was. */}
+      <ScrollRestoration />
     </>
   )
 }

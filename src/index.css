@@ -175,6 +175,19 @@ button.primary:active:not(:disabled),
   border-color: var(--color-primary-active);
 }
 
+/* Takes something away for good; its text always says what. */
+button.danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+button.danger:hover:not(:disabled),
+button.danger:active:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+  border-color: var(--color-danger);
+}
+
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

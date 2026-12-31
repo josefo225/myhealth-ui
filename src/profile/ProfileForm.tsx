@@ -1,15 +1,15 @@
-import { useState } from 'react'
 import { useFetcher } from 'react-router'
-import type { ApiError, ApiFieldError } from '../api/ApiError.ts'
+import type { ApiError } from '../api/ApiError.ts'
 import { ChoiceField } from '../components/ChoiceField.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { Field } from '../components/Field.tsx'
+import { conflictText, formErrorText, readFieldErrors } from '../components/formErrors.ts'
 import page from '../components/Page.module.css'
 import { SaveButton } from '../components/SaveButton.tsx'
 import { SavedMessage } from '../components/SavedMessage.tsx'
 import { UnsavedChanges } from '../components/UnsavedChanges.tsx'
+import { useEdits } from '../components/useEdits.ts'
 import { useFocusError } from '../components/useFocusError.ts'
-import { translateError } from '../i18n/errors.ts'
 import { t } from '../i18n/t.ts'
 import type { profileAction } from './profileRoute.ts'
 import type { Profile } from './types.ts'
@@ -38,54 +38,24 @@ function savedValues(profile: Profile | null): Values {
   }
 }
 
-/** "80,5" is the same as "80.5". */
-function toKey(values: Values): string {
-  return JSON.stringify({ ...values, heightCm: values.heightCm.trim().replace(',', '.') })
-}
-
-/** The API's errors by field. The one of the age comes without a field, but it is the birth date's. */
-function readFieldErrors(error: ApiError | undefined): Partial<Record<string, ApiFieldError>> {
-  return error?.code === 'profile.age'
-    ? { birthDate: { code: error.code, message: error.detail ?? '', args: error.args } }
-    : (error?.fieldErrors ?? {})
-}
-
-function errorText(error: ApiError, changed: boolean): string {
-  if (error.code === 'profile.age') {
-    // The reason is next to the birth date.
-    return t('api.request.validation')
-  }
-  if (error.status === 409 || error.code === 'profile.exists') {
-    // The profile was created or changed somewhere else, or by an earlier try that ended in an error. The
-    // page has just loaded it.
-    return changed ? `${translateError(error)} ${t('form.conflict')}` : t('form.alreadySaved')
-  }
-  return translateError(error)
-}
+const CODE_FIELDS = { 'profile.age': 'birthDate' }
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
   const fetcher = useFetcher<typeof profileAction>()
   const saving = fetcher.state !== 'idle'
   const result = fetcher.data
   const error = result?.status === 'error' ? result.error : undefined
-  const errors = readFieldErrors(error)
+  const errors = readFieldErrors(error, CODE_FIELDS)
   const formRef = useFocusError(result, saving)
 
-  // Only what the user changed: the other fields always show the saved profile, also when it is loaded
-  // again because someone changed it somewhere else.
-  const [edits, setEdits] = useState<Partial<Values>>({})
-  const [seenResult, setSeenResult] = useState(result)
-  if (!saving && result !== seenResult) {
-    setSeenResult(result)
-    if (result?.status === 'saved') {
-      setEdits({})
-    }
-  }
+  const { values, changed, edit } = useEdits(savedValues(profile), result, saving)
 
-  const saved = savedValues(profile)
-  const values = { ...saved, ...edits }
-  const changed = toKey(values) !== toKey(saved)
-  const edit = (name: keyof Values, value: string) => setEdits((previous) => ({ ...previous, [name]: value }))
+  function errorText(shown: ApiError): string {
+    // Created somewhere else, or by an earlier try that ended in an error: the page has just loaded it.
+    return shown.code === 'profile.exists'
+      ? conflictText(shown, changed)
+      : formErrorText(shown, CODE_FIELDS, changed)
+  }
 
   return (
     <>
@@ -134,7 +104,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           onChange={(value) => edit('activityLevel', value)}
           error={errors.activityLevel}
         />
-        {!saving && error && <ErrorMessage error={error} text={errorText(error, changed)} />}
+        {!saving && error && <ErrorMessage error={error} text={errorText(error)} />}
         <SaveButton changed={changed} saving={saving} />
       </fetcher.Form>
     </>

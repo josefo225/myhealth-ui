@@ -8,7 +8,7 @@ test.skip(
   'Changes data: set E2E_TEMPORARY_DATABASE=yes only when the backend uses a temporary, empty database',
 )
 
-test('creates the profile and edits it in the real backend', async ({ page }) => {
+test('creates the profile and a weight, and edits them in the real backend', async ({ page }) => {
   await page.goto('/')
   await logIn(page)
   const create = page.getByRole('heading', { level: 1, name: 'Create your profile' })
@@ -28,12 +28,46 @@ test('creates the profile and edits it in the real backend', async ({ page }) =>
 
   await height.fill('170,5')
   await save.click()
-  await expect(page.getByText('The age must be from 18 to 120 years. Check the date.')).toBeVisible()
+  await expect(page.getByText('The age must be from 18 to 120 years. Check the birth date.')).toBeVisible()
   await expect(birthDate).toBeFocused()
 
   await birthDate.fill('1990-01-15')
   await save.click()
-  await expect(page.getByText('Your profile was created.')).toBeVisible()
+  await expect(page.getByText(/^Your profile was created\./)).toBeVisible()
+
+  // The first weight, and what the API refuses.
+  await page.getByRole('link', { name: 'New weight' }).click()
+  const kilos = page.getByLabel('Weight (kg)')
+  const date = page.getByLabel('Date')
+  const today = await date.inputValue()
+  await kilos.fill('301')
+  await save.click()
+  await expect(page.getByText('Must be 300 or less.')).toBeVisible()
+  await expect(kilos).toBeFocused()
+  await kilos.fill('80,5')
+  await save.click()
+  await expect(page.getByText('The weight was saved.')).toBeFocused()
+  await expect(page.getByRole('row').nth(1)).toHaveText(/80\.527\.7$/)
+
+  // The day is taken: the API's error leads to the weight that has it.
+  await page.getByRole('link', { name: 'New weight' }).click()
+  await kilos.fill('82')
+  await save.click()
+  await expect(date).toBeFocused()
+  await page.getByRole('link', { name: 'Edit the weight of that day' }).click()
+  await page.getByRole('button', { name: 'Leave without saving' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Edit the weight' })).toBeVisible()
+  await expect(kilos).toHaveValue('80.5')
+  await expect(date).toHaveValue(today)
+  await kilos.fill('80')
+  await save.click()
+  await expect(page.getByText('One weight: 80 kg on')).toBeVisible()
+
+  await page.getByRole('row').nth(1).getByRole('link').click()
+  await page.getByRole('button', { name: 'Delete the weight' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete the weight' }).click()
+  await expect(page.getByText('The weight was deleted.')).toBeFocused()
+  await expect(page.getByText('You don’t have any weights yet.')).toBeVisible()
 
   await page.getByRole('link', { name: 'More' }).click()
   await page.getByRole('link', { name: 'Open the profile' }).click()

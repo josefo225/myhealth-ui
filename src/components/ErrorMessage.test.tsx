@@ -14,6 +14,6 @@ it('announces the translated message with the error id', () => {
   render(<ErrorMessage error={error} />)
 
   const alert = screen.getByRole('alert')
-  expect(alert).toHaveTextContent('You already have a weight on 2026-01-05')
+  expect(alert).toHaveTextContent('You already have a weight on 05/01/26')
   expect(alert).toHaveTextContent('Error id: req-123')
 })

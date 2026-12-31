@@ -54,6 +54,12 @@ describe('translateError', () => {
     ).toBe('The target is too low for you. Type 1200 kcal or more.')
   })
 
+  it('shows the days as dd/mm/yy', () => {
+    expect(translateError(apiError({ code: 'weight.futureDate', args: { date: '2027-01-02' } }))).toBe(
+      'The date 02/01/27 is in the future. Choose today or a past day.',
+    )
+  })
+
   it('translates a network failure', () => {
     expect(translateError(apiError({ code: 'network.unavailable' }))).toMatch(/could not be reached/)
   })

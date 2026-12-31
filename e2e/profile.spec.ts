@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { devices } from './devices.ts'
 import { expectToFit } from './expectToFit.ts'
 import { fakeProfile, invented } from './fakeProfile.ts'
+import { fakeWeights } from './fakeWeights.ts'
 import { logIn } from './logIn.ts'
 
 // The backend is a fake inside the browser: these checks never change real data (profileWrites.spec.ts does).
@@ -16,6 +17,7 @@ for (const [device, options] of Object.entries(devices)) {
 
       test('the first profile, after leaving it for later', async ({ page }) => {
         const backend = await fakeProfile(page, null)
+        await fakeWeights(page, [])
         await page.goto('/')
         await logIn(page)
         await expect(page.getByRole('heading', { level: 1, name: 'Create your profile' })).toBeVisible()
@@ -31,8 +33,8 @@ for (const [device, options] of Object.entries(devices)) {
         await page.getByLabel('Light movement').check()
         await page.getByRole('button', { name: 'Save' }).click()
 
-        await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
-        await expect(page.getByText('Your profile was created.')).toBeFocused()
+        await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible()
+        await expect(page.getByText(/^Your profile was created\./)).toBeFocused()
         expect(backend.profile).toEqual({ ...invented, machines: [], tapeMeasures: false })
       })
 
