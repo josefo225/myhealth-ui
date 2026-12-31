@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { reloadAfterAction } from './api/runAction.ts'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { LoginFailedPage } from './auth/LoginFailedPage.tsx'
 import { homeLoader } from './home/homeLoader.ts'
@@ -8,6 +9,8 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { LoadingPage } from './layout/LoadingPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { MorePage } from './more/MorePage.tsx'
+import { ProfilePage } from './profile/ProfilePage.tsx'
+import { profileAction, profileLoader } from './profile/profileRoute.ts'
 
 /** Every route of the app. main.tsx builds the browser router from them; tests use a memory router. */
 export const routes: RouteObject[] = [
@@ -28,6 +31,13 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, loader: homeLoader, element: <HomePage /> },
       { path: 'more', element: <MorePage /> },
+      {
+        path: 'more/profile',
+        loader: profileLoader,
+        action: profileAction,
+        shouldRevalidate: reloadAfterAction,
+        element: <ProfilePage />,
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -6,15 +6,17 @@ import { Icon } from './Icon.tsx'
 
 type ErrorMessageProps = {
   error: ApiError
+  /** Instead of the message of the error's code. */
+  text?: string
 }
 
 /** An API error for the user: the translated message and the request id for support. */
-export function ErrorMessage({ error }: ErrorMessageProps) {
+export function ErrorMessage({ error, text = translateError(error) }: ErrorMessageProps) {
   return (
     <div role="alert" className={styles.error}>
       <Icon name="alert" size={24} />
       <div>
-        <p>{translateError(error)}</p>
+        <p>{text}</p>
         <p className={styles.requestId}>{t('error.id', { id: error.requestId })}</p>
       </div>
     </div>

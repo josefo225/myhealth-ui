@@ -22,6 +22,7 @@
   --color-danger: #f98b8b;
   --color-danger-soft: #33192b;
   --color-focus: #c9ceff;
+  --color-backdrop: rgb(4 4 12 / 70%);
   /* The browser's own bar has this color too: see public/theme.js and index.html. */
   --color-header: #0b0c1a;
 }
@@ -44,6 +45,7 @@
   --color-danger: #b42318;
   --color-danger-soft: #fdeceb;
   --color-focus: #191970;
+  --color-backdrop: rgb(23 24 45 / 50%);
   --color-header: #ffffff;
 }
 
@@ -174,10 +176,32 @@ button:disabled {
   cursor: not-allowed;
 }
 
+input:not([type='radio'], [type='hidden']) {
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+input[type='radio'] {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
 /* Touch screens: controls at least 44px high, so a finger hits them. */
 @media (pointer: coarse) {
   button,
-  .button {
+  .button,
+  input:not([type='radio'], [type='hidden']) {
     min-height: 2.75rem;
   }
 }

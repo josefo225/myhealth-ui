@@ -81,6 +81,11 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `usda.notFound` | 404 | `id` | The USDA doesn't have that food, or not with all its values |
 | `usda.unavailable` | 503 | — | The USDA doesn't answer. The user's own list still works |
 | `usda.limit` | 503 | — | Too many searches in the last hour, by all the users together: try again later |
+| `exercise.levelUnknown` | 422 | `exercise` | That exercise doesn't have that level |
+| `exercise.futureDate` | 422 | `date` | The date is in the future |
+| `exercise.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
+| `exercise.profileMissing` | 422 | — | Create the profile first |
+| `exercise.weightMissing` | 422 | `date` | There is no weight up to that date: record one first |
 | `goal.notFound` | 404 | `id` | The user has no goal yet |
 | `goal.profileMissing` | 422 | — | Create the profile first |
 | `goal.weightMissing` | 422 | — | Record a weight first |
@@ -374,6 +379,63 @@ The answer:
   hidden foods when adding an ingredient.
 - The values are always calculated from the foods: correcting a food changes its recipes at once. Only the answer is
   rounded, so the ingredients can add up to a bit more or less than `total`.
+
+## Exercises
+
+A fixed list of exercises, each with its levels. It is the same for every user and only changes with a new version of
+the backend.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /exercises` | The exercises and their levels, in the order to show them, and the source to cite. Without pages |
+| `GET /exercises/estimate?exercise=RUNNING&level=KMH_10&minutes=30&date=2026-01-10` | Calculates the calories. Saves nothing. The four parameters are required |
+
+```json
+{ "source": { "name": "2024 Adult Compendium of Physical Activities",
+              "url": "https://pacompendium.com/adult-compendium/" },
+  "exercises": [ { "exercise": "WALKING", "levels": [ { "name": "SLOW", "met": 2.8, "code": "17152" } ] } ] }
+```
+
+```json
+{ "exercise": "RUNNING", "level": "KMH_10", "minutes": 30, "date": "2026-01-10", "kcal": 332, "kilos": 80.00,
+  "weightDate": "2026-01-05", "outsideStudyAge": false }
+```
+
+- **Translate the names,** and show what each level means (the table below). The same level name can mean another thing
+  in another exercise. When the only level is `GENERAL`, don't ask for the level.
+- `minutes`: a whole number from 1 to 600. `date`: the day of the exercise, never in the future. An unknown
+  `exercise` or wrong `minutes` give a 400 `request.invalid`.
+- `kcal` is only what the exercise **adds** to resting, so it is lower than in other apps. It is an estimate: say it.
+- It uses the last weight up to `date`. Show `weightDate`, so the user notices if it is old.
+- `outsideStudyAge`: the user was younger than 19 or older than 59 that day. Say that the number is less reliable.
+- **How to cite:** show `source.name` with a link to `source.url` where the exercises are. The Compendium asks not to
+  change its values: show `met` as it arrives. `code` is the activity's number there.
+
+| `exercise` | Levels |
+|---|---|
+| `WALKING` | `SLOW`: 3.2 to 3.9 km/h<br>`NORMAL`: 4.5 to 5.5 km/h<br>`FAST`: 5.6 to 6.3 km/h<br>`VERY_FAST`: 6.4 to 7.1 km/h<br>`UPHILL`: A slope of 1 to 5%, without a load |
+| `HIKING` | `GENERAL`: Fields and hills, normal pace, without a load |
+| `RUNNING` | `JOGGING`: At the user's own pace<br>`KMH_8`: 8 km/h<br>`KMH_9`: 9 km/h<br>`KMH_10`: 10 km/h<br>`KMH_11`: 11 km/h<br>`KMH_12`: 12 km/h<br>`KMH_13`: 13 km/h |
+| `CYCLING` | `EASY`: Less than 16 km/h<br>`LIGHT`: 16 to 19 km/h<br>`MODERATE`: 19 to 22 km/h<br>`FAST`: 22.5 to 25.5 km/h<br>`MOUNTAIN`: Mountain bike |
+| `STATIONARY_BIKE` | `LIGHT`: About 50 watts<br>`MODERATE`: About 60 watts<br>`HARD`: 200 to 229 watts<br>`SPINNING_CLASS`: A class |
+| `ELLIPTICAL` | `MODERATE`: Moderate effort<br>`HARD`: Vigorous effort |
+| `ROWING_MACHINE` | `MODERATE`: Less than 100 watts<br>`HARD`: 100 to 149 watts |
+| `STAIR_MACHINE` | `GENERAL`: Any pace |
+| `STRENGTH_TRAINING` | `NORMAL`: Several exercises, 8 to 15 repetitions<br>`HARD`: Powerlifting or bodybuilding, vigorous effort |
+| `BODYWEIGHT_EXERCISES` | `LIGHT`: Crunches, plank<br>`MODERATE`: Push-ups, pull-ups, lunges<br>`HARD`: The same with vigorous effort, burpees, jumping jacks |
+| `CIRCUIT_TRAINING` | `LIGHT`: Light effort<br>`MODERATE`: Moderate effort |
+| `HIIT` | `MODERATE`: Moderate effort<br>`HARD`: Vigorous effort: burpees, squat jumps, Tabata |
+| `JUMP_ROPE` | `GENERAL`: Any pace |
+| `AEROBICS` | `LOW_IMPACT`: Without jumps<br>`HIGH_IMPACT`: With jumps |
+| `ZUMBA` | `GENERAL`: A class |
+| `PILATES` | `GENERAL`: Any kind |
+| `YOGA` | `HATHA`: Slow, holding the poses<br>`POWER`: Faster and harder |
+| `STRETCHING` | `GENERAL`: Mild |
+| `SWIMMING` | `SLOW`: Freestyle, slow<br>`FAST`: Freestyle, vigorous effort |
+| `SOCCER` | `CASUAL`: For fun<br>`COMPETITIVE`: A competition |
+| `BASKETBALL` | `CASUAL`: Without a game<br>`GAME`: A game |
+| `TENNIS` | `DOUBLES`: Two against two<br>`SINGLES`: One against one |
+| `BOXING` | `PUNCHING_BAG`: Punching bag<br>`SPARRING`: Against another person |
 
 ## Goals
 

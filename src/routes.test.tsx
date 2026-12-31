@@ -111,16 +111,13 @@ describe('routes: login failure', () => {
 })
 
 describe('routes: pages', () => {
-  it.each([
-    [200, { heightCm: 175.5 }, 'Your profile is ready'],
-    [404, { code: 'profile.notFound', requestId: 'req-1' }, 'You don’t have a profile yet'],
-  ])('home: a %i for the profile', async (status, body, text) => {
-    const fetchMock = mockApi(() => [status, body])
+  it('home: says that the profile is ready', async () => {
+    const fetchMock = mockApi(() => [200, { heightCm: 175.5 }])
     await logInAs()
 
     renderAt('/')
 
-    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(await screen.findByText('Your profile is ready')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       'http://myhealth.test/api/v1/profile',
       expect.anything(),

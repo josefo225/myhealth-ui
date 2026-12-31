@@ -3,10 +3,10 @@ import { logIn } from './logIn.ts'
 
 // Against the real backend. It never changes data: what the page must say depends on the account.
 const backend = 'http://localhost:8083'
-const ready = 'Your profile is ready'
-const missing = 'You don’t have a profile yet'
+const today = { level: 1, name: 'Today' }
+const createProfile = { level: 1, name: 'Create your profile' }
 
-test('the home page says whether the user has a profile, as the backend answers', async ({ page }) => {
+test('the app opens Today with a profile, and the form to create it without one', async ({ page }) => {
   const answer = page.waitForResponse(
     (response) => response.url() === `${backend}/api/v1/profile` && response.request().method() === 'GET',
   )
@@ -15,7 +15,7 @@ test('the home page says whether the user has a profile, as the backend answers'
 
   const status = (await answer).status()
   expect([200, 404]).toContain(status)
-  await expect(page.getByText(status === 200 ? ready : missing)).toBeVisible()
+  await expect(page.getByRole('heading', status === 200 ? today : createProfile)).toBeVisible()
 })
 
 test('the home page says that the backend cannot be reached, and can try again', async ({ page }) => {
@@ -28,5 +28,5 @@ test('the home page says that the backend cannot be reached, and can try again',
 
   await page.unroute(`${backend}/**`)
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByText(ready).or(page.getByText(missing))).toBeVisible()
+  await expect(page.getByRole('heading', today).or(page.getByRole('heading', createProfile))).toBeVisible()
 })

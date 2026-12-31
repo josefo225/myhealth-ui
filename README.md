@@ -9,8 +9,8 @@ The data and every calculation live in the backend, [myhealth-be](https://github
 Users log in through [gatekeeper](https://github.com/josefo225/gatekeeper), the identity service shared by
 the owner's apps.
 
-**Status:** the project setup, the login, the connection with the backend and the layout are done. After
-logging in, the app shows whether the user already has a profile, and a *More* page with the theme (dark or
+**Status:** the project setup, the login, the connection with the backend, the layout and the profile are
+done. After the first login, the app asks for the profile. The *More* page has the profile, the theme (dark or
 light), the account and the logout.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
@@ -71,17 +71,25 @@ npm run build         # type check and production build into dist/
 
 ## Browser checks
 
-`npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local gatekeeper
-and backend: login, reload without the password, logout, a login that fails, the home page with the
-backend's answer and without the backend, and the navigation and both themes at phone and computer width. They don't change any data. The command starts the dev server if it
-isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
-the environment (never in a file):
+`npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local
+gatekeeper and backend: login, reload without the password, logout, a login that fails, the home page with
+the backend's answer and without the backend, the navigation and both themes at phone and computer width,
+and the profile's form with invented answers. They don't change any data. The command starts the dev server
+if it isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth,
+given only in the environment (never in a file):
 
 ```powershell
 $env:E2E_USER_EMAIL = 'you@example.com'; $env:E2E_USER_PASSWORD = '…'; npm run e2e
 ```
 
 Once per machine: `npx playwright install chromium`.
+
+`e2e/profileWrites.spec.ts` is the only file that **changes data in the backend**, so it is skipped by default.
+Run it only when the backend on 8083 uses a temporary, empty database:
+
+```powershell
+$env:E2E_TEMPORARY_DATABASE = 'yes'; npm run e2e -- profileWrites
+```
 
 ## Deploy
 

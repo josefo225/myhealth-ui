@@ -1,3 +1,4 @@
+import type { ShouldRevalidateFunctionArgs } from 'react-router'
 import { ApiError } from './ApiError.ts'
 
 /** What an action returns to its form: the saved data, or an error the user can fix. */
@@ -23,4 +24,13 @@ export async function runAction<T>(call: () => Promise<T>): Promise<ActionResult
     }
     throw error
   }
+}
+
+/**
+ * The `shouldRevalidate` of every page with a form. When the backend can't be reached, loading the page's
+ * data again would fail too, and the error page would replace the form with what the user typed.
+ */
+export function reloadAfterAction({ actionResult, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  const unreachable = actionResult?.error instanceof ApiError && actionResult.error.status === 0
+  return defaultShouldRevalidate && !unreachable
 }

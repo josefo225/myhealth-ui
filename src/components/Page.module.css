@@ -1,0 +1,19 @@
+/* The pieces the pages share. */
+
+/* A section of a page. */
+.card {
+  max-width: 36rem;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* A form with one field per line. */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
