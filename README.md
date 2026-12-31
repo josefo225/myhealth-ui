@@ -9,11 +9,12 @@ The data and every calculation live in the backend, [myhealth-be](https://github
 Users log in through [gatekeeper](https://github.com/josefo225/gatekeeper), the identity service shared by
 the owner's apps.
 
-**Status:** the project setup and the login are done. After logging in, the app shows its name, the user's
-name and a button to log out, and nothing else yet.
+**Status:** the project setup, the login and the connection with the backend are done. After logging in, the
+app shows the user's name and whether they already have a profile, and nothing else yet.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
+- [docs/myhealth-api.md](docs/myhealth-api.md): the backend's API contract (a copy of its `FRONTEND.md`).
 
 ## Stack
 
@@ -22,16 +23,17 @@ name and a button to log out, and nothing else yet.
 | Language and UI | React 19 + TypeScript (strict), built with Vite |
 | Routing | React Router (data mode) |
 | Login | `oidc-client-ts` (authorization code + PKCE), with the tokens only in memory |
+| API | the browser's `fetch`, through one small module |
 | Styling | plain CSS |
 | Tests | Vitest + React Testing Library (unit), Playwright (browser checks) |
 | Lint and format | oxlint, Prettier |
 
 ## Run locally
 
-Needs Node 22.22 or later (the active LTS is recommended) and Docker, for gatekeeper.
+Needs Node 22.22 or later (the active LTS is recommended) and Docker, for gatekeeper and the backend.
 
-1. Start gatekeeper: `docker compose up -d --build` in its repository. It answers on
-   `http://localhost:8081`. The app doesn't call the myhealth backend yet.
+1. Start gatekeeper and then the backend: `docker compose up -d --build` in each repository. They answer on
+   `http://localhost:8081` and `http://localhost:8083`.
 2. Once: register the app (see *Deploy*, with the local addresses). Then sign up on gatekeeper's page, and
    an admin grants the user access to `myhealth` with the role `USER`.
 3. Install and start the app:
@@ -68,9 +70,10 @@ npm run build         # type check and production build into dist/
 
 ## Browser checks
 
-`npm run e2e` runs the Playwright checks in `e2e/` (login, reload without the password, logout, and a login
-that fails) in Playwright's own Chromium, against the local gatekeeper. It starts the dev server if it isn't
-running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
+`npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local gatekeeper
+and backend: login, reload without the password, logout, a login that fails, and the home page with the
+backend's answer and without the backend. They don't change any data. The command starts the dev server if it
+isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
 the environment (never in a file):
 
 ```powershell

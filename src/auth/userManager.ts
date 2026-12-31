@@ -1,6 +1,8 @@
 import { jwtDecode } from 'jwt-decode'
 import { InMemoryWebStorage, UserManager, WebStorageStateStore, type User } from 'oidc-client-ts'
 import { config } from '../config.ts'
+import { logError } from './logError.ts'
+import { LoginError } from './LoginError.ts'
 
 /**
  * The app's one UserManager (gatekeeper's INTEGRATION.md, React setup). Tokens live only in memory:
@@ -58,9 +60,43 @@ export function hasUserRole(user: User): boolean {
   }
 }
 
-/** Sends the browser to gatekeeper's login, coming back to `returnTo` (a path in this app). */
-export function login(returnTo: string): Promise<void> {
-  return userManager.signinRedirect({ state: returnTo })
+/**
+ * Sends the browser to gatekeeper's login, coming back to `returnTo` (a path in this app). Fails with
+ * a LoginError.
+ */
+export async function login(returnTo: string): Promise<void> {
+  try {
+    await userManager.signinRedirect({ state: returnTo })
+  } catch (error) {
+    throw new LoginError(error)
+  }
+}
+
+let renewal: Promise<User | null> | null = null
+
+/**
+ * Renews the tokens with the refresh token; null if it can't. A refresh token works only once, so calls
+ * at the same time share one renewal.
+ */
+export function renewLogin(): Promise<User | null> {
+  renewal ??= renew().finally(() => {
+    renewal = null
+  })
+  return renewal
+}
+
+async function renew(): Promise<User | null> {
+  const user = await userManager.getUser()
+  if (!user?.refresh_token) {
+    // Without a refresh token, signinSilent would open gatekeeper in an iframe.
+    return null
+  }
+  try {
+    return await userManager.signinSilent()
+  } catch (error) {
+    logError('Token renewal failed', error)
+    return null
+  }
 }
 
 /** Revokes the tokens, ends gatekeeper's session and comes back to this app's home page. */

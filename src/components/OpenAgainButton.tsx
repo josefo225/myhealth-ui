@@ -1,15 +1,15 @@
 import { useLocation, useNavigate, useNavigation } from 'react-router'
-import { safeReturnPath } from './authRoutes.ts'
+import { safeReturnPath } from '../auth/authRoutes.ts'
 
-type LoginButtonProps = {
+type OpenAgainButtonProps = {
   text: string
 }
 
 /**
- * Starts a new login by opening the current page again: requireLogin sends the browser to gatekeeper,
- * and a failure shows LoginFailedPage. On /callback it opens the home page: a code works only once.
+ * Opens the current page again ("Try again", "Log in"): requireLogin starts a new login if there is no
+ * user, and the page's loader runs again. On /callback it opens the home page: a code works only once.
  */
-export function LoginButton({ text }: LoginButtonProps) {
+export function OpenAgainButton({ text }: OpenAgainButtonProps) {
   const location = useLocation()
   const navigate = useNavigate()
   const navigation = useNavigation()

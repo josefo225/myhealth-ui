@@ -3,6 +3,9 @@ export const en = {
   'app.name': 'myhealth',
   'app.loading': 'Loading…',
 
+  'home.profile.ready': 'Your profile is ready',
+  'home.profile.missing': "You don't have a profile yet",
+
   'auth.login': 'Log in',
   'auth.logout': 'Log out',
   'auth.logout.failed': 'You are still logged in: the logout could not be completed. Try again.',
@@ -13,5 +16,97 @@ export const en = {
     'The account {email} does not have access to myhealth yet. Ask the administrator to grant it, or log out and use another account.',
   'auth.loginFailed.title': 'Login failed',
   'auth.loginFailed.text': 'The login could not be completed. Try again in a moment.',
-  'auth.loginFailed.tryAgain': 'Try again',
+
+  'error.title': 'Something went wrong',
+  'error.page': 'The page could not be shown. Try again.',
+  'error.tryAgain': 'Try again',
+  'error.id': 'Error id: {id}',
+  'error.notFound.title': 'Page not found',
+  'error.notFound.text': 'There is no page at this address.',
+  'error.home': 'Go to the home page',
+
+  // The API's error codes (docs/myhealth-api.md, Errors), by `code`.
+  'api.request.validation': 'Some fields are not valid. Check the messages next to them.',
+  'api.request.invalidSort': 'The list cannot be sorted by "{property}". Choose another order.',
+  'api.request.invalid':
+    'The server did not understand the request. Try again, and if it happens again, report the error id.',
+  // Shown when even a renewed token is refused: a new login wouldn't help.
+  'api.auth.unauthenticated':
+    'The server did not accept your login. Try again, and if it happens again, report the error id.',
+  'api.auth.forbidden': 'Your account does not have access to myhealth. Ask the administrator to grant it.',
+  'api.profile.notFound': "You don't have a profile yet. Create it first.",
+  'api.profile.exists': 'You already have a profile. Edit it instead of creating another one.',
+  'api.profile.age': 'The age must be from {min} to {max} years. Check the birth date.',
+  'api.weight.notFound': 'This weight does not exist. It may have been deleted.',
+  'api.weight.dateTaken': 'You already have a weight on {date}. Edit that one, or choose another day.',
+  'api.weight.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.weight.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.weight.fatMissing': 'Type the fat, in kilos or as a percentage.',
+  'api.weight.partTooHeavy':
+    'One of the values of the machine weighs more than your whole body ({max} kg). Check them.',
+  'api.skinfold.notFound': 'This skinfold record does not exist. It may have been deleted.',
+  'api.skinfold.dateTaken': 'You already have skinfolds on {date}. Edit that record, or choose another day.',
+  'api.skinfold.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.skinfold.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.skinfold.profileMissing': 'Create your profile first. It is needed to calculate the results.',
+  'api.skinfold.foldsMissing': 'Some skinfolds are missing. Type all the ones that one method needs.',
+  'api.tapeMeasure.notFound': 'This tape measure record does not exist. It may have been deleted.',
+  'api.tapeMeasure.dateTaken':
+    'You already have tape measures on {date}. Edit that record, or choose another day.',
+  'api.tapeMeasure.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.tapeMeasure.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.tapeMeasure.empty': 'Type at least one measure.',
+  'api.food.notFound': 'This food does not exist. Go back to your list and choose another one.',
+  'api.food.nameTaken':
+    'You already have a food called "{name}". Choose another name. If you don\'t see that food in your list, it is hidden.',
+  'api.food.usdaTaken':
+    'You already saved this food as "{name}". If you don\'t see it in your list, it is hidden: show it again.',
+  'api.food.usdaValues': 'This food comes from the USDA. You can only change its name and its portions.',
+  'api.food.kcalTooHigh':
+    'That is more than {max} kcal per 100 g or ml. Check the numbers, and that they are kcal and not kJ.',
+  'api.food.nutrientsTooHigh':
+    'The protein, carbohydrates and fat add up to more than {max} g per 100 g or ml. Check the numbers.',
+  'api.food.portionRepeated': 'Two portions are called "{name}". Change the name of one of them.',
+  'api.food.unitInUse':
+    'This food is in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
+  'api.food.unknown': 'The food of one ingredient does not exist. Remove it and choose another one.',
+  'api.recipe.notFound': 'This recipe does not exist. Go back to your list and choose another one.',
+  'api.recipe.nameTaken':
+    'You already have a recipe called "{name}". Choose another name. If you don\'t see that recipe in your list, it is hidden.',
+  'api.recipe.amountOrPortion': 'One ingredient needs an amount or a portion, and not both. Check them.',
+  'api.recipe.foodHidden':
+    '"{foodName}" is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.recipe.portionUnknown':
+    '"{foodName}" does not have the portion "{portion}" any more. Choose another portion, or type the amount.',
+  'api.usda.notFound':
+    'The USDA does not have this food, or some of its values are missing. Choose another one.',
+  'api.usda.unavailable':
+    'The USDA does not answer now. Try again later. You can still use the foods in your list.',
+  'api.usda.limit':
+    'There were too many USDA searches in the last hour. Try again later. You can still use the foods in your list.',
+  'api.goal.notFound': "You don't have a goal yet. Create it first.",
+  'api.goal.profileMissing': 'Create your profile first. It is needed to calculate the target.',
+  'api.goal.weightMissing': 'Record your weight first. It is needed to calculate the target.',
+  'api.goal.speedNotAllowed': 'A goal to maintain the weight has no speed. Remove the speed.',
+  'api.goal.targetTooLow': 'The target is too low for you. Type {min} kcal or more.',
+  'api.goal.startDateNotToday': 'A goal must start today, not on {startDate}. Check the date of your device.',
+  'api.goal.beforeCurrent':
+    'Your current goal starts on {currentStartDate}. Wait until that day to change it.',
+  'api.conflict.version': 'This was changed somewhere else. Check the latest data and try again.',
+  'api.conflict.data':
+    'This was already saved, or it conflicts with other data. Check the latest data before trying again.',
+  'api.server.error': 'The server had an unexpected error. Try again later.',
+  // Not from the backend: the request did not reach it.
+  'api.network.unavailable': 'The server could not be reached. Check your connection and try again.',
+
+  // The rules of the field errors in `request.validation`.
+  'field.NotNull': 'Required.',
+  'field.NotBlank': 'Required.',
+  // For the length of a text and for the number of elements of a list.
+  'field.Size': 'Too short or too long: from {min} to {max} allowed.',
+  'field.DecimalMin': 'Must be {value} or more.',
+  'field.DecimalMax': 'Must be {value} or less.',
+  'field.Min': 'Must be {value} or more.',
+  'field.Max': 'Must be {value} or less.',
+  'field.Digits': 'At most {integer} digits before the decimal point and {fraction} after it.',
 }

@@ -8,15 +8,18 @@ login page (authorization code + PKCE) and calls the backend's API (`/api/v1/**`
 token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
-something different, this file wins. **Only the project setup and the login exist today:** the sections
-about API calls, forms and deployment say how those features will be built. When one needs a piece
+something different, this file wins. **Only the project setup, the login and
+the API module exist today:** the sections about forms, pages and deployment say how those features will be
+built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
 ## Contracts (read before a feature)
 
-- **The backend's:** `../myhealth-be/FRONTEND.md`, which starts with its first endpoint. This repository
-  keeps a copy in `docs/`, refreshed in the same change that uses it.
+- **The backend's:** `../myhealth-be/FRONTEND.md`. This repository keeps an exact copy in
+  `docs/myhealth-api.md`, refreshed from the backend's `main` in the same change that uses it:
+  `git -C ../myhealth-be show main:FRONTEND.md` (never from its working tree, which can be on another
+  branch). A unit test fails until every code of the new copy has its text in `src/i18n/en.ts`.
 - **The login's:** `../../gatekeeper/gatekeeper-be/INTEGRATION.md`.
 - This repository never changes the backend or gatekeeper. If the UI needs something the API
   doesn't offer (an endpoint, a field, a setting, a calculated value), stop and tell the owner:
@@ -142,7 +145,7 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
 ### General
 
 - **Language:** everything in code is English (names, comments, file names). Texts shown to the user come
-  from `src/i18n/en.ts`, through `t()`. The error codes are added with *API module and errors*.
+  from `src/i18n/en.ts`, through `t()`.
 - **Ports (local):** the web app runs on **exactly `http://localhost:5175`** (`strictPort: true`), because
   gatekeeper's redirect URIs and the CORS settings only accept that address. The backend runs on
   `8083`, gatekeeper on `8081`.
@@ -177,10 +180,9 @@ Follow *Login flow (web apps)* and *React setup* in
   callback returns to that path only after `safeReturnPath` checks it is a path inside the
   app: the state must never become an open redirect.
 - **A login that fails** (gatekeeper unreachable, an error on `/callback`) shows "login failed"
-  (`LoginFailedPage`, the `errorElement`). "Try again" opens the page again, so `requireLogin` starts a
+  (`LoginFailedPage`). "Try again" (`OpenAgainButton`) opens the page again, so `requireLogin` starts a
   new login; from `/callback` it opens the home page, because a code works only once. The app never
   retries by itself.
-- **An address without a page opens the home page**, until a feature adds a "not found" page.
 - **The `USER` role:** the UI checks the access token's `roles` contains `USER` (decoded with
   `jwt-decode`, **only for display**) and otherwise shows "no access" with a logout button.
   The backend enforces it (`403 auth.forbidden`); on a `403` never send the user to log in
@@ -196,12 +198,17 @@ Follow *Login flow (web apps)* and *React setup* in
   `Authorization: Bearer <access token>` and an `X-Request-Id` (a `crypto.randomUUID()` per
   request), sends and reads JSON, and turns every error into one `ApiError` (status, `code`,
   `args`, field `errors`, `requestId`).
-- On `401`: try `signinSilent()` once and repeat the request, then `signinRedirect()`.
-- On `403` (`auth.forbidden`): show "no access".
+- On `401`: renew the login once (`renewLogin`, one renewal shared by calls at the same time, because a
+  refresh token works only once) and repeat the request. If the renewal fails, `signinRedirect()`. If it
+  works but the new token is refused too, it is an error like any other (`ErrorPage`), never a new login:
+  gatekeeper's open session would bring the user back at once, and it would never end.
+- On `403` (`auth.forbidden`): show "no access", never a new login.
+- When the backend can't be reached, the `ApiError` has status `0` and the code `network.unavailable`,
+  which is ours.
 - **Updates send back the `version`** they loaded. On `409` (`conflict.version`, `conflict.data`): tell
   the user the data changed, reload it and let them retry.
-- **Creating something that can't be duplicated** sends an `Idempotency-Key` (a UUID made once per user
-  action and reused in every retry), when the API contract asks for it.
+- No `Idempotency-Key` and no file uploads: this backend doesn't use them. The same request sent twice gets
+  a `409 conflict.data`.
 - Paged lists send `page`, `size` (max 100), `sort` and filters as query parameters and read
   `{ content, page: { size, number, totalElements, totalPages } }`.
 - The UI **doesn't second-guess** the backend's rules: it shows what the API returns and lets the API
@@ -215,12 +222,13 @@ Follow *Login flow (web apps)* and *React setup* in
 ### Errors and translation
 
 - The backend writes English only; **the UI translates every message by its `code`**
-  (`food.notFound`, `food.unknown`, field codes `NotBlank`, `Size`, `Digits`
+  (`food.notFound`, `goal.targetTooLow`, field codes `NotBlank`, `Size`, `Digits`
   with `args`), never by parsing `detail`. `detail` is only a fallback for an unknown code
   (also logged to the console with the code).
 - Translations: one plain TypeScript object per language in `src/i18n/` (key → message with
   `{arg}` placeholders) and one small `t(key, args)` function. No i18n library. Every error
-  code in the API contract's table has a message.
+  code and field rule in the API contract's tables has a message, checked by a unit test that reads
+  `docs/myhealth-api.md`. The texts are in simple words and tell the user what to do.
 - Field errors (`request.validation`) are shown next to their field.
 - Every error message shown includes the **request id** ("Error id: …") for support.
 - User data (the names of foods and exercises) is never translated.
@@ -288,6 +296,10 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   action.
 - Errors a page can't handle (404, 500) go to the route's `errorElement`; errors the user can
   fix (validation, 409, 422) are returned by the action and shown in the form.
+- **`ErrorPage` is the `errorElement` of every page** and chooses by the error: a `LoginError` (the login
+  can't start) shows "login failed", a session that ended "logged out", a `403` "no access", and anything
+  else the translated message with "Try again", which loads the same page again. An address without a page
+  shows `NotFoundPage`.
 - **The pattern every page follows** (as in mybudget-ui):
   - Loaders call `api.get<T>(path, { query, signal: request.signal })` and return the data; an
     `ApiError` they throw goes to the route's `errorElement` (`ErrorPage`).

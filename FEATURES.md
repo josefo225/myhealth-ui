@@ -23,7 +23,7 @@ together with the weight, if the diet needs a change.
       its own session.
 - [x] **Login and logout:** through gatekeeper's page, with the tokens only in memory, a "no access" page
       and a browser check.
-- [ ] **API module and errors:** one module for every call, and every error translated by its code. The
+- [x] **API module and errors:** one module for every call, and every error translated by its code. The
       texts are in English, ready to be translated.
 - [ ] **Layout and navigation:** phone first, and comfortable on the computer. Dark and light themes, with
       MidnightBlue as the main color.

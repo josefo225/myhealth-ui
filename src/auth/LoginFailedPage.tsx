@@ -3,7 +3,7 @@ import { useRouteError } from 'react-router'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import { logError } from './logError.ts'
-import { LoginButton } from './LoginButton.tsx'
+import { OpenAgainButton } from '../components/OpenAgainButton.tsx'
 
 /**
  * The errorElement of the login: gatekeeper can't be reached, or the callback failed. Only the user
@@ -21,7 +21,7 @@ export function LoginFailedPage() {
       <title>{pageTitle(t('auth.loginFailed.title'))}</title>
       <h1>{t('auth.loginFailed.title')}</h1>
       <p>{t('auth.loginFailed.text')}</p>
-      <LoginButton text={t('auth.loginFailed.tryAgain')} />
+      <OpenAgainButton text={t('error.tryAgain')} />
     </main>
   )
 }

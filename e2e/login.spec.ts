@@ -1,23 +1,15 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { gatekeeper, gatekeeperLogin, logIn } from './logIn.ts'
 
-// A local account with the USER role in myhealth, from the environment only: never written in a
-// file or logged.
-const email = process.env.E2E_USER_EMAIL ?? ''
-const password = process.env.E2E_USER_PASSWORD ?? ''
-
-const gatekeeper = 'http://localhost:8081'
-const gatekeeperLogin = `${gatekeeper}/login`
 const appHome = 'http://localhost:5175/'
 
-async function logIn(page: Page) {
-  expect(email && password, 'Set E2E_USER_EMAIL and E2E_USER_PASSWORD (a local myhealth user)').toBeTruthy()
-  await expect(page).toHaveURL(gatekeeperLogin)
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Log in' }).click()
-}
-
 test('a user logs in through gatekeeper, stays logged in after a reload and logs out', async ({ page }) => {
+  // These checks are about gatekeeper: the home page's only call gets a fixed answer (home.spec.ts uses
+  // the real backend).
+  await page.route('http://localhost:8083/api/v1/profile', (route) =>
+    route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': 'http://localhost:5175' } }),
+  )
+
   // Login: the app sends the browser to gatekeeper's own login page, which brings it back to the same page.
   await page.goto('/?week=2026-12-28')
   await logIn(page)
