@@ -8,9 +8,9 @@ login page (authorization code + PKCE) and calls the backend's API (`/api/v1/**`
 token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
-something different, this file wins. **Only the project setup, the login and
-the API module exist today:** the sections about forms, pages and deployment say how those features will be
-built. When one needs a piece
+something different, this file wins. **Only the project setup, the login, the
+API module, and the layout with the pages *Today* (still almost empty) and *More* exist today:** the sections
+about forms, detail pages and deployment say how those features will be built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
@@ -131,9 +131,9 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
   axios, no data-fetching or state library unless a feature proves it necessary.
 - **Styling:** plain CSS (one global file plus CSS modules where a component needs its own).
   No component library. Colors, spacing and radii are **design tokens** (CSS variables) in
-  `src/index.css` (taken from gatekeeper-ui: dark by default, light with
-  `data-theme="light"` on `<html>`); modules use the tokens, never raw colors.
-- **Icons:** our own, in `src/components/Icon.tsx` (copied from gatekeeper-ui; 24px grid,
+  `src/index.css` (the names come from mybudget-ui; see *Colors* and *Theme*); modules use the tokens,
+  never raw colors. A token, or an icon, is added only when something uses it.
+- **Icons:** our own, in `src/components/Icon.tsx` (copied from mybudget-ui; 24px grid,
   thick round strokes with a soft duotone fill). Fallback `lucide-react` only if asked.
 - **Tests:** Vitest + jsdom + React Testing Library (+ `user-event`, `jest-dom`) for unit
   tests; Playwright (its own Chromium) for the login flow in a real browser (`e2e/`).
@@ -156,8 +156,30 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
 - **Folder layout** by feature, kept flat: `src/auth/`, `src/api/`, `src/i18n/`, `src/layout/`,
   `src/components/` (only shared, generic pieces), and one folder per area, such as `src/foods/`. A
   component, its CSS module and its test live side by side. `src/routes.tsx` holds every route.
-- **Main color:** MidnightBlue (`#191970`). It is too dark for texts and buttons on a dark background,
-  so the dark theme needs a lighter tone of it, chosen in *Layout and navigation*.
+- **Colors:** the main color, for buttons and links, is MidnightBlue. In the light theme it is `#191970`
+  with white text on it; in the dark theme, where that is too dark to read, a lighter tone, `#9DA5F5`, with
+  dark text on it. Every text/background pair, the borders of controls and the focus outline meet WCAG AA
+  in both themes (4.5:1 for texts, 3:1 for borders and the outline): calculate it again when a token
+  changes.
+- **Theme:** always dark the first time, whatever the device prefers; light with `data-theme="light"` on
+  `<html>`. Each device remembers its choice (`localStorage`, key `myhealth.theme`, only `dark` or
+  `light`). `public/theme.js` applies it before the first paint: a file, because the CSP forbids inline
+  scripts, and not part of the app's module, which runs too late. `src/layout/theme.ts` changes it. The
+  color of `--color-header` is also in `index.html` and `public/theme.js`: change the three together.
+- **Navigation:** an icon and a text for each section, in a bar at the bottom of the phone and at the top on
+  a computer (from 48rem). The five sections, in this order:
+
+  | Section | What | Path |
+  |---|---|---|
+  | Today | the daily record and the balance (the home page) | `/` |
+  | Plan | the weekly plan | |
+  | Foods | foods and recipes | |
+  | Body | weight, machine measurements, skinfolds and tape measures | |
+  | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
+
+  A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
+- **Pages without the navigation** (logged out, login failed, no access, error) use
+  `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
   screens. Check every page at phone width (375 px) and at computer width.
 

@@ -19,7 +19,7 @@ export function OpenAgainButton({ text }: OpenAgainButtonProps) {
   }
 
   return (
-    <button type="button" onClick={handleClick} disabled={navigation.state !== 'idle'}>
+    <button type="button" className="primary" onClick={handleClick} disabled={navigation.state !== 'idle'}>
       {text}
     </button>
   )

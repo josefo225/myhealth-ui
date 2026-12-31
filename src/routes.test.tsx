@@ -31,14 +31,13 @@ describe('routes: login', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
-  it("shows the app's name, the user's name and a logout button to a logged-in user", async () => {
+  it("shows the home page with the user's name to a logged-in user", async () => {
     await logInAs(fakeUser({ name: 'Ana Health' }))
 
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'myhealth' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
     expect(screen.getByText('Ana Health')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
   })
 
   it('completes the login on /callback and goes back to the page the user was on', async () => {
@@ -50,7 +49,7 @@ describe('routes: login', () => {
 
     const router = renderAt('/callback?code=abc&state=xyz')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'myhealth' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
     expect(callback).toHaveBeenCalledWith(expect.stringContaining('/callback?code=abc&state=xyz'))
     expect(router.state.location.pathname + router.state.location.search).toBe('/?week=2026-12-28')
   })
@@ -114,7 +113,7 @@ describe('routes: login failure', () => {
 describe('routes: pages', () => {
   it.each([
     [200, { heightCm: 175.5 }, 'Your profile is ready'],
-    [404, { code: 'profile.notFound', requestId: 'req-1' }, "You don't have a profile yet"],
+    [404, { code: 'profile.notFound', requestId: 'req-1' }, 'You don’t have a profile yet'],
   ])('home: a %i for the profile', async (status, body, text) => {
     const fetchMock = mockApi(() => [status, body])
     await logInAs()
@@ -165,6 +164,8 @@ describe('routes: pages', () => {
     renderAt('/')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('The server could not be reached')
+    // The user can leave while the backend is down.
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
     expect(screen.queryByRole('heading', { name: 'Login failed' })).not.toBeInTheDocument()
   })
 
@@ -241,7 +242,7 @@ describe('routes: logout', () => {
   it('logs out through gatekeeper', async () => {
     const signoutRedirect = vi.spyOn(userManager, 'signoutRedirect').mockResolvedValue()
     await logInAs()
-    renderAt('/')
+    renderAt('/more')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Log out' }))
 
@@ -253,7 +254,7 @@ describe('routes: logout', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(userManager, 'signoutRedirect').mockRejectedValue(new TypeError('Failed to fetch'))
     await logInAs()
-    renderAt('/')
+    renderAt('/more')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Log out' }))
 
@@ -265,7 +266,7 @@ describe('routes: logout', () => {
     const signinRedirect = mockSigninRedirect()
     await logInAs()
     renderAt('/?week=2026-12-28')
-    await screen.findByRole('button', { name: 'Log out' })
+    await screen.findByRole('heading', { level: 1, name: 'Today' })
 
     // The event oidc-client-ts raises when a renewal fails (faking a real one needs timers and the token endpoint).
     // oxlint-disable-next-line no-underscore-dangle

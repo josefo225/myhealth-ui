@@ -9,7 +9,9 @@ export function NotFoundPage() {
       <title>{pageTitle(t('error.notFound.title'))}</title>
       <h1>{t('error.notFound.title')}</h1>
       <p>{t('error.notFound.text')}</p>
-      <Link to="/">{t('error.home')}</Link>
+      <Link to="/" className="button primary">
+        {t('error.home')}
+      </Link>
     </>
   )
 }

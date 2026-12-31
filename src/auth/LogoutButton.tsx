@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Icon } from '../components/Icon.tsx'
 import { t } from '../i18n/t.ts'
 import { logError } from './logError.ts'
+import styles from './LogoutButton.module.css'
 import { logout } from './userManager.ts'
 
 /** Revokes the tokens and ends gatekeeper's session (logs out of every app). */
@@ -20,9 +22,14 @@ export function LogoutButton() {
   return (
     <>
       <button type="button" onClick={() => void handleClick()} disabled={status === 'leaving'}>
+        <Icon name="logout" />
         {t('auth.logout')}
       </button>
-      {status === 'error' && <p role="alert">{t('auth.logout.failed')}</p>}
+      {status === 'error' && (
+        <p role="alert" className={styles.failed}>
+          {t('auth.logout.failed')}
+        </p>
+      )}
     </>
   )
 }

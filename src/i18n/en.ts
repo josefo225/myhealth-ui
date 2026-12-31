@@ -3,8 +3,20 @@ export const en = {
   'app.name': 'myhealth',
   'app.loading': 'Loading…',
 
+  'nav.label': 'Main',
+  'nav.skip': 'Skip to content',
+  'nav.today': 'Today',
+  'nav.more': 'More',
+
   'home.profile.ready': 'Your profile is ready',
-  'home.profile.missing': "You don't have a profile yet",
+  'home.profile.missing': 'You don’t have a profile yet',
+
+  'more.theme': 'Theme',
+  'more.account': 'Account',
+  'more.name': 'Name',
+  'more.email': 'Email',
+  'theme.light': 'Light theme',
+  'theme.dark': 'Dark theme',
 
   'auth.login': 'Log in',
   'auth.logout': 'Log out',
@@ -27,14 +39,14 @@ export const en = {
 
   // The API's error codes (docs/myhealth-api.md, Errors), by `code`.
   'api.request.validation': 'Some fields are not valid. Check the messages next to them.',
-  'api.request.invalidSort': 'The list cannot be sorted by "{property}". Choose another order.',
+  'api.request.invalidSort': 'The list cannot be sorted by “{property}”. Choose another order.',
   'api.request.invalid':
     'The server did not understand the request. Try again, and if it happens again, report the error id.',
   // Shown when even a renewed token is refused: a new login wouldn't help.
   'api.auth.unauthenticated':
     'The server did not accept your login. Try again, and if it happens again, report the error id.',
   'api.auth.forbidden': 'Your account does not have access to myhealth. Ask the administrator to grant it.',
-  'api.profile.notFound': "You don't have a profile yet. Create it first.",
+  'api.profile.notFound': 'You don’t have a profile yet. Create it first.',
   'api.profile.exists': 'You already have a profile. Edit it instead of creating another one.',
   'api.profile.age': 'The age must be from {min} to {max} years. Check the birth date.',
   'api.weight.notFound': 'This weight does not exist. It may have been deleted.',
@@ -58,33 +70,33 @@ export const en = {
   'api.tapeMeasure.empty': 'Type at least one measure.',
   'api.food.notFound': 'This food does not exist. Go back to your list and choose another one.',
   'api.food.nameTaken':
-    'You already have a food called "{name}". Choose another name. If you don\'t see that food in your list, it is hidden.',
+    'You already have a food called “{name}”. Choose another name. If you don’t see that food in your list, it is hidden.',
   'api.food.usdaTaken':
-    'You already saved this food as "{name}". If you don\'t see it in your list, it is hidden: show it again.',
+    'You already saved this food as “{name}”. If you don’t see it in your list, it is hidden: show it again.',
   'api.food.usdaValues': 'This food comes from the USDA. You can only change its name and its portions.',
   'api.food.kcalTooHigh':
     'That is more than {max} kcal per 100 g or ml. Check the numbers, and that they are kcal and not kJ.',
   'api.food.nutrientsTooHigh':
     'The protein, carbohydrates and fat add up to more than {max} g per 100 g or ml. Check the numbers.',
-  'api.food.portionRepeated': 'Two portions are called "{name}". Change the name of one of them.',
+  'api.food.portionRepeated': 'Two portions are called “{name}”. Change the name of one of them.',
   'api.food.unitInUse':
     'This food is in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
   'api.food.unknown': 'The food of one ingredient does not exist. Remove it and choose another one.',
   'api.recipe.notFound': 'This recipe does not exist. Go back to your list and choose another one.',
   'api.recipe.nameTaken':
-    'You already have a recipe called "{name}". Choose another name. If you don\'t see that recipe in your list, it is hidden.',
+    'You already have a recipe called “{name}”. Choose another name. If you don’t see that recipe in your list, it is hidden.',
   'api.recipe.amountOrPortion': 'One ingredient needs an amount or a portion, and not both. Check them.',
   'api.recipe.foodHidden':
-    '"{foodName}" is hidden, so it cannot be added. Show it again first, or choose another food.',
+    '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
   'api.recipe.portionUnknown':
-    '"{foodName}" does not have the portion "{portion}" any more. Choose another portion, or type the amount.',
+    '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.usda.notFound':
     'The USDA does not have this food, or some of its values are missing. Choose another one.',
   'api.usda.unavailable':
     'The USDA does not answer now. Try again later. You can still use the foods in your list.',
   'api.usda.limit':
     'There were too many USDA searches in the last hour. Try again later. You can still use the foods in your list.',
-  'api.goal.notFound': "You don't have a goal yet. Create it first.",
+  'api.goal.notFound': 'You don’t have a goal yet. Create it first.',
   'api.goal.profileMissing': 'Create your profile first. It is needed to calculate the target.',
   'api.goal.weightMissing': 'Record your weight first. It is needed to calculate the target.',
   'api.goal.speedNotAllowed': 'A goal to maintain the weight has no speed. Remove the speed.',

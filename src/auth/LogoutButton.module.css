@@ -1,0 +1,6 @@
+/* A line of its own below the button, also between the buttons of an error page. */
+.failed {
+  width: 100%;
+  margin: var(--space-3) 0 0;
+  color: var(--color-danger);
+}
