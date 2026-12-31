@@ -13,7 +13,7 @@ type ErrorMessageProps = {
 /** An API error for the user: the translated message and the request id for support. */
 export function ErrorMessage({ error, text = translateError(error) }: ErrorMessageProps) {
   return (
-    <div role="alert" className={styles.error}>
+    <div role="alert" tabIndex={-1} className={styles.error}>
       <Icon name="alert" size={24} />
       <div>
         <p>{text}</p>

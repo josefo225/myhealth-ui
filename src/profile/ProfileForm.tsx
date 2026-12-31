@@ -50,15 +50,17 @@ function readFieldErrors(error: ApiError | undefined): Partial<Record<string, Ap
     : (error?.fieldErrors ?? {})
 }
 
-function errorText(error: ApiError): string {
+function errorText(error: ApiError, changed: boolean): string {
   if (error.code === 'profile.age') {
     // The reason is next to the birth date.
     return t('api.request.validation')
   }
-  // The profile was created or changed somewhere else, and the page has just loaded it.
-  return error.status === 409 || error.code === 'profile.exists'
-    ? `${translateError(error)} ${t('form.conflict')}`
-    : translateError(error)
+  if (error.status === 409 || error.code === 'profile.exists') {
+    // The profile was created or changed somewhere else, or by an earlier try that ended in an error. The
+    // page has just loaded it.
+    return changed ? `${translateError(error)} ${t('form.conflict')}` : t('form.alreadySaved')
+  }
+  return translateError(error)
 }
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
@@ -132,7 +134,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           onChange={(value) => edit('activityLevel', value)}
           error={errors.activityLevel}
         />
-        {!saving && error && <ErrorMessage error={error} text={errorText(error)} />}
+        {!saving && error && <ErrorMessage error={error} text={errorText(error, changed)} />}
         <SaveButton changed={changed} saving={saving} />
       </fetcher.Form>
     </>

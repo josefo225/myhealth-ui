@@ -142,7 +142,7 @@ describe('routes: pages', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'The server had an unexpected error. Try again later.',
+      'The server had an unexpected error. Try again, and if it happens again, report the error id.',
     )
     expect(screen.getByRole('alert')).toHaveTextContent('Error id: req-9')
 

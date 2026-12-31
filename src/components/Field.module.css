@@ -42,6 +42,7 @@
   background-color: var(--color-surface-raised);
 }
 
+.option:active,
 .option:has(:checked) {
   background-color: var(--color-primary-soft);
   border-color: var(--color-primary);

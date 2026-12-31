@@ -14,6 +14,8 @@ export const en = {
   'form.saving': 'Saving…',
   // After an error 409, once the page has loaded the latest data.
   'form.conflict': 'What you typed is still here, and the other fields show the latest data.',
+  // The same error, when the latest data is what the user typed: an earlier try did save it.
+  'form.alreadySaved': 'What you typed is already saved.',
   'unsaved.title': 'Leave without saving?',
   'unsaved.text': 'Your changes on this page will be lost.',
   'unsaved.stay': 'Keep editing',
@@ -114,8 +116,8 @@ export const en = {
     'The protein, carbohydrates and fat add up to more than {max} g per 100 g or ml. Check the numbers.',
   'api.food.portionRepeated': 'Two portions are called “{name}”. Change the name of one of them.',
   'api.food.unitInUse':
-    'This food is in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
-  'api.food.unknown': 'The food of one ingredient does not exist. Remove it and choose another one.',
+    'This food is in your weekly plan or in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
+  'api.food.unknown': 'One of the foods does not exist. Remove it and choose another one.',
   'api.recipe.notFound': 'This recipe does not exist. Go back to your list and choose another one.',
   'api.recipe.nameTaken':
     'You already have a recipe called “{name}”. Choose another name. If you don’t see that recipe in your list, it is hidden.',
@@ -123,6 +125,20 @@ export const en = {
   'api.recipe.foodHidden':
     '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
   'api.recipe.portionUnknown':
+    '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
+  'api.recipe.unknown': 'One of the recipes does not exist. Remove it and choose another one.',
+  'api.meal.unknown': 'One of the meals does not exist. Load the page again to see your meals.',
+  'api.plan.profileMissing': 'Create your profile first. The weekly plan needs it.',
+  'api.plan.mealRepeated': 'The same meal is twice in the day. Load the page again and repeat the change.',
+  'api.plan.foodOrRecipe':
+    'One item is not complete. Choose a food with its amount or portion, or a recipe with its servings.',
+  'api.plan.amountOrPortion':
+    'One food needs an amount or a portion, and not both. Check the foods of the day.',
+  'api.plan.foodHidden':
+    '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.plan.recipeHidden':
+    '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.plan.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.usda.notFound':
     'The USDA does not have this food, or some of its values are missing. Choose another one.',
@@ -147,7 +163,8 @@ export const en = {
   'api.conflict.version': 'This was changed somewhere else. Check the latest data and try again.',
   'api.conflict.data':
     'This was already saved, or it conflicts with other data. Check the latest data before trying again.',
-  'api.server.error': 'The server had an unexpected error. Try again later.',
+  'api.server.error':
+    'The server had an unexpected error. Try again, and if it happens again, report the error id.',
   // Not from the backend: the request did not reach it.
   'api.network.unavailable': 'The server could not be reached. Check your connection and try again.',
 

@@ -21,6 +21,8 @@ describe('runAction', () => {
     [409, 'conflict.version'],
     [422, 'food.nameTaken'],
     [0, 'network.unavailable'],
+    [500, 'server.error'],
+    [503, 'usda.unavailable'],
   ])('returns a %i error for the form to show', async (status, code) => {
     const error = apiError(status, code)
 
@@ -32,8 +34,9 @@ describe('runAction', () => {
   })
 
   it.each([
+    [401, 'auth.unauthenticated'],
+    [403, 'auth.forbidden'],
     [404, 'food.notFound'],
-    [500, 'server.error'],
   ])('throws a %i error to the route error page', async (status, code) => {
     const error = apiError(status, code)
 

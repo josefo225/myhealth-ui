@@ -49,6 +49,7 @@ function open(path: string) {
   return router
 }
 
+const serverError = () => jsonResponse(500, { code: 'server.error', requestId: 'req-6' })
 const height = () => screen.findByRole('textbox', { name: 'Height (cm)' })
 const birthDate = () => screen.getByLabelText('Birth date')
 const option = (name: RegExp) => screen.getByRole('radio', { name })
@@ -221,6 +222,64 @@ describe('editing the profile', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The server could not be reached')
     expect(await height()).toHaveValue('180')
     expect(saveButton()).toBeEnabled()
+  })
+})
+
+describe('a server that fails while saving', () => {
+  it('keeps the form with what was typed, also when loading would fail', async () => {
+    open('/more/profile')
+    type(await height(), '180')
+    vi.mocked(fetch).mockImplementation(async () => serverError())
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The server had an unexpected error. Try again',
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Error id: req-6')
+    expect(await height()).toHaveValue('180')
+    expect(saveButton()).toHaveFocus()
+  })
+
+  it('says that an edit is already saved when the failed try did save it', async () => {
+    open('/more/profile')
+    type(await height(), '180')
+    answerSave = (body) => {
+      stored = { ...body, version: 5 }
+      return serverError()
+    }
+    fireEvent.click(saveButton())
+    await screen.findByText(/unexpected error/)
+
+    answerSave = () => jsonResponse(409, { code: 'conflict.version', requestId: 'req-7' })
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByText('What you typed is already saved.')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveFocus()
+    expect(await height()).toHaveValue('180')
+    expect(saveButton()).toBeDisabled()
+  })
+
+  it('says the same of a new profile', async () => {
+    stored = null
+    open('/more/profile')
+    type(await height(), '180')
+    type(birthDate(), '1990-01-15')
+    fireEvent.click(option(/^Female/))
+    fireEvent.click(option(/^On your feet/))
+    answerSave = (body) => {
+      stored = { ...body, version: 0 }
+      return serverError()
+    }
+    fireEvent.click(saveButton())
+    await screen.findByText(/unexpected error/)
+    expect(option(/^On your feet/)).toBeChecked()
+
+    answerSave = () => jsonResponse(422, { code: 'profile.exists', requestId: 'req-7' })
+    fireEvent.click(saveButton())
+
+    expect(await screen.findByText('What you typed is already saved.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument()
+    expect(await height()).toHaveValue('180')
   })
 })
 

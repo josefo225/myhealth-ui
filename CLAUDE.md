@@ -319,8 +319,11 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 - Forms use the router's `<Form method="post">` (or `fetcher.Form` for actions that stay on
   the page, like confirming a planned meal in the day) and read `FormData` in the
   action.
-- Errors a page can't handle (404, 500) go to the route's `errorElement`; errors the user can
-  fix (validation, 409, 422) are returned by the action and shown in the form.
+- **While loading**, errors a page can't handle (404, any 5xx) go to the route's `errorElement`.
+- **While saving**, errors the user can fix (validation, 409, 422) and a server that failed (unreachable, any
+  5xx) are returned by the action and shown in the form, which keeps what the user typed. The failed save may
+  have reached the database: then trying again ends in a `409` or in "it already exists", and the form says
+  that it is already saved.
 - **`ErrorPage` is the `errorElement` of every page** and chooses by the error: a `LoginError` (the login
   can't start) shows "login failed", a session that ended "logged out", a `403` "no access", and anything
   else the translated message with "Try again", which loads the same page again. An address without a page
@@ -329,11 +332,11 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   - Loaders call `api.get<T>(path, { query, signal: request.signal })` and return the data; an
     `ApiError` they throw goes to the route's `errorElement` (`ErrorPage`).
   - Actions wrap the call in `runAction`, which returns `{ status: 'saved', data }` or
-    `{ status: 'error', error }` for errors the user can act on (`0` unreachable, `400`,
-    `409`, `422`) and throws the rest to the `errorElement`.
+    `{ status: 'error', error }` for the errors shown in the form (`0` unreachable, `400`,
+    `409`, `422`, `5xx`) and throws the rest to the `errorElement`.
   - The form uses a `useFetcher`, whose `data` is the `ActionResult`, and the pieces of *Forms*. The route has
-    `shouldRevalidate: reloadAfterAction`: without it, a backend that can't be reached would replace the form,
-    and what the user typed, with the error page.
+    `shouldRevalidate: reloadAfterAction`: without it, a server that failed would also fail to load the page's
+    data again, and the error page would replace the form and what the user typed.
 - **Messages after a redirect go in the URL** (`/foods/{id}?created`), shown in an
   `<output>`. No flash state.
 - **List filters:** a `<search>` with a GET `<Form>`; a `<select>` submits as soon as it

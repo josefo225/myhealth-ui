@@ -3,7 +3,7 @@ import type { ActionResult } from '../api/runAction.ts'
 
 /**
  * For the form of an action: when saving fails, moves the focus to the first field with an error, or back
- * to the Save button, which lost it while it was disabled.
+ * to the Save button, which lost it while it was disabled, or to the message if the button stays disabled.
  */
 export function useFocusError(result: ActionResult<unknown> | undefined, saving: boolean) {
   const formRef = useRef<HTMLFormElement>(null)
@@ -16,7 +16,9 @@ export function useFocusError(result: ActionResult<unknown> | undefined, saving:
         invalid?.querySelector<HTMLElement>('input:checked') ??
         invalid?.querySelector('input') ??
         invalid ??
-        form?.querySelector('button')
+        form?.querySelector('button:enabled') ??
+        // Nothing is left to save.
+        form?.querySelector<HTMLElement>('[role="alert"]')
       target?.focus()
     }
   }, [result, saving])
