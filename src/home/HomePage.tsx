@@ -1,5 +1,4 @@
 import { useLoaderData } from 'react-router'
-import { LogoutButton } from '../auth/LogoutButton.tsx'
 import { useAuthUser } from '../auth/useAuthUser.ts'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
@@ -11,11 +10,10 @@ export function HomePage() {
 
   return (
     <>
-      <title>{pageTitle()}</title>
-      <h1>{t('app.name')}</h1>
+      <title>{pageTitle(t('nav.today'))}</title>
+      <h1>{t('nav.today')}</h1>
       <p>{user?.profile.name ?? user?.profile.email}</p>
       <p>{t(hasProfile ? 'home.profile.ready' : 'home.profile.missing')}</p>
-      <LogoutButton />
     </>
   )
 }

@@ -4,7 +4,7 @@ import { logIn } from './logIn.ts'
 // Against the real backend. It never changes data: what the page must say depends on the account.
 const backend = 'http://localhost:8083'
 const ready = 'Your profile is ready'
-const missing = "You don't have a profile yet"
+const missing = 'You don’t have a profile yet'
 
 test('the home page says whether the user has a profile, as the backend answers', async ({ page }) => {
   const answer = page.waitForResponse(

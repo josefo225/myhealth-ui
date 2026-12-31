@@ -1,5 +1,195 @@
-/* Global styles. The design tokens (colors, spacing) arrive with the layout feature. */
+/*
+ * Global styles: the design tokens (dark by default, light with data-theme="light" on <html>), a small
+ * reset and the base look of native elements. Component styles go in CSS modules and use the tokens, never
+ * literal colors. Every text/background pair, control border and focus outline meets WCAG AA in both themes.
+ */
+
+/* Dark: a lighter tone of MidnightBlue, the main color, with dark text on it. */
 :root {
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  --color-bg: #101122;
+  --color-surface: #181a30;
+  --color-surface-raised: #232643;
+  --color-border: #2f3358;
+  --color-border-strong: #7379ad;
+  --color-text: #e9eaf7;
+  --color-text-muted: #adb0cf;
+  --color-primary: #9da5f5;
+  --color-primary-hover: #bcc2fa;
+  --color-primary-active: #858ee8;
+  --color-on-primary: #12132b;
+  --color-primary-soft: #262a4d;
+  --color-danger: #f98b8b;
+  --color-danger-soft: #33192b;
+  --color-focus: #c9ceff;
+  /* The browser's own bar has this color too: see public/theme.js and index.html. */
+  --color-header: #0b0c1a;
+}
+
+/* Light: MidnightBlue itself, with white text on it. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f4f5fb;
+  --color-surface: #ffffff;
+  --color-surface-raised: #eceef8;
+  --color-border: #d8daea;
+  --color-border-strong: #74789c;
+  --color-text: #17182d;
+  --color-text-muted: #55587a;
+  --color-primary: #191970;
+  --color-primary-hover: #2c2c94;
+  --color-primary-active: #10104d;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e3e5f6;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-focus: #191970;
+  --color-header: #ffffff;
+}
+
+/* Sizes, the same in both themes. */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --font-size-sm: 0.875rem;
+  --font-size-xs: 0.75rem;
+  --content-width: 64rem;
+  /* The bar at the bottom of a phone, with the area its own gestures use. 0 at computer width. */
+  --bottom-bar: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  /* Controls have their own :active look. */
+  -webkit-tap-highlight-color: transparent;
+  /* Moving the focus with the keyboard never leaves it under the bottom bar or the sticky header. */
+  scroll-padding-block: var(--space-4) calc(var(--bottom-bar) + var(--space-4));
+}
+
+body {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* The focus must always be visible (keyboard users). */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Buttons, and links that look like one. Secondary by default; the main action of a page is .primary. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-primary);
+}
+
+button:active:not(:disabled) {
+  background-color: var(--color-primary-soft);
+}
+
+button.primary,
+.button.primary {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+button.primary:active:not(:disabled),
+.button.primary:active {
+  background-color: var(--color-primary-active);
+  border-color: var(--color-primary-active);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Touch screens: controls at least 44px high, so a finger hits them. */
+@media (pointer: coarse) {
+  button,
+  .button {
+    min-height: 2.75rem;
+  }
+}
+
+/* Computer: the navigation is at the top. */
+@media (min-width: 48rem) {
+  :root {
+    --bottom-bar: 0px;
+    scroll-padding-block: 5rem var(--space-4);
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
 }

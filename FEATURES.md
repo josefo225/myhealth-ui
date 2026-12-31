@@ -25,7 +25,7 @@ together with the weight, if the diet needs a change.
       and a browser check.
 - [x] **API module and errors:** one module for every call, and every error translated by its code. The
       texts are in English, ready to be translated.
-- [ ] **Layout and navigation:** phone first, and comfortable on the computer. Dark and light themes, with
+- [x] **Layout and navigation:** phone first, and comfortable on the computer. Dark and light themes, with
       MidnightBlue as the main color.
 - [ ] **Profile, goal and weight:** the user's data, the goal, the suggested calorie target (which can be
       changed) and the weight over time.

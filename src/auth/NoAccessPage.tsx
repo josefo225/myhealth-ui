@@ -1,6 +1,6 @@
 import type { User } from 'oidc-client-ts'
 import { t } from '../i18n/t.ts'
-import { pageTitle } from '../layout/pageTitle.ts'
+import { MessagePage } from '../layout/MessagePage.tsx'
 import { LogoutButton } from './LogoutButton.tsx'
 
 type NoAccessPageProps = {
@@ -13,11 +13,8 @@ type NoAccessPageProps = {
  */
 export function NoAccessPage({ user }: NoAccessPageProps) {
   return (
-    <main>
-      <title>{pageTitle(t('auth.noAccess.title'))}</title>
-      <h1>{t('auth.noAccess.title')}</h1>
+    <MessagePage title={t('auth.noAccess.title')} actions={<LogoutButton />}>
       <p>{t('auth.noAccess.text', { email: user.profile.email ?? user.profile.sub })}</p>
-      <LogoutButton />
-    </main>
+    </MessagePage>
   )
 }

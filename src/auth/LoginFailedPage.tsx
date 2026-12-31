@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useRouteError } from 'react-router'
 import { t } from '../i18n/t.ts'
-import { pageTitle } from '../layout/pageTitle.ts'
+import { MessagePage } from '../layout/MessagePage.tsx'
 import { logError } from './logError.ts'
 import { OpenAgainButton } from '../components/OpenAgainButton.tsx'
 
@@ -17,11 +17,8 @@ export function LoginFailedPage() {
   }, [error])
 
   return (
-    <main>
-      <title>{pageTitle(t('auth.loginFailed.title'))}</title>
-      <h1>{t('auth.loginFailed.title')}</h1>
+    <MessagePage title={t('auth.loginFailed.title')} actions={<OpenAgainButton text={t('error.tryAgain')} />}>
       <p>{t('auth.loginFailed.text')}</p>
-      <OpenAgainButton text={t('error.tryAgain')} />
-    </main>
+    </MessagePage>
   )
 }

@@ -9,8 +9,9 @@ The data and every calculation live in the backend, [myhealth-be](https://github
 Users log in through [gatekeeper](https://github.com/josefo225/gatekeeper), the identity service shared by
 the owner's apps.
 
-**Status:** the project setup, the login and the connection with the backend are done. After logging in, the
-app shows the user's name and whether they already have a profile, and nothing else yet.
+**Status:** the project setup, the login, the connection with the backend and the layout are done. After
+logging in, the app shows whether the user already has a profile, and a *More* page with the theme (dark or
+light), the account and the logout.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
@@ -24,7 +25,7 @@ app shows the user's name and whether they already have a profile, and nothing e
 | Routing | React Router (data mode) |
 | Login | `oidc-client-ts` (authorization code + PKCE), with the tokens only in memory |
 | API | the browser's `fetch`, through one small module |
-| Styling | plain CSS |
+| Styling | plain CSS, with a dark and a light theme |
 | Tests | Vitest + React Testing Library (unit), Playwright (browser checks) |
 | Lint and format | oxlint, Prettier |
 
@@ -71,8 +72,8 @@ npm run build         # type check and production build into dist/
 ## Browser checks
 
 `npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local gatekeeper
-and backend: login, reload without the password, logout, a login that fails, and the home page with the
-backend's answer and without the backend. They don't change any data. The command starts the dev server if it
+and backend: login, reload without the password, logout, a login that fails, the home page with the
+backend's answer and without the backend, and the navigation and both themes at phone and computer width. They don't change any data. The command starts the dev server if it
 isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
 the environment (never in a file):
 
@@ -101,4 +102,6 @@ the app:
    - the myhealth backend: `CORS_ALLOWED_ORIGINS`
 
    `http://localhost:5175` is already in the local settings of both.
-5. **Web server:** every path that is not a file, such as `/callback`, must answer `index.html`.
+5. **Web server:** every path that is not a file, such as `/callback`, must answer `index.html`. `/theme.js` keeps
+   its name in every version, so browsers must check for a new one, as with `index.html`: only `/assets/*` can
+   be cached for a year.
