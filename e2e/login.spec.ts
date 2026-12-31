@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { fakeProfile, invented } from './fakeProfile.ts'
 import { gatekeeper, gatekeeperLogin, logIn } from './logIn.ts'
 
 const appHome = 'http://localhost:5175/'
@@ -6,9 +7,7 @@ const appHome = 'http://localhost:5175/'
 test('a user logs in through gatekeeper, stays logged in after a reload and logs out', async ({ page }) => {
   // These checks are about gatekeeper: the home page's only call gets a fixed answer (home.spec.ts uses
   // the real backend).
-  await page.route('http://localhost:8083/api/v1/profile', (route) =>
-    route.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': 'http://localhost:5175' } }),
-  )
+  await fakeProfile(page, invented)
 
   // Login: the app sends the browser to gatekeeper's own login page, which brings it back to the same page.
   await page.goto('/?week=2026-12-28')

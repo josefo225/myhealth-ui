@@ -1,22 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
+import { devices } from './devices.ts'
+import { expectToFit } from './expectToFit.ts'
+import { fakeProfile, invented } from './fakeProfile.ts'
 import { gatekeeperLogin, logIn } from './logIn.ts'
 
-const devices = {
-  phone: { viewport: { width: 375, height: 700 }, hasTouch: true, isMobile: true },
-  computer: { viewport: { width: 1280, height: 800 } },
-}
-
 const html = (page: Page) => page.locator('html')
-
-/** What every page must meet: nothing wider than the screen, and controls a finger can hit on a phone. */
-async function expectToFit(page: Page, device: string) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
-  if (device === 'phone') {
-    for (const control of await page.locator('button, nav a, header a, .button').all()) {
-      expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44)
-    }
-  }
-}
 
 /** The browser's own bar has the header's color. */
 async function expectBrowserBarToMatch(page: Page) {
@@ -37,6 +25,8 @@ for (const [device, options] of Object.entries(devices)) {
     test.use({ ...options, colorScheme: 'light' })
 
     test('the navigation, both themes, and logging out from More', async ({ page }) => {
+      // About the layout, whatever the account has in the real backend.
+      await fakeProfile(page, invented)
       await page.goto('/')
       await logIn(page)
       await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()

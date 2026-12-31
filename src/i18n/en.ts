@@ -9,8 +9,44 @@ export const en = {
   'nav.more': 'More',
 
   'home.profile.ready': 'Your profile is ready',
-  'home.profile.missing': 'You don’t have a profile yet',
 
+  'form.save': 'Save',
+  'form.saving': 'Saving…',
+  // After an error 409, once the page has loaded the latest data.
+  'form.conflict': 'What you typed is still here, and the other fields show the latest data.',
+  // The same error, when the latest data is what the user typed: an earlier try did save it.
+  'form.alreadySaved': 'What you typed is already saved.',
+  'unsaved.title': 'Leave without saving?',
+  'unsaved.text': 'Your changes on this page will be lost.',
+  'unsaved.stay': 'Keep editing',
+  'unsaved.leave': 'Leave without saving',
+
+  'profile.title': 'Profile',
+  'profile.create.title': 'Create your profile',
+  'profile.create.text': 'The app needs these data for its calculations. You can change them later.',
+  'profile.created': 'Your profile was created.',
+  'profile.saved': 'Your profile was saved.',
+  'profile.height': 'Height (cm)',
+  'profile.height.hint': 'Up to one decimal, such as 170.5.',
+  'profile.birthDate': 'Birth date',
+  'profile.sex': 'Sex',
+  'profile.sex.hint': 'Only for the calorie formula and the health limits.',
+  'profile.sex.FEMALE': 'Female',
+  'profile.sex.MALE': 'Male',
+  'profile.activity': 'Daily activity, without exercise',
+  'profile.activity.hint':
+    'Choose the one most like your normal day. Don’t count your exercise: it is recorded apart, and it would count twice.',
+  'profile.activity.MOSTLY_SITTING': 'Mostly sitting',
+  'profile.activity.MOSTLY_SITTING.example': 'Desk work, little walking',
+  'profile.activity.LIGHT_MOVEMENT': 'Light movement',
+  'profile.activity.LIGHT_MOVEMENT.example': 'Desk work, housework and some walking',
+  'profile.activity.ON_YOUR_FEET': 'On your feet',
+  'profile.activity.ON_YOUR_FEET.example': 'Waiter, shop assistant',
+  'profile.activity.PHYSICAL_WORK': 'Physical work',
+  'profile.activity.PHYSICAL_WORK.example': 'Farm work, construction',
+
+  'more.profile.text': 'Your height, birth date, sex and daily activity.',
+  'more.profile.open': 'Open the profile',
   'more.theme': 'Theme',
   'more.account': 'Account',
   'more.name': 'Name',
@@ -80,8 +116,8 @@ export const en = {
     'The protein, carbohydrates and fat add up to more than {max} g per 100 g or ml. Check the numbers.',
   'api.food.portionRepeated': 'Two portions are called “{name}”. Change the name of one of them.',
   'api.food.unitInUse':
-    'This food is in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
-  'api.food.unknown': 'The food of one ingredient does not exist. Remove it and choose another one.',
+    'This food is in your weekly plan or in a recipe, maybe a hidden one, so its unit cannot change. Create another food with the other unit.',
+  'api.food.unknown': 'One of the foods does not exist. Remove it and choose another one.',
   'api.recipe.notFound': 'This recipe does not exist. Go back to your list and choose another one.',
   'api.recipe.nameTaken':
     'You already have a recipe called “{name}”. Choose another name. If you don’t see that recipe in your list, it is hidden.',
@@ -90,12 +126,32 @@ export const en = {
     '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
   'api.recipe.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
+  'api.recipe.unknown': 'One of the recipes does not exist. Remove it and choose another one.',
+  'api.meal.unknown': 'One of the meals does not exist. Load the page again to see your meals.',
+  'api.plan.profileMissing': 'Create your profile first. The weekly plan needs it.',
+  'api.plan.mealRepeated': 'The same meal is twice in the day. Load the page again and repeat the change.',
+  'api.plan.foodOrRecipe':
+    'One item is not complete. Choose a food with its amount or portion, or a recipe with its servings.',
+  'api.plan.amountOrPortion':
+    'One food needs an amount or a portion, and not both. Check the foods of the day.',
+  'api.plan.foodHidden':
+    '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.plan.recipeHidden':
+    '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.plan.portionUnknown':
+    '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.usda.notFound':
     'The USDA does not have this food, or some of its values are missing. Choose another one.',
   'api.usda.unavailable':
     'The USDA does not answer now. Try again later. You can still use the foods in your list.',
   'api.usda.limit':
     'There were too many USDA searches in the last hour. Try again later. You can still use the foods in your list.',
+  'api.exercise.levelUnknown': 'This exercise does not have that level. Choose another one.',
+  'api.exercise.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.exercise.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.exercise.profileMissing': 'Create your profile first. It is needed to calculate the calories.',
+  'api.exercise.weightMissing':
+    'There is no weight on {date} or before. Record one first: it is needed to calculate the calories.',
   'api.goal.notFound': 'You don’t have a goal yet. Create it first.',
   'api.goal.profileMissing': 'Create your profile first. It is needed to calculate the target.',
   'api.goal.weightMissing': 'Record your weight first. It is needed to calculate the target.',
@@ -107,7 +163,8 @@ export const en = {
   'api.conflict.version': 'This was changed somewhere else. Check the latest data and try again.',
   'api.conflict.data':
     'This was already saved, or it conflicts with other data. Check the latest data before trying again.',
-  'api.server.error': 'The server had an unexpected error. Try again later.',
+  'api.server.error':
+    'The server had an unexpected error. Try again, and if it happens again, report the error id.',
   // Not from the backend: the request did not reach it.
   'api.network.unavailable': 'The server could not be reached. Check your connection and try again.',
 
@@ -121,4 +178,6 @@ export const en = {
   'field.Min': 'Must be {value} or more.',
   'field.Max': 'Must be {value} or less.',
   'field.Digits': 'At most {integer} digits before the decimal point and {fraction} after it.',
+  // An error of the whole profile, shown next to the birth date.
+  'field.profile.age': 'The age must be from {min} to {max} years. Check the date.',
 }

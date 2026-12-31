@@ -71,8 +71,8 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `food.kcalTooHigh` | 422 | `max`, `unit` | More than `max` kcal per 100 g or ml: probably a typing mistake, or kJ |
 | `food.nutrientsTooHigh` | 422 | `max`, `unit` | Protein + carbohydrates + fat are more than `max` g per 100 g or ml |
 | `food.portionRepeated` | 422 | `name` | Two portions have the same name (ignoring case) |
-| `food.unitInUse` | 422 | `unit` | Some recipe has the food (maybe a hidden recipe), so it stays in `unit` |
-| `food.unknown` | 422 | `foodId` | An ingredient's food doesn't exist or belongs to another user |
+| `food.unitInUse` | 422 | `unit` | Some recipe (maybe a hidden one) or the weekly plan has the food, so it stays in `unit` |
+| `food.unknown` | 422 | `foodId` | The food of an ingredient or of the plan doesn't exist or belongs to another user |
 | `recipe.notFound` | 404 | `id` | It doesn't exist or belongs to another user |
 | `recipe.nameTaken` | 422 | `id`, `name`, `active` | The user already has a recipe with that name (ignoring case and accents). If `active` is `false` it is hidden: offer to show it again |
 | `recipe.amountOrPortion` | 422 | `position` | The ingredient in that position (from 0) has both `amount` and `portion`, or neither |
@@ -81,6 +81,20 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `usda.notFound` | 404 | `id` | The USDA doesn't have that food, or not with all its values |
 | `usda.unavailable` | 503 | — | The USDA doesn't answer. The user's own list still works |
 | `usda.limit` | 503 | — | Too many searches in the last hour, by all the users together: try again later |
+| `plan.profileMissing` | 422 | — | Create the profile first |
+| `plan.mealRepeated` | 422 | `mealId` | The same meal is twice in the day |
+| `plan.foodOrRecipe` | 422 | `mealId`, `position` | The item in that position of the meal (from 0) isn't a food with `amount` or `portion`, nor a recipe with `servings` |
+| `plan.amountOrPortion` | 422 | `mealId`, `position` | That food has both `amount` and `portion`, or neither |
+| `plan.foodHidden` | 422 | `foodId`, `foodName` | That food is hidden and wasn't in the day: show it again first |
+| `plan.recipeHidden` | 422 | `recipeId`, `recipeName` | The same with a recipe |
+| `plan.portionUnknown` | 422 | `foodId`, `foodName`, `portion` | The food doesn't have that portion now (it was renamed or removed): let the user choose another one |
+| `meal.unknown` | 422 | `mealId` | The meal doesn't exist or belongs to another user |
+| `recipe.unknown` | 422 | `recipeId` | A recipe of the plan doesn't exist or belongs to another user |
+| `exercise.levelUnknown` | 422 | `exercise` | That exercise doesn't have that level |
+| `exercise.futureDate` | 422 | `date` | The date is in the future |
+| `exercise.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
+| `exercise.profileMissing` | 422 | — | Create the profile first |
+| `exercise.weightMissing` | 422 | `date` | There is no weight up to that date: record one first |
 | `goal.notFound` | 404 | `id` | The user has no goal yet |
 | `goal.profileMissing` | 422 | — | Create the profile first |
 | `goal.weightMissing` | 422 | — | Record a weight first |
@@ -291,7 +305,7 @@ The user's list: their own foods and the ones they saved from the USDA. A food i
 
 - **The form of a label:** `amount` and `nutrients` are what is printed ("per 30 g: 120 kcal"), without converting.
   `per100` is calculated: show it, never send it.
-- `unit`: `G` or `ML`. It can't change while some recipe has the food. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
+- `unit`: `G` or `ML`. It can't change while some recipe or the weekly plan has the food. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
 - The four values are required, and 0 is accepted. **Remind the user to type kcal, not kJ**: many labels have both.
 - `name`: up to 200 characters. There is no field for the brand: suggest writing it in the name.
 - `portions`: required, from 0 to 30, in the order to show them. `name` up to 100 characters and `amount` from 0.1 to
@@ -374,6 +388,112 @@ The answer:
   hidden foods when adding an ingredient.
 - The values are always calculated from the foods: correcting a food changes its recipes at once. Only the answer is
   rounded, so the ingredients can add up to a bit more or less than `total`.
+
+## Weekly plan
+
+What the user expects to eat, the same every week. Each user has one, so its address has no id. It needs the profile.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /plan` | The complete week, with the values of each item, meal and day |
+| `PUT /plan/{day}` | Saves one complete day (`MONDAY` to `SUNDAY`) and returns it, as in `days` |
+
+```json
+{ "days": [
+  { "day": "MONDAY", "version": 0,
+    "meals": [
+      { "id": 1, "name": "BREAKFAST",
+        "items": [
+          { "food": { "id": 1, "name": "Bread", "unit": "G", "active": true }, "amount": 60.00,
+            "portion": { "name": "1 slice", "quantity": 2.00 }, "recipe": null, "servings": null,
+            "nutrients": { "kcal": 240.0, "proteinGrams": 6.0, "carbsGrams": 41.0, "fatGrams": 5.0 } },
+          { "food": null, "amount": null, "portion": null,
+            "recipe": { "id": 1, "name": "Toast", "active": true }, "servings": 0.50,
+            "nutrients": { "kcal": 77.5, "proteinGrams": 1.5, "carbsGrams": 10.3, "fatGrams": 3.3 } } ],
+        "total": { "kcal": 317.5, "proteinGrams": 7.5, "carbsGrams": 51.3, "fatGrams": 8.3 } } ],
+    "total": { "kcal": 317.5, "proteinGrams": 7.5, "carbsGrams": 51.3, "fatGrams": 8.3 } } ] }
+```
+
+To save that day:
+
+```json
+{ "version": 0,
+  "meals": [ { "mealId": 1, "items": [ { "foodId": 1, "portion": { "name": "1 slice", "quantity": 2 } },
+                                       { "recipeId": 1, "servings": 0.5 } ] } ] }
+```
+
+- `days` always has the seven days, from Monday to Sunday, and each day all the meals, in order, also the empty ones.
+- `version` is `null` when the day was never saved: send it back like any other one. A 409 has the day in `args.id`.
+- **A `PUT` replaces the complete day:** a meal that isn't sent stays empty. `{ "meals": [], "version": 0 }` empties the day.
+- `name` of a meal: `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Translate them. The user can't change the meals yet, but a
+  later version will allow it: use `id`, and show any other name as it is.
+- **An item** is a food with `amount` **or** `portion`, with the same rules as an ingredient (see *Recipes*), or a recipe
+  with `servings`: from 0.1 to 100, with up to 2 decimals. Send only the fields of its kind. The order is kept, and the
+  same food or recipe can be there twice.
+- From 0 to 30 items in a meal. An error's field is, for example, `meals[0].items[2].servings`.
+- **When editing,** send `portion` back if it isn't `null`, without `amount`.
+- **If a portion of a food changes,** each day keeps its amount until that day is saved again.
+- **What is hidden** (`active` is `false`) can stay in the day that has it. Mark it, and don't offer hidden foods or
+  recipes when adding. To copy it to a day that doesn't have it, show it again first.
+- Correcting a food or a recipe changes the plan at once. Only the answer is rounded, so the items can add up to a bit
+  more or less than `total`.
+
+## Exercises
+
+A fixed list of exercises, each with its levels. It is the same for every user and only changes with a new version of
+the backend.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /exercises` | The exercises and their levels, in the order to show them, and the source to cite. Without pages |
+| `GET /exercises/estimate?exercise=RUNNING&level=KMH_10&minutes=30&date=2026-01-10` | Calculates the calories. Saves nothing. The four parameters are required |
+
+```json
+{ "source": { "name": "2024 Adult Compendium of Physical Activities",
+              "url": "https://pacompendium.com/adult-compendium/" },
+  "exercises": [ { "exercise": "WALKING", "levels": [ { "name": "SLOW", "met": 2.8, "code": "17152" } ] } ] }
+```
+
+```json
+{ "exercise": "RUNNING", "level": "KMH_10", "minutes": 30, "date": "2026-01-10", "kcal": 332, "kilos": 80.00,
+  "weightDate": "2026-01-05", "outsideStudyAge": false }
+```
+
+- **Translate the names,** and show what each level means (the table below). The same level name can mean another thing
+  in another exercise. When the only level is `GENERAL`, don't ask for the level.
+- `minutes`: a whole number from 1 to 600. `date`: the day of the exercise, never in the future. An unknown
+  `exercise` or wrong `minutes` give a 400 `request.invalid`.
+- `kcal` is only what the exercise **adds** to resting, so it is lower than in other apps. It is an estimate: say it.
+- It uses the last weight up to `date`. Show `weightDate`, so the user notices if it is old.
+- `outsideStudyAge`: the user was younger than 19 or older than 59 that day. Say that the number is less reliable.
+- **How to cite:** show `source.name` with a link to `source.url` where the exercises are. The Compendium asks not to
+  change its values: show `met` as it arrives. `code` is the activity's number there.
+
+| `exercise` | Levels |
+|---|---|
+| `WALKING` | `SLOW`: 3.2 to 3.9 km/h<br>`NORMAL`: 4.5 to 5.5 km/h<br>`FAST`: 5.6 to 6.3 km/h<br>`VERY_FAST`: 6.4 to 7.1 km/h<br>`UPHILL`: A slope of 1 to 5%, without a load |
+| `HIKING` | `GENERAL`: Fields and hills, normal pace, without a load |
+| `RUNNING` | `JOGGING`: At the user's own pace<br>`KMH_8`: 8 km/h<br>`KMH_9`: 9 km/h<br>`KMH_10`: 10 km/h<br>`KMH_11`: 11 km/h<br>`KMH_12`: 12 km/h<br>`KMH_13`: 13 km/h |
+| `CYCLING` | `EASY`: Less than 16 km/h<br>`LIGHT`: 16 to 19 km/h<br>`MODERATE`: 19 to 22 km/h<br>`FAST`: 22.5 to 25.5 km/h<br>`MOUNTAIN`: Mountain bike |
+| `STATIONARY_BIKE` | `LIGHT`: About 50 watts<br>`MODERATE`: About 60 watts<br>`HARD`: 200 to 229 watts<br>`SPINNING_CLASS`: A class |
+| `ELLIPTICAL` | `MODERATE`: Moderate effort<br>`HARD`: Vigorous effort |
+| `ROWING_MACHINE` | `MODERATE`: Less than 100 watts<br>`HARD`: 100 to 149 watts |
+| `STAIR_MACHINE` | `GENERAL`: Any pace |
+| `STRENGTH_TRAINING` | `NORMAL`: Several exercises, 8 to 15 repetitions<br>`HARD`: Powerlifting or bodybuilding, vigorous effort |
+| `BODYWEIGHT_EXERCISES` | `LIGHT`: Crunches, plank<br>`MODERATE`: Push-ups, pull-ups, lunges<br>`HARD`: The same with vigorous effort, burpees, jumping jacks |
+| `CIRCUIT_TRAINING` | `LIGHT`: Light effort<br>`MODERATE`: Moderate effort |
+| `HIIT` | `MODERATE`: Moderate effort<br>`HARD`: Vigorous effort: burpees, squat jumps, Tabata |
+| `JUMP_ROPE` | `GENERAL`: Any pace |
+| `AEROBICS` | `LOW_IMPACT`: Without jumps<br>`HIGH_IMPACT`: With jumps |
+| `ZUMBA` | `GENERAL`: A class |
+| `PILATES` | `GENERAL`: Any kind |
+| `YOGA` | `HATHA`: Slow, holding the poses<br>`POWER`: Faster and harder |
+| `STRETCHING` | `GENERAL`: Mild |
+| `SWIMMING` | `SLOW`: Freestyle, slow<br>`FAST`: Freestyle, vigorous effort |
+| `SOCCER` | `CASUAL`: For fun<br>`COMPETITIVE`: A competition |
+| `BASKETBALL` | `CASUAL`: Without a game<br>`GAME`: A game |
+| `TENNIS` | `DOUBLES`: Two against two<br>`SINGLES`: One against one |
+| `BOXING` | `PUNCHING_BAG`: Punching bag<br>`SPARRING`: Against another person |
 
 ## Goals
 

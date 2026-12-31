@@ -9,8 +9,8 @@ token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
 something different, this file wins. **Only the project setup, the login, the
-API module, and the layout with the pages *Today* (still almost empty) and *More* exist today:** the sections
-about forms, detail pages and deployment say how those features will be built. When one needs a piece
+API module, the layout with the pages *Today* (still almost empty) and *More*, and the profile exist today:**
+the sections about lists, detail pages and deployment say how those features will be built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
@@ -178,6 +178,9 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
   | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
+- **The first steps:** the loader of every page that needs a profile calls `requireProfile`
+  (`src/profile/loadProfile.ts`), which opens the form that creates it, `/more/profile`, when there isn't one.
+  *More* never needs it, so the user can always log out.
 - **Pages without the navigation** (logged out, login failed, no access, error) use
   `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
@@ -316,8 +319,11 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 - Forms use the router's `<Form method="post">` (or `fetcher.Form` for actions that stay on
   the page, like confirming a planned meal in the day) and read `FormData` in the
   action.
-- Errors a page can't handle (404, 500) go to the route's `errorElement`; errors the user can
-  fix (validation, 409, 422) are returned by the action and shown in the form.
+- **While loading**, errors a page can't handle (404, any 5xx) go to the route's `errorElement`.
+- **While saving**, errors the user can fix (validation, 409, 422) and a server that failed (unreachable, any
+  5xx) are returned by the action and shown in the form, which keeps what the user typed. The failed save may
+  have reached the database: then trying again ends in a `409` or in "it already exists", and the form says
+  that it is already saved.
 - **`ErrorPage` is the `errorElement` of every page** and chooses by the error: a `LoginError` (the login
   can't start) shows "login failed", a session that ended "logged out", a `403` "no access", and anything
   else the translated message with "Try again", which loads the same page again. An address without a page
@@ -326,11 +332,11 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   - Loaders call `api.get<T>(path, { query, signal: request.signal })` and return the data; an
     `ApiError` they throw goes to the route's `errorElement` (`ErrorPage`).
   - Actions wrap the call in `runAction`, which returns `{ status: 'saved', data }` or
-    `{ status: 'error', error }` for errors the user can act on (`0` unreachable, `400`,
-    `409`, `422`) and throws the rest to the `errorElement`.
-  - The form reads `useActionData<ActionResult<T>>()`: `<ErrorMessage error={…} />` and
-    `<FieldError id=… error={error.fieldErrors.name} />` next to each input (with
-    `aria-describedby` and `aria-invalid`).
+    `{ status: 'error', error }` for the errors shown in the form (`0` unreachable, `400`,
+    `409`, `422`, `5xx`) and throws the rest to the `errorElement`.
+  - The form uses a `useFetcher`, whose `data` is the `ActionResult`, and the pieces of *Forms*. The route has
+    `shouldRevalidate: reloadAfterAction`: without it, a server that failed would also fail to load the page's
+    data again, and the error page would replace the form and what the user typed.
 - **Messages after a redirect go in the URL** (`/foods/{id}?created`), shown in an
   `<output>`. No flash state.
 - **List filters:** a `<search>` with a GET `<Form>`; a `<select>` submits as soon as it
@@ -359,7 +365,14 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 
 - Native elements: every input has a `<label>` and a `name`; the right `type`. Decimal numbers
   are `type="text"` with `inputMode="decimal"` (never `type="number"`: it turns the value into a
-  float and depends on the locale), sent as typed.
+  float and depends on the locale).
+- **The shared pieces** are in `src/components/`: `Field` and `ChoiceField` (label, hint and the API's error),
+  `SaveButton`, `ErrorMessage`, `SavedMessage` (takes the focus), `useFocusError` (moves the focus to the first
+  error) and `UnsavedChanges` (asks before leaving). `src/profile/ProfileForm.tsx` shows how they work together.
+- **The state of a form is only what the user changed.** The other fields show the loaded data, so after a `409`
+  the page loads the latest data and nothing the user typed is lost.
+- A decimal can be typed with a point or a comma: `toNumber` reads both.
+- An edit sends back, as they came, the fields the form doesn't show.
 - Simple checks with HTML attributes that match the API's limits (such as `maxLength`); **the API is the authority** and its field errors are always shown.
 - After a successful save, show a short confirmation and move the focus sensibly.
 

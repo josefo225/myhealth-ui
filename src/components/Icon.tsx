@@ -49,6 +49,14 @@ const ICONS = {
       <path d="M12 9.5v4M12 17h.01" />
     </>
   ),
+  save: <path d="m4.5 12.5 4.8 4.8L19.5 7" />,
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" {...DUO} />
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.3 2.8 2.8L16 9.8" />
+    </>
+  ),
   sun: (
     <>
       <circle cx="12" cy="12" r="4" {...DUO} />
