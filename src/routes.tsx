@@ -1,9 +1,12 @@
-import { Navigate, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { LoginFailedPage } from './auth/LoginFailedPage.tsx'
+import { homeLoader } from './home/homeLoader.ts'
 import { HomePage } from './home/HomePage.tsx'
 import { t } from './i18n/t.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
+import { ErrorPage } from './layout/ErrorPage.tsx'
+import { NotFoundPage } from './layout/NotFoundPage.tsx'
 
 const loading = <p>{t('app.loading')}</p>
 
@@ -22,11 +25,10 @@ export const routes: RouteObject[] = [
     middleware: [requireLogin],
     element: <AppLayout />,
     hydrateFallbackElement: loading,
-    errorElement: <LoginFailedPage />,
+    errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <HomePage /> },
-      // An address without a page opens the home page.
-      { path: '*', element: <Navigate to="/" replace /> },
+      { index: true, loader: homeLoader, element: <HomePage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]

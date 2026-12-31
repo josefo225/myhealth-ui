@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { userManager } from './auth/userManager.ts'
 import { routes } from './routes.tsx'
+import { jsonResponse, mockApi } from './test/api.ts'
 import { fakeUser, logInAs } from './test/auth.ts'
 
 function renderAt(path: string) {
@@ -15,6 +16,10 @@ function renderAt(path: string) {
 function mockSigninRedirect() {
   return vi.spyOn(userManager, 'signinRedirect').mockResolvedValue()
 }
+
+beforeEach(() => {
+  mockApi(() => [200, {}])
+})
 
 describe('routes: login', () => {
   it('sends a visitor without a login to gatekeeper, coming back to the same page', async () => {
@@ -34,15 +39,6 @@ describe('routes: login', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'myhealth' })).toBeInTheDocument()
     expect(screen.getByText('Ana Health')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
-  })
-
-  it('opens the home page for an address without a page', async () => {
-    await logInAs()
-
-    const router = renderAt('/no-such-page')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'myhealth' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
   })
 
   it('completes the login on /callback and goes back to the page the user was on', async () => {
@@ -112,6 +108,115 @@ describe('routes: login failure', () => {
     expect(signinRedirect).toHaveBeenLastCalledWith({ state: '/?week=2026-12-28' })
     // Still failing: the page stays, ready for another try.
     await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled())
+  })
+})
+
+describe('routes: pages', () => {
+  it.each([
+    [200, { heightCm: 175.5 }, 'Your profile is ready'],
+    [404, { code: 'profile.notFound', requestId: 'req-1' }, "You don't have a profile yet"],
+  ])('home: a %i for the profile', async (status, body, text) => {
+    const fetchMock = mockApi(() => [status, body])
+    await logInAs()
+
+    renderAt('/')
+
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      'http://myhealth.test/api/v1/profile',
+      expect.anything(),
+    )
+  })
+
+  it('shows "page not found" with a link to home for an address without a page', async () => {
+    await logInAs()
+
+    renderAt('/no-such-page')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/')
+  })
+
+  it("shows why a page can't load, with the error id, and tries again for the same page", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetchMock = mockApi(() => [500, { code: 'server.error', requestId: 'req-9', detail: 'English' }])
+    await logInAs()
+
+    const router = renderAt('/?week=2026-12-28')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'The server had an unexpected error. Try again later.',
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Error id: req-9')
+
+    fetchMock.mockImplementation(async () => jsonResponse(200, {}))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByText('Your profile is ready')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?week=2026-12-28')
+  })
+
+  it('shows that the backend cannot be reached', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
+    await logInAs()
+
+    renderAt('/')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The server could not be reached')
+    expect(screen.queryByRole('heading', { name: 'Login failed' })).not.toBeInTheDocument()
+  })
+
+  it('shows a general message for an error that is not from the API', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('<html>'))
+    await logInAs()
+
+    renderAt('/')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The page could not be shown. Try again.')
+  })
+
+  it('shows "no access" when the backend refuses the call, and never a new login', async () => {
+    const signinRedirect = mockSigninRedirect()
+    mockApi(() => [403, { code: 'auth.forbidden', requestId: 'req-1' }])
+    await logInAs(fakeUser({ email: 'bob@example.com' }))
+
+    renderAt('/')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'No access to myhealth' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/bob@example\.com/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+    expect(signinRedirect).not.toHaveBeenCalled()
+  })
+
+  it('shows "login failed" when a refused token cannot be renewed and gatekeeper is unreachable', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockApi(() => [401, { code: 'auth.unauthenticated', requestId: 'req-1' }])
+    vi.spyOn(userManager, 'signinSilent').mockRejectedValue(new TypeError('Failed to fetch'))
+    vi.spyOn(userManager, 'signinRedirect').mockRejectedValue(new TypeError('Failed to fetch'))
+    await logInAs()
+
+    renderAt('/')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Login failed' })).toBeInTheDocument()
+  })
+
+  it('shows "logged out" when the session ends on the error page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockApi(() => [500, { code: 'server.error', requestId: 'req-1' }])
+    await logInAs()
+    renderAt('/')
+    await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })
+
+    await act(() => userManager.removeUser())
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'You have been logged out' }),
+    ).toBeInTheDocument()
   })
 })
 

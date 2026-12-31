@@ -12,7 +12,7 @@ export function AppLayout() {
     return <LoggedOutPage />
   }
   if (!hasUserRole(user)) {
-    return <NoAccessPage email={user.profile.email ?? user.profile.sub} />
+    return <NoAccessPage user={user} />
   }
   return (
     <main>
