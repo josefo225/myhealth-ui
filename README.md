@@ -9,7 +9,8 @@ The data and every calculation live in the backend, [myhealth-be](https://github
 Users log in through [gatekeeper](https://github.com/josefo225/gatekeeper), the identity service shared by
 the owner's apps.
 
-**Status:** only the project setup is done. The app shows its name and nothing else yet.
+**Status:** the project setup and the login are done. After logging in, the app shows its name, the user's
+name and a button to log out, and nothing else yet.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
@@ -19,21 +20,42 @@ the owner's apps.
 | What | Choice |
 |---|---|
 | Language and UI | React 19 + TypeScript (strict), built with Vite |
+| Routing | React Router (data mode) |
+| Login | `oidc-client-ts` (authorization code + PKCE), with the tokens only in memory |
 | Styling | plain CSS |
-| Tests | Vitest + React Testing Library |
+| Tests | Vitest + React Testing Library (unit), Playwright (browser checks) |
 | Lint and format | oxlint, Prettier |
 
 ## Run locally
 
-Needs Node 22.22 or later (the active LTS is recommended).
+Needs Node 22.22 or later (the active LTS is recommended) and Docker, for gatekeeper.
 
-```sh
-npm ci
-npm run dev
-```
+1. Start gatekeeper: `docker compose up -d --build` in its repository. It answers on
+   `http://localhost:8081`. The app doesn't call the myhealth backend yet.
+2. Once: register the app (see *Deploy*, with the local addresses). Then sign up on gatekeeper's page, and
+   an admin grants the user access to `myhealth` with the role `USER`.
+3. Install and start the app:
 
-It runs on **exactly `http://localhost:5175`**: the login will only accept that address, so the dev server
+   ```sh
+   npm ci
+   npm run dev
+   ```
+
+It runs on **exactly `http://localhost:5175`**: the login only accepts that address, so the dev server
 fails instead of moving to another port when 5175 is busy.
+
+## Settings
+
+Vite environment variables, read by `src/config.ts`. The app stops with a clear error in the browser's
+console if one is missing. They end up in the browser: never put a secret in them.
+
+| Variable | Local value (`.env.development`) | What |
+|---|---|---|
+| `VITE_GATEKEEPER_URL` | `http://localhost:8081` | gatekeeper's issuer URL |
+| `VITE_CLIENT_ID` | `myhealth-web` | this app's client id in gatekeeper |
+| `VITE_API_URL` | `http://localhost:8083` | the myhealth backend (the API is under `/api/v1`) |
+
+The unit tests use the fake values in `.env.test`.
 
 ## Checks
 
@@ -44,7 +66,36 @@ npm run test          # Vitest
 npm run build         # type check and production build into dist/
 ```
 
+## Browser checks
+
+`npm run e2e` runs the Playwright checks in `e2e/` (login, reload without the password, logout, and a login
+that fails) in Playwright's own Chromium, against the local gatekeeper. It starts the dev server if it isn't
+running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
+the environment (never in a file):
+
+```powershell
+$env:E2E_USER_EMAIL = 'you@example.com'; $env:E2E_USER_PASSWORD = '…'; npm run e2e
+```
+
+Once per machine: `npx playwright install chromium`.
+
 ## Deploy
 
-The app is static files (`npm run build` creates them in `dist/`). The steps and settings arrive with the
-*README and deployment guide* feature.
+The app is static files (`npm run build` creates them in `dist/`). The complete guide arrives with the
+*README and deployment guide* feature. What a deployment needs so far, where `<app-host>` is the address of
+the app:
+
+1. **Settings:** the three variables of *Settings*, with the environment's own values, set when running
+   `npm run build`. The build doesn't fail if one is missing: the app stops when it opens.
+2. **Registration in gatekeeper**, as data in its admin UI, for each environment. In the application
+   `myhealth`, the client `myhealth-web`:
+   - redirect URI `https://<app-host>/callback` (local: `http://localhost:5175/callback`)
+   - post-logout redirect URI `https://<app-host>/` (local: `http://localhost:5175/`)
+   - scopes `openid`, `profile`, `email`
+3. **Access:** each user needs access to `myhealth` with the role `USER`.
+4. **CORS:** `https://<app-host>` (without a path or a final slash) in the allowed origins of both services:
+   - gatekeeper: `GATEKEEPER_CORS_ALLOWEDORIGINS`
+   - the myhealth backend: `CORS_ALLOWED_ORIGINS`
+
+   `http://localhost:5175` is already in the local settings of both.
+5. **Web server:** every path that is not a file, such as `/callback`, must answer `index.html`.

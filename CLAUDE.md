@@ -3,13 +3,13 @@
 Web app of **myhealth**, the owner's personal health app (backend: `../myhealth-be`). It compares the
 calories eaten with the calories burned, to see each week if the diet needs a change.
 
-It will be a **client of the `myhealth` application in gatekeeper**: it logs in through gatekeeper's
+It is a **client of the `myhealth` application in gatekeeper**: it logs in through gatekeeper's
 login page (authorization code + PKCE) and calls the backend's API (`/api/v1/**`) with the access
 token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
-something different, this file wins. **Only the project setup exists today:** the sections about login,
-API calls, forms and deployment say how those features will be built. When one needs a piece
+something different, this file wins. **Only the project setup and the login exist today:** the sections
+about API calls, forms and deployment say how those features will be built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
@@ -133,8 +133,8 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
 - **Icons:** our own, in `src/components/Icon.tsx` (copied from gatekeeper-ui; 24px grid,
   thick round strokes with a soft duotone fill). Fallback `lucide-react` only if asked.
 - **Tests:** Vitest + jsdom + React Testing Library (+ `user-event`, `jest-dom`) for unit
-  tests; Playwright (its own Chromium) for the login flow in a real browser (added with
-  *Login and logout*). `user-event` arrives with the first form.
+  tests; Playwright (its own Chromium) for the login flow in a real browser (`e2e/`).
+  `user-event` arrives with the first form.
 - **Lint:** oxlint with the `react`, `jsx-a11y` and `vitest` plugins. **Format:** Prettier.
 - **Deployment:** static files, the same pattern as gatekeeper-ui (see *Deployment pattern*).
 - **React Compiler:** not enabled. Reconsider only if the app gets measurably slow.
@@ -142,16 +142,17 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
 ### General
 
 - **Language:** everything in code is English (names, comments, file names). Texts shown to the user come
-  from the translation files, once the *API module and errors* feature adds them.
+  from `src/i18n/en.ts`, through `t()`. The error codes are added with *API module and errors*.
 - **Ports (local):** the web app runs on **exactly `http://localhost:5175`** (`strictPort: true`), because
   gatekeeper's redirect URIs and the CORS settings only accept that address. The backend runs on
   `8083`, gatekeeper on `8081`.
 - **Settings** are Vite environment variables, read in one `src/config.ts` module that throws a clear
   error if one is missing: `VITE_GATEKEEPER_URL`, `VITE_CLIENT_ID` (`myhealth-web`) and `VITE_API_URL`.
-  They arrive with the login. Never put a secret in a `VITE_` variable: they end up in the browser.
+  The local values are in `.env.development`. Never put a secret in a `VITE_` variable: they end up in the
+  browser.
 - **Folder layout** by feature, kept flat: `src/auth/`, `src/api/`, `src/i18n/`, `src/layout/`,
   `src/components/` (only shared, generic pieces), and one folder per area, such as `src/foods/`. A
-  component, its CSS module and its test live side by side. `src/routes.tsx` will hold every route.
+  component, its CSS module and its test live side by side. `src/routes.tsx` holds every route.
 - **Main color:** MidnightBlue (`#191970`). It is too dark for texts and buttons on a dark background,
   so the dark theme needs a lighter tone of it, chosen in *Layout and navigation*.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
@@ -175,6 +176,11 @@ Follow *Login flow (web apps)* and *React setup* in
   (`requireLogin`) sends an anonymous visitor to `signinRedirect({ state: path })`. The
   callback returns to that path only after `safeReturnPath` checks it is a path inside the
   app: the state must never become an open redirect.
+- **A login that fails** (gatekeeper unreachable, an error on `/callback`) shows "login failed"
+  (`LoginFailedPage`, the `errorElement`). "Try again" opens the page again, so `requireLogin` starts a
+  new login; from `/callback` it opens the home page, because a code works only once. The app never
+  retries by itself.
+- **An address without a page opens the home page**, until a feature adds a "not found" page.
 - **The `USER` role:** the UI checks the access token's `roles` contains `USER` (decoded with
   `jwt-decode`, **only for display**) and otherwise shows "no access" with a logout button.
   The backend enforces it (`403 auth.forbidden`); on a `403` never send the user to log in
@@ -224,6 +230,8 @@ Follow *Login flow (web apps)* and *React setup* in
 ### Security rules
 
 - Never log tokens or the `Authorization` header (not even with `console.debug`).
+  Login errors are logged with `logError`, never as an object: an `ErrorResponse` of `oidc-client-ts`
+  carries the request it sent, with the refresh token or the login code.
 - Render user data only through React's escaping; never `dangerouslySetInnerHTML`.
 - Permanent deletes always ask for confirmation first.
 
@@ -358,8 +366,8 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 - Mock at the network boundary (`fetch`). Pages under test are rendered in a memory router
   (`createMemoryRouter`) with their real loaders and actions. No snapshot tests.
 - **Test setup** (`src/test/setup.ts`): Vitest globals are off, so it calls `cleanup()` itself
-  and restores mocks; with the login it also logs the user out between tests, and it adds
-  `showModal()`/`close()` to jsdom's `<dialog>` (as gatekeeper-ui's does).
+  and restores mocks; it also logs the user out between tests. The first `<dialog>` adds
+  `showModal()`/`close()` to jsdom (as gatekeeper-ui's does). `src/test/auth.ts` logs in a fake user.
 - **Browser checks** (Playwright, its own Chromium with no profile, never the owner's browser)
   for login, logout and the main flows, against the locally running gatekeeper and backend.
   Credentials only from environment variables (`E2E_USER_EMAIL`, `E2E_USER_PASSWORD`), traces
