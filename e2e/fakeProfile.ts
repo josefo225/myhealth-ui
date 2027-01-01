@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 
-const headers = { 'Access-Control-Allow-Origin': 'http://localhost:5175' }
+export const headers = { 'Access-Control-Allow-Origin': 'http://localhost:5175' }
 
 export const invented = {
   heightCm: 170.5,
@@ -45,6 +45,6 @@ export async function fakeProfile(page: Page, initial: Profile | null) {
   return backend
 }
 
-function refuse(route: Route, status: number, problem: object) {
+export function refuse(route: Route, status: number, problem: object) {
   return route.fulfill({ status, json: { ...problem, requestId: 'invented-request-id' }, headers })
 }

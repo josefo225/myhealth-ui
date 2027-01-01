@@ -1,0 +1,5 @@
+/** A page of a list, as the paged endpoints answer it. */
+export type Page<T> = {
+  content: T[]
+  page: { size: number; number: number; totalElements: number; totalPages: number }
+}

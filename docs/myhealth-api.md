@@ -71,8 +71,8 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `food.kcalTooHigh` | 422 | `max`, `unit` | More than `max` kcal per 100 g or ml: probably a typing mistake, or kJ |
 | `food.nutrientsTooHigh` | 422 | `max`, `unit` | Protein + carbohydrates + fat are more than `max` g per 100 g or ml |
 | `food.portionRepeated` | 422 | `name` | Two portions have the same name (ignoring case) |
-| `food.unitInUse` | 422 | `unit` | Some recipe (maybe a hidden one) or the weekly plan has the food, so it stays in `unit` |
-| `food.unknown` | 422 | `foodId` | The food of an ingredient or of the plan doesn't exist or belongs to another user |
+| `food.unitInUse` | 422 | `unit` | Some recipe (maybe a hidden one), the weekly plan or some day has the food, so it stays in `unit` |
+| `food.unknown` | 422 | `foodId` | The food of an ingredient, of the plan or of a day doesn't exist or belongs to another user |
 | `recipe.notFound` | 404 | `id` | It doesn't exist or belongs to another user |
 | `recipe.nameTaken` | 422 | `id`, `name`, `active` | The user already has a recipe with that name (ignoring case and accents). If `active` is `false` it is hidden: offer to show it again |
 | `recipe.amountOrPortion` | 422 | `position` | The ingredient in that position (from 0) has both `amount` and `portion`, or neither |
@@ -87,9 +87,28 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `plan.amountOrPortion` | 422 | `mealId`, `position` | That food has both `amount` and `portion`, or neither |
 | `plan.foodHidden` | 422 | `foodId`, `foodName` | That food is hidden and wasn't in the day: show it again first |
 | `plan.recipeHidden` | 422 | `recipeId`, `recipeName` | The same with a recipe |
+| `plan.sameDay` | 422 | `day` | A day can't be copied to itself |
 | `plan.portionUnknown` | 422 | `foodId`, `foodName`, `portion` | The food doesn't have that portion now (it was renamed or removed): let the user choose another one |
 | `meal.unknown` | 422 | `mealId` | The meal doesn't exist or belongs to another user |
-| `recipe.unknown` | 422 | `recipeId` | A recipe of the plan doesn't exist or belongs to another user |
+| `recipe.unknown` | 422 | `recipeId` | A recipe of the plan or of a day doesn't exist or belongs to another user |
+| `day.notFound` | 404 | `id` | That day was never opened: open it with `PUT`. `id` is the date |
+| `dayItem.notFound` | 404 | `id` | The item isn't in that day now, for example because the plan was copied again: reload |
+| `dayExercise.notFound` | 404 | `id` | The same with an exercise of the day |
+| `day.futureDate` | 422 | `date` | The date is in the future |
+| `day.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
+| `day.profileMissing` | 422 | — | Create the profile first |
+| `day.alreadyRecorded` | 422 | — | The plan can't be copied again: something is confirmed, skipped or added |
+| `day.itemNotPlanned` | 422 | `id` | What the user added (a food, a recipe or an exercise) can't be skipped or taken back: delete it |
+| `day.itemPlanned` | 422 | `id` | What was planned can't be deleted: skip it |
+| `day.tooManyItems` | 422 | `max` | The user already added `max` items to that meal |
+| `day.tooManyExercises` | 422 | `max` | The user already added `max` exercises to that day |
+| `day.weightMissing` | 422 | `exercise`, `date` | There is no weight up to that day, so no estimate: ask for the calories of that exercise, or for a weight |
+| `day.exerciseAnswer` | 422 | — | The minutes or the calories were sent without `CONFIRMED`, or `kcal` together with `estimate` |
+| `day.foodOrRecipe` | 422 | — | The amount isn't of its kind (a food has `amount` or `portion`, a recipe `servings`), or it was sent without `CONFIRMED` |
+| `day.amountOrPortion` | 422 | — | The food has both `amount` and `portion`, or neither |
+| `day.foodHidden` | 422 | `foodId`, `foodName` | That food is hidden and isn't in the day: show it again first |
+| `day.recipeHidden` | 422 | `recipeId`, `recipeName` | The same with a recipe |
+| `day.portionUnknown` | 422 | `foodId`, `foodName`, `portion` | Neither the item nor the food has that portion now: let the user choose another one |
 | `exercise.levelUnknown` | 422 | `exercise` | That exercise doesn't have that level |
 | `exercise.futureDate` | 422 | `date` | The date is in the future |
 | `exercise.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
@@ -305,7 +324,7 @@ The user's list: their own foods and the ones they saved from the USDA. A food i
 
 - **The form of a label:** `amount` and `nutrients` are what is printed ("per 30 g: 120 kcal"), without converting.
   `per100` is calculated: show it, never send it.
-- `unit`: `G` or `ML`. It can't change while some recipe or the weekly plan has the food. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
+- `unit`: `G` or `ML`. It can't change while some recipe, the weekly plan or some day has the food. `amount`: from 1 to 1,000. All the numbers have up to 2 decimals.
 - The four values are required, and 0 is accepted. **Remind the user to type kcal, not kJ**: many labels have both.
 - `name`: up to 200 characters. There is no field for the brand: suggest writing it in the name.
 - `portions`: required, from 0 to 30, in the order to show them. `name` up to 100 characters and `amount` from 0.1 to
@@ -391,15 +410,17 @@ The answer:
 
 ## Weekly plan
 
-What the user expects to eat, the same every week. Each user has one, so its address has no id. It needs the profile.
+What the user expects to eat and the exercise they expect to do, the same every week. Each user has one, so its address has no id. It needs the profile.
 
 | Endpoint | What it does |
 |---|---|
-| `GET /plan` | The complete week, with the values of each item, meal and day |
+| `GET /plan` | The complete week, with the values of each item, meal and day, and the target of the current goal |
 | `PUT /plan/{day}` | Saves one complete day (`MONDAY` to `SUNDAY`) and returns it, as in `days` |
+| `POST /plan/{day}/copy` | Replaces other days with a copy of that one, as it is saved, and returns the complete week |
 
 ```json
-{ "days": [
+{ "targetKcal": 1950, "kilos": 80.00, "weightDate": "2026-01-05", "outsideStudyAge": false,
+  "days": [
   { "day": "MONDAY", "version": 0,
     "meals": [
       { "id": 1, "name": "BREAKFAST",
@@ -411,7 +432,9 @@ What the user expects to eat, the same every week. Each user has one, so its add
             "recipe": { "id": 1, "name": "Toast", "active": true }, "servings": 0.50,
             "nutrients": { "kcal": 77.5, "proteinGrams": 1.5, "carbsGrams": 10.3, "fatGrams": 3.3 } } ],
         "total": { "kcal": 317.5, "proteinGrams": 7.5, "carbsGrams": 51.3, "fatGrams": 8.3 } } ],
-    "total": { "kcal": 317.5, "proteinGrams": 7.5, "carbsGrams": 51.3, "fatGrams": 8.3 } } ] }
+    "total": { "kcal": 317.5, "proteinGrams": 7.5, "carbsGrams": 51.3, "fatGrams": 8.3 },
+    "exercises": [ { "exercise": "RUNNING", "level": "KMH_10", "minutes": 30, "kcal": 332 } ],
+    "exerciseKcal": 332 } ] }
 ```
 
 To save that day:
@@ -419,12 +442,20 @@ To save that day:
 ```json
 { "version": 0,
   "meals": [ { "mealId": 1, "items": [ { "foodId": 1, "portion": { "name": "1 slice", "quantity": 2 } },
-                                       { "recipeId": 1, "servings": 0.5 } ] } ] }
+                                       { "recipeId": 1, "servings": 0.5 } ] } ],
+  "exercises": [ { "exercise": "RUNNING", "level": "KMH_10", "minutes": 30 } ] }
+```
+
+To copy it (at least one day; a repeated one counts once):
+
+```json
+{ "days": ["TUESDAY", "FRIDAY"] }
 ```
 
 - `days` always has the seven days, from Monday to Sunday, and each day all the meals, in order, also the empty ones.
 - `version` is `null` when the day was never saved: send it back like any other one. A 409 has the day in `args.id`.
-- **A `PUT` replaces the complete day:** a meal that isn't sent stays empty. `{ "meals": [], "version": 0 }` empties the day.
+- **A `PUT` replaces the complete day:** a meal that isn't sent stays empty. `meals` and `exercises` are always
+  required: `{ "meals": [], "exercises": [], "version": 0 }` empties the day.
 - `name` of a meal: `BREAKFAST`, `LUNCH`, `DINNER` or `SNACK`. Translate them. The user can't change the meals yet, but a
   later version will allow it: use `id`, and show any other name as it is.
 - **An item** is a food with `amount` **or** `portion`, with the same rules as an ingredient (see *Recipes*), or a recipe
@@ -435,8 +466,153 @@ To save that day:
 - **If a portion of a food changes,** each day keeps its amount until that day is saved again.
 - **What is hidden** (`active` is `false`) can stay in the day that has it. Mark it, and don't offer hidden foods or
   recipes when adding. To copy it to a day that doesn't have it, show it again first.
+- **Exercises:** from 0 to 10 in a day, with the names, levels and minutes of *Exercises*, in the order sent. The same one
+  can be there twice. An error's field is, for example, `exercises[2].minutes`.
+- **The calories of the exercises** use the user's last weight: show `kilos` and `weightDate`. Without any weight, those two
+  and every `kcal` and `exerciseKcal` are `null`, and it is not an error: ask for the weight. `outsideStudyAge` uses
+  today's age; it means the same as in the estimate.
+- **`targetKcal`** is the target of the current goal, `null` without a goal. It doesn't include exercise: show both
+  separately, and never add or subtract them. `total` is only the food.
+- **A copy** takes the meals and the exercises as they are saved, so save the open form first. It keeps the amounts of the
+  portions, and copying an empty day empties the others. The days are replaced without asking for their version: ask
+  the user to confirm. With any error nothing is copied, to any day. A hidden food or recipe is only accepted if
+  the other day already has it. A 409 means that someone changed one of those days at the same moment: reload.
 - Correcting a food or a recipe changes the plan at once. Only the answer is rounded, so the items can add up to a bit
   more or less than `total`.
+
+## Daily record
+
+What the user really had each day. A day copies the meals and the exercises of the plan when it is opened, and the user
+confirms, changes or skips each thing, or adds others. **Only what is confirmed counts.** It needs the profile.
+
+| Endpoint | What it does |
+|---|---|
+| `PUT /days/{date}` | Opens the day, without a body. The first time it copies the plan (201); after that it changes nothing (200) |
+| `GET /days/{date}` | The day, only if it was opened. It never opens it |
+| `PUT /days/{date}/items/{id}` | Confirms an item, changes its amount, skips it or takes its answer back |
+| `PATCH /days/{date}/items` | The same answer for several items: a whole meal, or the whole day |
+| `POST /days/{date}/items` | Adds something that wasn't planned, already confirmed (201) |
+| `DELETE /days/{date}/items/{id}?version=0` | Deletes something the user added |
+| `PUT`, `PATCH`, `POST` and `DELETE /days/{date}/exercises...` | The same four actions with the exercises |
+| `PUT /days/{date}/watch` | Types or changes the active calories of the watch |
+| `DELETE /days/{date}/watch?version=1` | Removes them |
+| `POST /days/{date}/copy-plan` | Replaces what is planned with the plan as it is now, without a body |
+
+All of them answer with the complete day. This one has a changed amount, something pending and something
+added, in the meals and in the exercises, and the calories of the watch:
+
+```json
+{ "date": "2026-01-05", "activityLevel": "LIGHT_MOVEMENT", "recorded": true,
+  "meals": [
+    { "id": 1, "name": "BREAKFAST",
+      "items": [
+        { "id": 1, "status": "CONFIRMED", "version": 1,
+          "food": { "id": 1, "name": "Bread", "unit": "G", "active": true }, "recipe": null,
+          "planned": { "amount": 60.00, "portion": { "name": "1 slice", "quantity": 2.00 }, "servings": null },
+          "actual": { "amount": 90.00, "portion": { "name": "1 slice", "quantity": 3.00 }, "servings": null },
+          "nutrients": { "kcal": 360.0, "proteinGrams": 9.0, "carbsGrams": 61.5, "fatGrams": 7.5 } },
+        { "id": 2, "status": "PENDING", "version": 0,
+          "food": null, "recipe": { "id": 1, "name": "Toast", "active": true },
+          "planned": { "amount": null, "portion": null, "servings": 0.50 }, "actual": null,
+          "nutrients": { "kcal": 77.5, "proteinGrams": 1.5, "carbsGrams": 10.3, "fatGrams": 3.3 } },
+        { "id": 3, "status": "CONFIRMED", "version": 0,
+          "food": { "id": 2, "name": "Butter", "unit": "G", "active": true }, "recipe": null,
+          "planned": null, "actual": { "amount": 5.00, "portion": null, "servings": null },
+          "nutrients": { "kcal": 35.0, "proteinGrams": 0.0, "carbsGrams": 0.0, "fatGrams": 4.0 } } ],
+      "total": { "kcal": 395.0, "proteinGrams": 9.0, "carbsGrams": 61.5, "fatGrams": 11.5 } } ],
+  "total": { "kcal": 395.0, "proteinGrams": 9.0, "carbsGrams": 61.5, "fatGrams": 11.5 },
+  "exercises": [
+    { "id": 1, "status": "CONFIRMED", "exercise": "RUNNING", "level": "KMH_10", "plannedMinutes": 30, "minutes": 45,
+      "kcal": 498, "kcalTyped": false, "version": 1 },
+    { "id": 2, "status": "PENDING", "exercise": "WALKING", "level": "SLOW", "plannedMinutes": 60, "minutes": null,
+      "kcal": 144, "kcalTyped": false, "version": 0 },
+    { "id": 3, "status": "CONFIRMED", "exercise": "YOGA", "level": "HATHA", "plannedMinutes": null, "minutes": 60,
+      "kcal": 120, "kcalTyped": true, "version": 0 } ],
+  "exerciseKcal": null, "outsideStudyAge": false, "watch": { "activeKcal": 650, "version": 1 } }
+```
+
+**The body of each action:**
+
+| Action | Request | Body |
+|---|---|---|
+| Confirm as planned | `PUT /days/2026-01-05/items/1` | `{ "status": "CONFIRMED", "version": 0 }` |
+| Confirm another amount, or change it later | `PUT /days/2026-01-05/items/1` | `{ "status": "CONFIRMED", "portion": { "name": "1 slice", "quantity": 3 }, "version": 0 }` |
+| The same, in grams or ml | `PUT /days/2026-01-05/items/1` | `{ "status": "CONFIRMED", "amount": 90, "version": 0 }` |
+| The same, in a recipe | `PUT /days/2026-01-05/items/2` | `{ "status": "CONFIRMED", "servings": 1.5, "version": 0 }` |
+| Skip | `PUT /days/2026-01-05/items/1` | `{ "status": "SKIPPED", "version": 0 }` |
+| Undo (confirmed or skipped) | `PUT /days/2026-01-05/items/1` | `{ "status": "PENDING", "version": 1 }` |
+| Confirm a whole meal (or skip it, or undo it) | `PATCH /days/2026-01-05/items` | `{ "status": "CONFIRMED", "items": [ { "id": 1, "version": 0 }, { "id": 2, "version": 0 } ] }` |
+| Add a food | `POST /days/2026-01-05/items` | `{ "mealId": 1, "item": { "foodId": 2, "amount": 5 } }` |
+| Add a recipe | `POST /days/2026-01-05/items` | `{ "mealId": 1, "item": { "recipeId": 1, "servings": 1 } }` |
+
+| Confirm an exercise as planned | `PUT /days/2026-01-05/exercises/1` | `{ "status": "CONFIRMED", "version": 0 }` |
+| Confirm other minutes, or change them later | `PUT /days/2026-01-05/exercises/1` | `{ "status": "CONFIRMED", "minutes": 45, "version": 0 }` |
+| Correct its calories | `PUT /days/2026-01-05/exercises/1` | `{ "status": "CONFIRMED", "kcal": 400, "version": 1 }` |
+| Go back to the estimate | `PUT /days/2026-01-05/exercises/1` | `{ "status": "CONFIRMED", "estimate": true, "version": 2 }` |
+| Skip an exercise | `PUT /days/2026-01-05/exercises/2` | `{ "status": "SKIPPED", "version": 0 }` |
+| Undo an exercise (confirmed or skipped) | `PUT /days/2026-01-05/exercises/2` | `{ "status": "PENDING", "version": 1 }` |
+| Confirm several exercises (or skip them, or undo them) | `PATCH /days/2026-01-05/exercises` | `{ "status": "CONFIRMED", "items": [ { "id": 1, "version": 0 }, { "id": 2, "version": 0 } ] }` |
+| Add an exercise, with its estimate | `POST /days/2026-01-05/exercises` | `{ "exercise": "YOGA", "level": "HATHA", "minutes": 60 }` |
+| Add an exercise with its calories | `POST /days/2026-01-05/exercises` | `{ "exercise": "YOGA", "level": "HATHA", "minutes": 60, "kcal": 120 }` |
+| Type or change the calories of the watch | `PUT /days/2026-01-05/watch` | `{ "activeKcal": 650, "version": 0 }` |
+
+- **Opening:** use `PUT` when the user goes to a day; repeating it, or sending it twice at once, is safe. Don't load the
+  days next to it in advance with `PUT`: each one would be saved.
+- **The date** is the day of the user's device. The server doesn't know the time zone, so it accepts a date that is already
+  today somewhere in the world: in Spain, tomorrow is accepted from 11:00 (12:00 in summer). Never offer tomorrow.
+  A day left open after midnight is still its own day: ask for the new one.
+- **`recorded`** is `false` until something is confirmed, skipped or added, and again if all of it is undone or deleted.
+  The calories of the watch don't change it.
+- **`total`**, of a meal and of the day, only counts what is confirmed.
+- **`planned`** is `null` in what the user added: offer to delete it, not to skip or undo it. **`actual`** is `null` in what isn't
+  confirmed.
+- **`nutrients`** are the ones of `actual`, or of `planned` if it isn't confirmed: show them as "not counted".
+- **What is confirmed doesn't change:** it keeps the name and the values of that moment, also when the food, the recipe or the plan
+  changes. `active` is the current one. What isn't confirmed shows the current name and values, and can always be
+  confirmed, also if it is hidden.
+- **Changing the amount** of something confirmed uses its saved values. Undoing it and confirming it again takes the current
+  ones: say so if the user wants the corrected values.
+- **Portions:** the one of the item keeps its size (`amount` divided by `quantity`), also if the food has changed it or doesn't
+  have it now. In the form, offer it with that size, and the other portions of the food with their current one.
+- **Versions** are in each item, so answers to different items never conflict: no need to wait for the previous one. Wait only
+  between two answers to the same item. When several are on the way, their answers can arrive in another order: keep the
+  item with the highest `version`, or load the day again after the last one.
+- **Several items at once** are all changed, or none. What already has an answer keeps it, whatever its version, and what the
+  user added stays. Undoing needs the last versions, because it deletes answers: otherwise it is a 409.
+- **Confirming the whole day** is two requests with the same body: `PATCH .../items` with all the items of all the
+  meals, and `PATCH .../exercises` with all the exercises. Both can be sent at once, and each is all or nothing. They
+  are separate so an exercise without a weight never stops the foods: then only the second one gives
+  `day.weightMissing`. Skip the one that would have an empty list. Show the day again with a `GET` when both end.
+- **Copying the plan again** is only possible while `recorded` is `false`. The items and the exercises get other ids,
+  and the calories of the watch stay. A day opened before the exercises existed gets them in this way; if it is
+  already recorded, the user can add them.
+- The user can add up to 30 items to each meal, and answer up to 300 at once. The amounts have the limits of the plan.
+  An error's field is, for example, `item.servings`. The exercises have up to 10 added in a day, the minutes of the
+  plan and from 1 to 5,000 kcal; the watch, from 1 to 10,000 kcal.
+
+**The exercises:**
+
+- They follow the same rules as the items: pending, confirmed or skipped, a version in each one, what has an answer keeps
+  it, and what the user added is only deleted. Another exercise or level than the planned one: skip it and add the other.
+- **What isn't sent stays as it is.** The first time, without `minutes`, they are the planned ones. After that,
+  correcting only `kcal` keeps the minutes, and changing only `minutes` keeps the typed calories.
+- **`kcalTyped`** tells typed calories (`true`) from an estimate (`false`): mark the estimates, for example with "≈".
+  Changing the minutes calculates an estimate again, with the weight it was confirmed with. Typed calories don't change:
+  when the minutes change, tell the user that they stay, and offer to type others or to go back to the estimate.
+- **`kcal`** is `null` only in a pending or skipped exercise when the user has no weight up to that day. To confirm
+  it, ask for the calories, or for a weight. In the form, `GET /exercises/estimate` shows the estimate before saving.
+- **`outsideStudyAge`**: as in *Exercises*, with the age of that day. It is only about the estimates.
+- **`exerciseKcal`** only counts the confirmed ones. `total` never includes the exercises.
+
+**The watch:**
+
+- `activeKcal` is the number of active calories that the watch shows for the complete day, without the resting ones.
+  It can be typed the same day or later.
+- **It replaces the calories of the exercises,** because it already includes them: then `exerciseKcal` is `null`. Keep
+  showing the exercises, with their `kcal` marked as "included in the watch". Removing it brings `exerciseKcal` back.
+- Its `version` is only its own: answering foods or exercises doesn't change it, and the watch doesn't change theirs.
+  Send always the last one, also the first time (it isn't always 0: it goes up when the calories are changed or
+  removed). If another device changed them meanwhile, it is a 409.
 
 ## Exercises
 

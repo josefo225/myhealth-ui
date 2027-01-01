@@ -6,6 +6,7 @@ export const en = {
   'nav.label': 'Main',
   'nav.skip': 'Skip to content',
   'nav.today': 'Today',
+  'nav.body': 'Body',
   'nav.more': 'More',
 
   'home.profile.ready': 'Your profile is ready',
@@ -21,10 +22,49 @@ export const en = {
   'unsaved.stay': 'Keep editing',
   'unsaved.leave': 'Leave without saving',
 
+  'pagination.label': 'Pages of the list',
+  'pagination.status': 'Page {page} of {pages}',
+  'pagination.previous': 'Previous',
+  'pagination.next': 'Next',
+
+  'weight.title': 'Weight',
+  'weight.new': 'New weight',
+  'weight.edit': 'Edit the weight',
+  'weight.back': 'Back to the weights',
+  'weight.date': 'Date',
+  'weight.kilos': 'Weight (kg)',
+  'weight.kilos.short': 'kg',
+  'weight.kilos.hint': 'Up to two decimals, such as 80.5.',
+  'weight.bmi': 'BMI',
+  'weight.empty': 'You don’t have any weights yet. Add the first one.',
+  'weight.done.profile': 'Your profile was created. Now add your first weight. You can also do it later.',
+  'weight.done.saved': 'The weight was saved.',
+  'weight.done.deleted': 'The weight was deleted.',
+  'weight.list.title': 'All the weights',
+  'weight.list.hint': 'Choose a date to edit or delete its weight.',
+  'weight.chart.title': 'Chart',
+  'weight.chart.range': 'Time shown in the chart',
+  'weight.chart.months': '3 months',
+  'weight.chart.year': '1 year',
+  'weight.chart.empty': 'There are no weights in this time.',
+  'weight.chart.one': 'One weight: {kilos}\u00a0kg on {date}.',
+  'weight.chart.many':
+    '{count} weights, from {first}\u00a0kg on {firstDate} to {last}\u00a0kg on {lastDate}.',
+  'weight.editTaken': 'Edit the weight of that day',
+  'weight.composition': 'This weight has values from a machine. They stay as they are when you save.',
+  'weight.compositionRefused':
+    'The server did not accept the machine’s values of this weight, and they cannot be changed here yet. Nothing was saved.',
+  'weight.delete': 'Delete the weight',
+  'weight.deleting': 'Deleting…',
+  'weight.delete.title': 'Delete the weight of {date}?',
+  'weight.delete.text': 'It cannot be recovered.',
+  'weight.delete.composition': 'The values from the machine are deleted too. They cannot be recovered.',
+  'weight.delete.cancel': 'Keep it',
+  'weight.notFound': 'Weight not found',
+
   'profile.title': 'Profile',
   'profile.create.title': 'Create your profile',
   'profile.create.text': 'The app needs these data for its calculations. You can change them later.',
-  'profile.created': 'Your profile was created.',
   'profile.saved': 'Your profile was saved.',
   'profile.height': 'Height (cm)',
   'profile.height.hint': 'Up to one decimal, such as 170.5.',
@@ -88,21 +128,21 @@ export const en = {
   'api.weight.notFound': 'This weight does not exist. It may have been deleted.',
   'api.weight.dateTaken': 'You already have a weight on {date}. Edit that one, or choose another day.',
   'api.weight.futureDate': 'The date {date} is in the future. Choose today or a past day.',
-  'api.weight.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.weight.dateTooOld': 'The date is too old. Check the year.',
   'api.weight.fatMissing': 'Type the fat, in kilos or as a percentage.',
   'api.weight.partTooHeavy':
-    'One of the values of the machine weighs more than your whole body ({max} kg). Check them.',
+    'One of the machine’s values is more than your whole weight ({max}\u00a0kg). Check the weight, or the machine’s values.',
   'api.skinfold.notFound': 'This skinfold record does not exist. It may have been deleted.',
   'api.skinfold.dateTaken': 'You already have skinfolds on {date}. Edit that record, or choose another day.',
   'api.skinfold.futureDate': 'The date {date} is in the future. Choose today or a past day.',
-  'api.skinfold.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.skinfold.dateTooOld': 'The date is too old. Check the year.',
   'api.skinfold.profileMissing': 'Create your profile first. It is needed to calculate the results.',
   'api.skinfold.foldsMissing': 'Some skinfolds are missing. Type all the ones that one method needs.',
   'api.tapeMeasure.notFound': 'This tape measure record does not exist. It may have been deleted.',
   'api.tapeMeasure.dateTaken':
     'You already have tape measures on {date}. Edit that record, or choose another day.',
   'api.tapeMeasure.futureDate': 'The date {date} is in the future. Choose today or a past day.',
-  'api.tapeMeasure.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.tapeMeasure.dateTooOld': 'The date is too old. Check the year.',
   'api.tapeMeasure.empty': 'Type at least one measure.',
   'api.food.notFound': 'This food does not exist. Go back to your list and choose another one.',
   'api.food.nameTaken':
@@ -127,6 +167,33 @@ export const en = {
   'api.recipe.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.recipe.unknown': 'One of the recipes does not exist. Remove it and choose another one.',
+  'api.day.notFound': 'This day is not open yet. Open it first.',
+  'api.dayItem.notFound':
+    'This is not in the day any more. The plan may have been copied again. Load the page again.',
+  'api.dayExercise.notFound':
+    'This exercise is not in the day any more. The plan may have been copied again. Load the page again.',
+  'api.day.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.day.dateTooOld': 'The date is too old. Check the year.',
+  'api.day.profileMissing': 'Create your profile first. The daily record needs it.',
+  'api.day.alreadyRecorded':
+    'The plan cannot be copied again, because you already confirmed, skipped or added something in this day.',
+  'api.day.itemNotPlanned': 'You added this yourself, so it cannot be skipped. Delete it instead.',
+  'api.day.itemPlanned': 'This comes from your plan, so it cannot be deleted. Skip it instead.',
+  'api.day.tooManyItems': 'You can add at most {max} foods and recipes to a meal.',
+  'api.day.tooManyExercises': 'You can add at most {max} exercises to a day.',
+  'api.day.weightMissing':
+    'There is no weight on {date} or before, so the calories cannot be estimated. Type them, or record a weight first.',
+  'api.day.exerciseAnswer':
+    'The minutes or the calories are not right for this answer. Load the page again and repeat the change.',
+  'api.day.foodOrRecipe':
+    'The amount is not right for this food or recipe. Load the page again and repeat the change.',
+  'api.day.amountOrPortion': 'Type an amount or choose a portion, not both.',
+  'api.day.foodHidden':
+    '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.day.recipeHidden':
+    '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.day.portionUnknown':
+    '“{foodName}” does not have the portion “{portion}” any more. Choose another one.',
   'api.meal.unknown': 'One of the meals does not exist. Load the page again to see your meals.',
   'api.plan.profileMissing': 'Create your profile first. The weekly plan needs it.',
   'api.plan.mealRepeated': 'The same meal is twice in the day. Load the page again and repeat the change.',
@@ -138,6 +205,7 @@ export const en = {
     '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
   'api.plan.recipeHidden':
     '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.plan.sameDay': 'A day cannot be copied to itself. Choose other days.',
   'api.plan.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.usda.notFound':
@@ -148,7 +216,7 @@ export const en = {
     'There were too many USDA searches in the last hour. Try again later. You can still use the foods in your list.',
   'api.exercise.levelUnknown': 'This exercise does not have that level. Choose another one.',
   'api.exercise.futureDate': 'The date {date} is in the future. Choose today or a past day.',
-  'api.exercise.dateTooOld': 'The date {date} is too old. Check it: the first day allowed is {min}.',
+  'api.exercise.dateTooOld': 'The date is too old. Check the year.',
   'api.exercise.profileMissing': 'Create your profile first. It is needed to calculate the calories.',
   'api.exercise.weightMissing':
     'There is no weight on {date} or before. Record one first: it is needed to calculate the calories.',
@@ -178,6 +246,4 @@ export const en = {
   'field.Min': 'Must be {value} or more.',
   'field.Max': 'Must be {value} or less.',
   'field.Digits': 'At most {integer} digits before the decimal point and {fraction} after it.',
-  // An error of the whole profile, shown next to the birth date.
-  'field.profile.age': 'The age must be from {min} to {max} years. Check the date.',
 }

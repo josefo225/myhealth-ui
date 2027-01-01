@@ -27,5 +27,5 @@ export async function profileAction({ request }: ActionFunctionArgs) {
     return runAction(() => api.put<Profile>('/profile', { ...loaded, ...typed }))
   }
   const result = await runAction(() => api.post<Profile>('/profile', { ...NOT_ASKED, ...typed }))
-  return result.status === 'saved' ? replace('/?profileCreated') : result
+  return result.status === 'saved' ? replace('/body?done=profile') : result
 }
