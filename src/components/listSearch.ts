@@ -17,12 +17,15 @@ export function listState(params: URLSearchParams): { listSearch: string } {
   return { listSearch: withParams(params, { done: null }) }
 }
 
-/** The query of the list a page was opened from; '' when it was opened directly. */
-export function listSearchFrom(state: unknown): string {
+/**
+ * The query of the list a page was opened from; '' when it was opened directly. After saving, the page has it in
+ * its own address, because a redirect has no `state`.
+ */
+export function listSearchFrom({ state, search }: { state: unknown; search: string }): string {
   return typeof state === 'object' &&
     state !== null &&
     'listSearch' in state &&
     typeof state.listSearch === 'string'
     ? state.listSearch
-    : ''
+    : withParams(new URLSearchParams(search), { done: null })
 }

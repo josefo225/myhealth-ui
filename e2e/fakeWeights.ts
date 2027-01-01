@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { calculate, type Composition } from './fakeMachines.ts'
 import { headers, refuse } from './fakeProfile.ts'
 
 type Weight = {
@@ -6,11 +7,9 @@ type Weight = {
   date: string
   kilos: number
   bmi: number | null
-  composition: object | null
+  composition: Composition | null
   version: number
 }
-
-export const composition = { machine: 'INBODY', fatKilos: 16.1, fatPercent: null, addsUp: true }
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
@@ -57,6 +56,11 @@ export async function fakeWeights(page: Page, initial: Weight[]) {
     if (backend.weights.some((weight) => weight.date === typed.date && weight !== found)) {
       return refuse(route, 422, { code: 'weight.dateTaken', args: { date: typed.date } })
     }
+    for (const [field, value] of Object.entries(typed.composition ?? {})) {
+      if (/Kilos$|Liters$/.test(field) && Number(value) > typed.kilos) {
+        return refuse(route, 422, { code: 'weight.partTooHeavy', args: { field, max: typed.kilos } })
+      }
+    }
     if (found && found.version !== version) {
       return refuse(route, 409, { code: 'conflict.version' })
     }
@@ -64,7 +68,7 @@ export async function fakeWeights(page: Page, initial: Weight[]) {
       id: found?.id ?? 1000 + backend.weights.length,
       bmi: 24.8,
       ...typed,
-      composition: typed.composition ?? null,
+      composition: typed.composition && calculate(typed.composition, typed.kilos),
       version: found ? version + 1 : 0,
     }
     backend.weights = [...backend.weights.filter((weight) => weight !== found), saved]
@@ -78,6 +82,7 @@ function search(weights: Weight[], params: URLSearchParams) {
   const [size, number] = [Number(params.get('size') ?? 20), Number(params.get('page') ?? 0)]
   const found = weights
     .filter(({ date }) => date >= from && date <= to)
+    .filter(({ composition }) => composition || params.get('onlyWithComposition') !== 'true')
     .toSorted((a, b) => b.date.localeCompare(a.date))
   return {
     content: found.slice(number * size, (number + 1) * size),

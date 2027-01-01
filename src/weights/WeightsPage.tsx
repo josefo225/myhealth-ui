@@ -1,6 +1,8 @@
 import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { HistoryChart } from '../charts/HistoryChart.tsx'
+import { RangeLinks } from '../charts/RangeLinks.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { listState, withParams } from '../components/listSearch.ts'
+import { listState } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
 import { Pagination } from '../components/Pagination.tsx'
 import { SavedMessage } from '../components/SavedMessage.tsx'
@@ -8,9 +10,7 @@ import table from '../components/Table.module.css'
 import { formatDate } from '../i18n/formatDate.ts'
 import { t, type MessageKey } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
-import { WeightChart } from './WeightChart.tsx'
 import type { weightsLoader } from './weightRoutes.ts'
-import styles from './WeightsPage.module.css'
 
 /** What the user has just done, in `?done=`. */
 const DONE: Partial<Record<string, MessageKey>> = {
@@ -24,12 +24,11 @@ export function WeightsPage() {
   const { list, chart, from, to } = useLoaderData<typeof weightsLoader>()
   const [params] = useSearchParams()
   const done = DONE[params.get('done') ?? '']
-  const isYear = params.get('range') === 'year'
 
   return (
     <>
       <title>{pageTitle(t('weight.title'))}</title>
-      <div className={styles.titleRow}>
+      <div className={page.titleRow}>
         <h1>{t('weight.title')}</h1>
         <Link to="/body/weights/new" state={listState(params)} className="button primary">
           <Icon name="plus" />
@@ -42,30 +41,14 @@ export function WeightsPage() {
       ) : (
         <>
           <section className={page.card}>
-            <h2>{t('weight.chart.title')}</h2>
-            <nav aria-label={t('weight.chart.range')} className={styles.ranges}>
-              <Link
-                to={{ search: withParams(params, { done: null, range: null }) }}
-                className="button"
-                preventScrollReset
-                aria-current={isYear ? undefined : 'true'}
-              >
-                {t('weight.chart.months')}
-              </Link>
-              <Link
-                to={{ search: withParams(params, { done: null, range: 'year' }) }}
-                className="button"
-                preventScrollReset
-                aria-current={isYear ? 'true' : undefined}
-              >
-                {t('weight.chart.year')}
-              </Link>
-            </nav>
-            {chart.length === 0 ? (
-              <p className={styles.noData}>{t('weight.chart.empty')}</p>
-            ) : (
-              <WeightChart weights={chart} from={from} to={to} />
-            )}
+            <h2>{t('chart.title')}</h2>
+            <RangeLinks />
+            <HistoryChart
+              points={chart.map(({ id, date, kilos }) => ({ id, date, value: kilos }))}
+              from={from}
+              to={to}
+              unit="kg"
+            />
           </section>
           <section className={page.card}>
             <h2 id="weights">{t('weight.list.title')}</h2>

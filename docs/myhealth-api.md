@@ -724,6 +724,7 @@ so correcting an old weight or answering an old day changes its week. Load it ag
 | `GET /balance/days/{date}?today=2026-01-14` | One day, also the current one |
 | `GET /balance/weeks?today=2026-01-14&page=0&size=20` | The weeks, newest first: the current one is always the first |
 | `GET /balance/weeks/{monday}?today=2026-01-14` | One week with its seven days |
+| `GET /balance/latest?today=2026-01-14` | The last complete week with its result, and the target it gives for the current goal |
 
 - **`today`** is always required: the date of the user's device at that moment, never one saved before. The server
   doesn't know the time zone, and with it "in progress" changes at the user's midnight. To ask for the current day
@@ -770,7 +771,10 @@ so correcting an old weight or answering an old day changes its week. Load it ag
 { "week": { "monday": "2026-01-05", "sunday": "2026-01-11", "inProgress": false, "countedDays": 4, "burnedDays": 4,
             "eaten": { "kcal": 2055, "proteinGrams": 118.6, "carbsGrams": 218.8, "fatGrams": 71.3 },
             "burnedKcal": 2627, "differenceKcal": -572, "targetKcal": 2050,
-            "targetChanged": false, "kilos": 79.80, "weights": 2 },
+            "targetChanged": false, "kilos": 79.80, "weights": 2,
+            "result": { "status": "NOT_ENOUGH_DATA", "missing": ["FEW_DAYS", "MORE_WEEKS"], "goalType": "LOSE",
+                        "goalGramsPerWeek": 500, "countsFrom": "2026-01-05", "gramsPerWeek": null, "weeks": [] },
+            "real": null },
   "days": [
     { "date": "2026-01-06", "counts": true, "notes": [], "pendingFoods": 0, "pendingExercises": 1,
       "eaten": { "kcal": 1985, "proteinGrams": 118.0, "carbsGrams": 205.0, "fatGrams": 69.0 },
@@ -782,7 +786,7 @@ so correcting an old weight or answering an old day changes its week. Load it ag
       "differenceKcal": null } ] }
 ```
 
-- **All the values of `week` are averages per day,** and the list has the same object. Show `countedDays` as "4 of
+- **All the values of `week` are averages per day** (except `result` and `real`, explained below), and the list has the same object. Show `countedDays` as "4 of
   7", and warn about the others with their `notes`.
 - **Which days each average uses:** `eaten`, the `countedDays`. `burnedKcal` and `differenceKcal`, the `burnedDays`:
   the ones of them that also have a weight. They are only different in the weeks around the user's first weight.
@@ -800,3 +804,84 @@ so correcting an old weight or answering an old day changes its week. Load it ag
   middle. Without any answer, it only has the current one. It is paged like the others, but it is always newest
   first: `sort` is ignored.
 - A week before the first record isn't an error: its days were never opened.
+
+**The last complete week** (`GET /balance/latest?today=2026-01-14`), for the card of *Today*. `week` is the same object as
+in the list:
+
+```json
+{ "week": { "monday": "2026-01-05", "sunday": "2026-01-11", "inProgress": false, "countedDays": 6, "burnedDays": 6,
+            "eaten": { "kcal": 1900, "proteinGrams": 110.0, "carbsGrams": 220.0, "fatGrams": 70.0 },
+            "burnedKcal": 2570, "differenceKcal": -670, "targetKcal": 2050,
+            "targetChanged": false, "kilos": 79.45, "weights": 2,
+            "result": { "status": "SLOWER", "missing": [], "goalType": "LOSE", "goalGramsPerWeek": 500,
+                        "countsFrom": "2025-12-01", "gramsPerWeek": -250,
+                        "weeks": ["2025-12-15", "2025-12-29", "2026-01-05"] },
+            "real": { "gramsPerWeek": -250, "eatenKcal": 2000, "burnedKcal": 2275,
+                      "weeks": ["2025-12-15", "2025-12-29", "2026-01-05"] } },
+  "goal": { "type": "LOSE", "gramsPerWeek": 500, "targetKcal": 2050, "countsFrom": "2025-12-01" },
+  "target": { "suggested": true, "targetKcal": 1730, "differenceKcal": -320, "minTargetKcal": 1580, "limited": false,
+              "expectedGramsPerWeek": -500 },
+  "noTarget": null }
+```
+
+**`result`** compares the change in the average weight with the goal the week had. It is calculated every time, so
+correcting the past changes it.
+
+| `status` | Meaning |
+|---|---|
+| `ON_TRACK` | The real speed is the goal's, more or less half of it, and never more than 150 g. To maintain, up to 150 g up or down. The limits are included |
+| `SLOWER` | Less than that. Also when the weight goes in the opposite direction of the goal: the sign of `gramsPerWeek` tells it, so say it |
+| `FASTER` | More than that |
+| `LOSING`, `GAINING` | Only with a goal to maintain |
+| `NOT_ENOUGH_DATA` | `missing` says why, and `gramsPerWeek` is `null` |
+
+- **`gramsPerWeek`** is the real change: negative = lose, positive = gain. `goalGramsPerWeek` has no sign, as in the
+  goals, and is `null` to maintain.
+- **`weeks`**: the Mondays of the weeks it uses, two to four, oldest first. They are never more than the last four of the
+  calendar. A week in the middle without enough data is left out, but its time still counts.
+- **`missing`**, in this order, and there can be several:
+
+| `missing` | What to say |
+|---|---|
+| `IN_PROGRESS` | The current week has no result until it ends |
+| `NO_GOAL` | The week had no goal |
+| `NEW_GOAL` | The goal started in the middle of this week, or its type or speed changed. It counts from `countsFrom`, a Monday, and the first result needs two complete weeks from it |
+| `NO_WEIGHTS` | No weight was recorded this week |
+| `FEW_DAYS` | `countedDays` of the 5 days it needs |
+| `MORE_WEEKS` | In the weeks of the goal before this one (up to three), none has a weight and 5 days that count |
+
+- **A change of only the calories** doesn't restart the result. Another type or speed does: on a Monday from that week, and
+  on another day from the next one. The weeks before keep the result with the goal they had.
+- Right after a change, the last complete week still shows its old goal. When `goal.countsFrom` is after
+  `week.monday`, say that the new one counts from that day.
+
+**`real`** is what the user really burned a day, from what they ate and the change in weight (1.1 kcal a day for each gram a
+week). It doesn't use the goal, so it can exist when `result` has no data yet, and its `weeks` can be others. It is `null`
+without enough data. `eatenKcal` is the average of the averages of those weeks, so it isn't the `eaten.kcal` of the week.
+It isn't `burnedKcal` of the week either: that one is the estimate. Food that wasn't recorded makes it lower.
+
+**`target`** is the target for the current goal with the real burned. When it is `null`, `noTarget` says why:
+
+| `noTarget` | What to say |
+|---|---|
+| `NO_GOAL` | Choose a goal first |
+| `GOAL_STARTS_LATER` | The current goal starts after `today` (for example after a trip) |
+| `NOT_ENOUGH_DATA` | `week.real` is `null`. `week.result.missing` says why, except with `NO_GOAL` or `NEW_GOAL`: then look at `week.weights` and `week.countedDays` |
+| `TOO_FAST` | The weight changes more than 900 g per week, up or down. "The change is too fast to calculate a target. At the start of a diet, much of it is water. Wait for more weeks". `result` and `real` are the usual ones, but don't present `real.burnedKcal` as what the user burns |
+
+- **Offer it only when `suggested` is `true`:** it is 100 kcal or more from the current one (`differenceKcal`, negative =
+  eat less). It can also be `true` when the result is `ON_TRACK`, because the user doesn't eat what the target says.
+- **The reason:** `real.eatenKcal`, `real.gramsPerWeek` and `real.burnedKcal`. "You ate 2,000 kcal and lost 250 g per
+  week, so you burn about 2,275".
+- **It already includes the user's usual exercise,** because it comes from the real change in weight. The suggestion of
+  `GET /goals/suggestion` doesn't: say it, or the two numbers look like a contradiction.
+- **Accepting it:** open the goal form with `goal.type`, `goal.gramsPerWeek` and `target.targetKcal`, and save it with
+  `POST /goals`, which always accepts it: it is never below `minTargetKcal`. Only if the weight or the profile changed in the
+  meantime it can give `goal.targetTooLow`: load it again. Don't replace the target with the one of `GET /goals/suggestion`.
+- **`limited`**: a limit changed the number. Explain it with `expectedGramsPerWeek`, as in the goals. If the goal is to lose
+  and it is 0 or more, say that no weight loss is expected with it. When that speed is far from the goal's, suggest also
+  checking the activity level in the profile: if it is too high, the lowest target is too.
+- **When `suggested` is `false`,** don't offer a change:
+  - `limited` is `false`: "Your target fits what you really burn".
+  - `limited` is `true`: "Your target is already close to the limit. With it, expect about 240 g per week instead of 500".
+    The user can choose a slower speed.

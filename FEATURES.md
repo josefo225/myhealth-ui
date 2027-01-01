@@ -29,7 +29,7 @@ together with the weight, if the diet needs a change.
       MidnightBlue as the main color.
 - [x] **Profile, goal and weight:** the user's data, the goal, the suggested calorie target (which can be
       changed) and the weight over time.
-- [ ] **Machine measurements:** the values that InBody, SmartBody or another machine printed, recorded with
+- [x] **Machine measurements:** the values that InBody, SmartBody or another machine printed, recorded with
       the weight of the day, and their history.
 - [ ] **Skinfolds and tape measures:** both recorded by date, with the results the backend calculates.
 - [ ] **Foods:** search in the USDA's database, save foods, and add or rename the user's own.

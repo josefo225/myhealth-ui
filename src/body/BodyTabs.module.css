@@ -1,0 +1,35 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 36rem;
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  /* The line of the current tab, without moving the others. */
+  border-bottom: 3px solid transparent;
+  touch-action: manipulation;
+}
+
+.tab:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+}
+
+.tab:active {
+  background-color: var(--color-primary-soft);
+}
+
+/* The current tab: marked by more than color (aria-current, bold and a line). */
+.tab[aria-current='page'] {
+  font-weight: 700;
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}

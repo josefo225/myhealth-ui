@@ -1,5 +1,6 @@
 import { useFetcher } from 'react-router'
 import type { ApiError } from '../api/ApiError.ts'
+import { CheckboxesField } from '../components/CheckboxesField.tsx'
 import { ChoiceField } from '../components/ChoiceField.tsx'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { Field } from '../components/Field.tsx'
@@ -11,10 +12,11 @@ import { UnsavedChanges } from '../components/UnsavedChanges.tsx'
 import { useEdits } from '../components/useEdits.ts'
 import { useFocusError } from '../components/useFocusError.ts'
 import { t } from '../i18n/t.ts'
+import type { Machine } from '../machines/types.ts'
 import type { profileAction } from './profileRoute.ts'
 import type { Profile } from './types.ts'
 
-type Values = Record<'heightCm' | 'birthDate' | 'sex' | 'activityLevel', string>
+type Values = Record<'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'machines', string>
 
 const SEXES = [
   { value: 'FEMALE', label: t('profile.sex.FEMALE') },
@@ -29,18 +31,26 @@ const ACTIVITY_LEVELS = (['MOSTLY_SITTING', 'LIGHT_MOVEMENT', 'ON_YOUR_FEET', 'P
   }),
 )
 
-function savedValues(profile: Profile | null): Values {
+function savedValues(profile: Profile | null, machines: Machine[]): Values {
   return {
     heightCm: String(profile?.heightCm ?? ''),
     birthDate: profile?.birthDate ?? '',
     sex: profile?.sex ?? '',
     activityLevel: profile?.activityLevel ?? '',
+    // In the order of the list, because the profile's can be another one.
+    machines: machines.filter((machine) => profile?.machines.includes(machine)).join(' '),
   }
+}
+
+type ProfileFormProps = {
+  profile: Profile | null
+  /** The ones that exist. */
+  machines: Machine[]
 }
 
 const CODE_FIELDS = { 'profile.age': 'birthDate' }
 
-export function ProfileForm({ profile }: { profile: Profile | null }) {
+export function ProfileForm({ profile, machines }: ProfileFormProps) {
   const fetcher = useFetcher<typeof profileAction>()
   const saving = fetcher.state !== 'idle'
   const result = fetcher.data
@@ -48,7 +58,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
   const errors = readFieldErrors(error, CODE_FIELDS)
   const formRef = useFocusError(result, saving)
 
-  const { values, changed, edit } = useEdits(savedValues(profile), result, saving)
+  const { values, changed, edit } = useEdits(savedValues(profile, machines), result, saving)
 
   function errorText(shown: ApiError): string {
     // Created somewhere else, or by an earlier try that ended in an error: the page has just loaded it.
@@ -103,6 +113,19 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
           value={values.activityLevel}
           onChange={(value) => edit('activityLevel', value)}
           error={errors.activityLevel}
+        />
+        <CheckboxesField
+          name="machines"
+          label={t('profile.machines')}
+          hint={t('profile.machines.hint')}
+          options={machines.map((machine) => ({
+            value: machine,
+            label: t(`machine.${machine}`),
+            example: machine === 'OTHER' ? t('machine.OTHER.example') : undefined,
+          }))}
+          values={values.machines.split(' ')}
+          onChange={(chosen) => edit('machines', chosen.join(' '))}
+          error={errors.machines}
         />
         {!saving && error && <ErrorMessage error={error} text={errorText(error)} />}
         <SaveButton changed={changed} saving={saving} />

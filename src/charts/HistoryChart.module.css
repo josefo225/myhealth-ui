@@ -48,8 +48,24 @@
   stroke-width: 2.5;
 }
 
+/* Another machine from here on. */
+.change {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
 .caption {
   margin-top: var(--space-2);
   font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.caption p {
+  margin: 0 0 var(--space-1);
+}
+
+.noData {
+  margin: var(--space-4) 0 0;
   color: var(--color-text-muted);
 }

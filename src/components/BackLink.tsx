@@ -13,7 +13,7 @@ export function BackLink({ to, label }: BackLinkProps) {
   const location = useLocation()
   return (
     <p>
-      <Link to={to + listSearchFrom(location.state)} className="button">
+      <Link to={to + listSearchFrom(location)} className="button">
         <Icon name="back" />
         {label}
       </Link>

@@ -8,17 +8,12 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
+import { answerWeights, inventComposition, machines, problem } from '../test/weights.ts'
 import type { Weight } from './types.ts'
 
 const daysAgo = (days: number) => fromDayNumber(toDayNumber(today()) - days)
 
-const composition = {
-  machine: 'INBODY',
-  fatKilos: 16.1,
-  fatPercent: null,
-  percents: { fat: 20.1, fatFree: 79.9 },
-  addsUp: true,
-}
+const composition = inventComposition({ leanTrunkKilos: 25 })
 
 function weight(id: number, date: string, kilos: number, more: Partial<Weight> = {}): Weight {
   return { id, date, kilos, bmi: 26.1, composition: null, version: 0, ...more }
@@ -27,43 +22,29 @@ function weight(id: number, date: string, kilos: number, more: Partial<Weight> =
 /** The backend: its weights, and its answer to the next request that changes something. */
 let stored: Weight[]
 let hasGoal: boolean
+let mine: string[]
 let answerSave: () => Response
 const requests: { method: string; path: string; body?: unknown }[] = []
 
 const saves = () => requests.filter(({ method }) => method !== 'GET')
 
-const problem = (status: number, code: string, more: object = {}) =>
-  jsonResponse(status, { code, requestId: 'req-1', ...more })
-
 function answerGet(url: URL): Response {
   if (url.pathname.endsWith('/profile')) {
-    return jsonResponse(200, { version: 0 })
+    return jsonResponse(200, { machines: mine, version: 0 })
+  }
+  if (url.pathname.endsWith('/machines')) {
+    return jsonResponse(200, machines)
   }
   if (url.pathname.includes('/goals')) {
     return hasGoal ? jsonResponse(200, {}) : problem(404, 'goal.notFound')
   }
-  const id = /\/weights\/(.+)$/.exec(url.pathname)?.[1]
-  if (id) {
-    const found = stored.find((one) => String(one.id) === id)
-    return found ? jsonResponse(200, found) : problem(404, 'weight.notFound')
-  }
-  const [from, to] = [url.searchParams.get('from') ?? '', url.searchParams.get('to') ?? '9999-12-31']
-  const [size, number] = [
-    Number(url.searchParams.get('size') ?? 20),
-    Number(url.searchParams.get('page') ?? 0),
-  ]
-  const all = stored
-    .filter(({ date }) => date >= from && date <= to)
-    .toSorted((a, b) => b.date.localeCompare(a.date))
-  return jsonResponse(200, {
-    content: all.slice(number * size, (number + 1) * size),
-    page: { size, number, totalElements: all.length, totalPages: Math.ceil(all.length / size) },
-  })
+  return answerWeights(stored, url)
 }
 
 beforeEach(async () => {
   stored = [weight(1, daysAgo(0), 80.5), weight(2, daysAgo(10), 82), weight(3, daysAgo(200), 85)]
   hasGoal = true
+  mine = []
   requests.length = 0
   answerSave = () => jsonResponse(200, stored[0])
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -137,7 +118,7 @@ describe('the list', () => {
 describe('the chart', () => {
   it('shows 3 months, or a year from the address, and describes it in text', async () => {
     const router = open('/body')
-    expect(await screen.findByText(/^2 weights, from 82 kg on .+ to 80\.5 kg on /)).toBeInTheDocument()
+    expect(await screen.findByText(/^2 values, from 82\skg on .+ to 80\.5\skg on /)).toBeInTheDocument()
     expect(requests.map(({ path }) => path)).toContain(
       `/weights?from=${monthsBefore(today(), 3)}&page=0&size=100`,
     )
@@ -145,7 +126,7 @@ describe('the chart', () => {
 
     fireEvent.click(screen.getByRole('link', { name: '1 year' }))
 
-    expect(await screen.findByText(/^3 weights, from 85 kg on /)).toBeInTheDocument()
+    expect(await screen.findByText(/^3 values, from 85\skg on /)).toBeInTheDocument()
     expect(router.state.location.search).toBe('?range=year')
     expect(screen.getByRole('link', { name: '1 year' })).toHaveAttribute('aria-current', 'true')
   })
@@ -157,7 +138,7 @@ describe('the chart', () => {
     )
 
     const days = toDayNumber(today()) - toDayNumber(monthsBefore(today(), 12)) + 1
-    expect(await screen.findByText(new RegExp(`^${days} weights`))).toBeInTheDocument()
+    expect(await screen.findByText(new RegExp(`^${days} values`))).toBeInTheDocument()
     // The line has every day; so many circles would hide it.
     expect(container.querySelectorAll('figure circle')).toHaveLength(1)
   })
@@ -171,7 +152,7 @@ describe('the chart', () => {
     const { container } = render(
       <RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/body'] })} />,
     )
-    await screen.findByText(/^3 weights/)
+    await screen.findByText(/^3 values/)
 
     const positions = Array.from(container.querySelectorAll('figure circle'), (circle) =>
       parseFloat(circle.getAttribute('cx') ?? ''),
@@ -185,14 +166,14 @@ describe('the chart', () => {
     stored = [weight(1, today(), 80.5)]
     open('/body')
 
-    expect(await screen.findByText(`One weight: 80.5 kg on ${formatDate(today())}.`)).toBeInTheDocument()
+    expect(await screen.findByText(`One value: 80.5 kg on ${formatDate(today())}.`)).toBeInTheDocument()
   })
 
   it('says when the range has no weights, and keeps the list', async () => {
     stored = [weight(3, daysAgo(200), 85)]
     open('/body')
 
-    expect(await screen.findByText('There are no weights in this time.')).toBeInTheDocument()
+    expect(await screen.findByText('There are no values in this time.')).toBeInTheDocument()
     expect(screen.getByRole('table')).toBeInTheDocument()
   })
 })
@@ -210,7 +191,9 @@ describe('a new weight', () => {
     fireEvent.click(button('Save'))
 
     await expectFocus(() => screen.getByText('The weight was saved.'))
-    expect(saves()).toEqual([{ method: 'POST', path: '/weights', body: { date: today(), kilos: 80.5 } }])
+    expect(saves()).toEqual([
+      { method: 'POST', path: '/weights', body: { date: today(), kilos: 80.5, composition: null } },
+    ])
     expect(router.state.location.search).toBe('?range=year&done=saved')
   })
 
@@ -235,24 +218,31 @@ describe('a new weight', () => {
     })
   })
 
-  it('offers to edit the weight of a day that has one', async () => {
+  it('opens a day that already has one with what was typed', async () => {
     const router = open('/body/weights/new')
     type(await kilos(), '80')
     answerSave = () => problem(422, 'weight.dateTaken', { args: { date: daysAgo(10) } })
     fireEvent.click(button('Save'))
 
-    const link = await screen.findByRole('link', { name: 'Edit the weight of that day' })
+    const link = await screen.findByRole('link', { name: 'Open that day with what you typed' })
     await expectFocus(() => date())
     expect(date()).toHaveAccessibleDescription(
-      `You already have a weight on ${formatDate(daysAgo(10))}. Edit that one, or choose another day.`,
+      `You already have a weight on ${formatDate(daysAgo(10))}. Open that day, or choose another one.`,
     )
     expect(await kilos()).toHaveValue('80')
 
     fireEvent.click(link)
-    fireEvent.click(await screen.findByRole('button', { name: 'Leave without saving' }))
     await title('Edit the weight')
-    expect(await kilos()).toHaveValue('82')
-    expect(router.state.location.pathname).toBe('/body/weights/2')
+    expect(screen.getByText(/^The weight of .+ was 82\skg\. What you typed is in the form/)).toBeVisible()
+    expect(await kilos()).toHaveValue('80')
+    expect(date()).toHaveValue(daysAgo(10))
+    expect(router.state.location.pathname).toBe(`/body/weights/on/${daysAgo(10)}`)
+
+    answerSave = () => jsonResponse(200, stored[1])
+    fireEvent.click(button('Save'))
+    expect(await screen.findByText('The weight was saved.')).toBeInTheDocument()
+    const body = { date: daysAgo(10), kilos: 80, composition: null, version: 0 }
+    expect(saves().at(-1)).toEqual({ method: 'PUT', path: '/weights/2', body })
   })
 
   it.each([
@@ -286,53 +276,11 @@ describe('editing a weight', () => {
     stored[0] = weight(1, daysAgo(0), 80.5, { composition, version: 4 })
   })
 
-  it("sends the machine's values back exactly as they came", async () => {
-    open('/body/weights/1')
-    expect(await screen.findByText(/This weight has values from a machine/)).toBeInTheDocument()
-    expect(button('Save')).toBeDisabled()
-
-    type(await kilos(), '80.2')
-    fireEvent.click(button('Save'))
-
-    expect(await screen.findByText('The weight was saved.')).toBeInTheDocument()
-    expect(saves()).toEqual([
-      { method: 'PUT', path: '/weights/1', body: { date: today(), kilos: 80.2, composition, version: 4 } },
-    ])
-  })
-
-  it("explains kilos below one of the machine's values, and keeps them", async () => {
-    open('/body/weights/1')
-    type(await kilos(), '40')
-    answerSave = () => problem(422, 'weight.partTooHeavy', { args: { field: 'fatFreeKilos', max: 40 } })
-    fireEvent.click(button('Save'))
-
-    await screen.findByRole('alert')
-    expect(await kilos()).toHaveAccessibleDescription(
-      /One of the machine’s values is more than .+ \(40\skg\)/,
-    )
-    expect(await kilos()).toHaveValue('40')
-    await expectFocus(() => kilos())
-  })
-
-  it('explains other errors of values that the form does not show', async () => {
-    open('/body/weights/1')
-    type(await kilos(), '90')
-    const fatPercent = { code: 'DecimalMax', message: 'English', args: { value: '75' } }
-    answerSave = () =>
-      problem(400, 'request.validation', { errors: { 'composition.fatPercent': fatPercent } })
-    fireEvent.click(button('Save'))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server did not accept the machine’s values',
-    )
-    expect(await kilos()).toHaveValue('90')
-  })
-
   it('keeps what was typed after a conflict, and saves with the new version', async () => {
     open('/body/weights/1')
     type(await kilos(), '79')
     answerSave = () => {
-      stored[0] = weight(1, daysAgo(1), 81, { version: 5 })
+      stored[0] = weight(1, daysAgo(1), 81, { composition, version: 5 })
       return problem(409, 'conflict.version')
     }
     fireEvent.click(button('Save'))
@@ -342,8 +290,8 @@ describe('editing a weight', () => {
 
     answerSave = () => jsonResponse(200, stored[0])
     fireEvent.click(button('Save'))
-    const body = { date: daysAgo(1), kilos: 79, composition: null, version: 5 }
-    await waitFor(() => expect(saves().at(-1)?.body).toEqual(body))
+    const body = { date: daysAgo(1), kilos: 79, version: 5 }
+    await waitFor(() => expect(saves().at(-1)?.body).toMatchObject(body))
   })
 
   it('can edit a weight from tomorrow, saved before a trip', async () => {

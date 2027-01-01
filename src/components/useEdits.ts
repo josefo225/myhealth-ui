@@ -9,8 +9,10 @@ export function useEdits<Values extends Record<string, string>>(
   saved: Values,
   result: ActionResult<unknown> | undefined,
   saving: boolean,
+  /** What the form starts with, still to save. */
+  typed: Partial<Values> = {},
 ) {
-  const [edits, setEdits] = useState<Partial<Values>>({})
+  const [edits, setEdits] = useState<Partial<Values>>(typed)
   const [seenResult, setSeenResult] = useState(result)
   if (!saving && result !== seenResult) {
     setSeenResult(result)

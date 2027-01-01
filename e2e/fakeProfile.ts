@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { machines } from './fakeMachines.ts'
 
 export const headers = { 'Access-Control-Allow-Origin': 'http://localhost:5175' }
 
@@ -24,6 +25,9 @@ export async function fakeProfile(page: Page, initial: Profile | null) {
 
   await page.route('http://localhost:8083/**', async (route) => {
     const request = route.request()
+    if (request.url().endsWith('/machines')) {
+      return route.fulfill({ json: machines, headers })
+    }
     if (request.method() === 'GET') {
       return backend.profile
         ? route.fulfill({ json: backend.profile, headers })
