@@ -47,8 +47,9 @@ export const en = {
   'weight.chart.months': '3 months',
   'weight.chart.year': '1 year',
   'weight.chart.empty': 'There are no weights in this time.',
-  'weight.chart.one': 'One weight: {kilos} kg on {date}.',
-  'weight.chart.many': '{count} weights, from {first} kg on {firstDate} to {last} kg on {lastDate}.',
+  'weight.chart.one': 'One weight: {kilos}\u00a0kg on {date}.',
+  'weight.chart.many':
+    '{count} weights, from {first}\u00a0kg on {firstDate} to {last}\u00a0kg on {lastDate}.',
   'weight.editTaken': 'Edit the weight of that day',
   'weight.composition': 'This weight has values from a machine. They stay as they are when you save.',
   'weight.compositionRefused':
@@ -130,7 +131,7 @@ export const en = {
   'api.weight.dateTooOld': 'The date is too old. Check the year.',
   'api.weight.fatMissing': 'Type the fat, in kilos or as a percentage.',
   'api.weight.partTooHeavy':
-    'One of the machine’s values is more than your whole weight ({max} kg). Check the weight, or the machine’s values.',
+    'One of the machine’s values is more than your whole weight ({max}\u00a0kg). Check the weight, or the machine’s values.',
   'api.skinfold.notFound': 'This skinfold record does not exist. It may have been deleted.',
   'api.skinfold.dateTaken': 'You already have skinfolds on {date}. Edit that record, or choose another day.',
   'api.skinfold.futureDate': 'The date {date} is in the future. Choose today or a past day.',
@@ -166,6 +167,26 @@ export const en = {
   'api.recipe.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.recipe.unknown': 'One of the recipes does not exist. Remove it and choose another one.',
+  'api.day.notFound': 'This day is not open yet. Open it first.',
+  'api.dayItem.notFound':
+    'This is not in the day any more. The plan may have been copied again. Load the page again.',
+  'api.day.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.day.dateTooOld': 'The date is too old. Check the year.',
+  'api.day.profileMissing': 'Create your profile first. The daily record needs it.',
+  'api.day.alreadyRecorded':
+    'The plan cannot be copied again, because you already confirmed, skipped or added something in this day.',
+  'api.day.itemNotPlanned': 'You added this yourself, so it cannot be skipped. Delete it instead.',
+  'api.day.itemPlanned': 'This comes from your plan, so it cannot be deleted. Skip it instead.',
+  'api.day.tooManyItems': 'You can add at most {max} foods and recipes to a meal.',
+  'api.day.foodOrRecipe':
+    'The amount is not right for this food or recipe. Load the page again and repeat the change.',
+  'api.day.amountOrPortion': 'Type an amount or choose a portion, not both.',
+  'api.day.foodHidden':
+    '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
+  'api.day.recipeHidden':
+    '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.day.portionUnknown':
+    '“{foodName}” does not have the portion “{portion}” any more. Choose another one.',
   'api.meal.unknown': 'One of the meals does not exist. Load the page again to see your meals.',
   'api.plan.profileMissing': 'Create your profile first. The weekly plan needs it.',
   'api.plan.mealRepeated': 'The same meal is twice in the day. Load the page again and repeat the change.',
@@ -177,6 +198,7 @@ export const en = {
     '“{foodName}” is hidden, so it cannot be added. Show it again first, or choose another food.',
   'api.plan.recipeHidden':
     '“{recipeName}” is hidden, so it cannot be added. Show it again first, or choose another recipe.',
+  'api.plan.sameDay': 'A day cannot be copied to itself. Choose other days.',
   'api.plan.portionUnknown':
     '“{foodName}” does not have the portion “{portion}” any more. Choose another portion, or type the amount.',
   'api.usda.notFound':

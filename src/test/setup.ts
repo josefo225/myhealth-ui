@@ -20,7 +20,8 @@ function openDialog(this: HTMLDialogElement) {
 
 function closeDialog(this: HTMLDialogElement) {
   this.removeAttribute('open')
-  this.dispatchEvent(new Event('close'))
+  // A browser says it later, not at once.
+  setTimeout(() => this.dispatchEvent(new Event('close')))
 }
 
 // Vitest globals are off, so Testing Library can't register its automatic cleanup.

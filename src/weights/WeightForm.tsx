@@ -5,9 +5,9 @@ import { formErrorText, readFieldErrors } from '../components/formErrors.ts'
 import page from '../components/Page.module.css'
 import { SaveButton } from '../components/SaveButton.tsx'
 import { UnsavedChanges } from '../components/UnsavedChanges.tsx'
-import { today as todayNow } from '../components/days.ts'
 import { useEdits } from '../components/useEdits.ts'
 import { useFocusError } from '../components/useFocusError.ts'
+import { useToday } from '../components/useToday.ts'
 import { t } from '../i18n/t.ts'
 import type { Weight } from './types.ts'
 import type { weightAction } from './weightRoutes.ts'
@@ -42,7 +42,7 @@ export function WeightForm({ weight, today, listSearch }: WeightFormProps) {
     saving,
   )
   // The day now, not when the page opened. A weight saved before travelling west can be from tomorrow.
-  const now = todayNow()
+  const now = useToday()
   const lastDay = weight && weight.date > now ? weight.date : now
   // The form doesn't show the machine's values, so their errors have no field to go next to.
   const compositionRefused = Object.keys(errors).some((field) => field.startsWith('composition'))
@@ -65,7 +65,9 @@ export function WeightForm({ weight, today, listSearch }: WeightFormProps) {
           error={errors.date}
         >
           {error?.code === 'weight.dateTaken' && (
-            <Link to={`/body/weights/on/${String(error.args.date)}`}>{t('weight.editTaken')}</Link>
+            <Link to={`/body/weights/on/${String(error.args.date)}`} className="button">
+              {t('weight.editTaken')}
+            </Link>
           )}
         </Field>
         <Field

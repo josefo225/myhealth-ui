@@ -72,9 +72,9 @@ for (const [device, options] of Object.entries(allDevices)) {
         await expect(dialog.getByRole('button', { name: 'Keep it' })).toBeFocused()
         await expectToFit(page, size)
         await page.keyboard.press('Escape')
-        // Removed, not only closed: React hears about it a moment later.
-        await expect(dialog).toHaveCount(0)
+        await expect(dialog).toBeHidden()
         await expect(page.getByRole('button', { name: 'Delete the weight' })).toBeFocused()
+        // At once: the question opens again, although the browser has not said yet that it closed.
         await page.keyboard.press('Enter')
         await dialog.getByRole('button', { name: 'Delete the weight' }).click()
         await expect(page.getByText('The weight was deleted.')).toBeFocused()
@@ -83,3 +83,24 @@ for (const [device, options] of Object.entries(allDevices)) {
     })
   }
 }
+
+test('asks about unsaved changes every time, however fast the user tries to leave again', async ({
+  page,
+}) => {
+  await fakeProfile(page, invented)
+  await fakeWeights(page, [])
+  await page.goto('/body/weights/new')
+  await logIn(page)
+  await page.getByLabel('Weight (kg)').fill('71,5')
+
+  const more = page.getByRole('link', { name: 'More' })
+  const dialog = page.getByRole('dialog', { name: 'Leave without saving?' })
+  await more.focus()
+  for (let attempt = 0; attempt < 30; attempt++) {
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(more).toBeFocused()
+  }
+  await expect(page.getByLabel('Weight (kg)')).toHaveValue('71,5')
+})

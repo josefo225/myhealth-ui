@@ -78,6 +78,7 @@ export function WeightsPage() {
                 </tr>
               </thead>
               <tbody>
+                {/* Always the same decimals, as the API gives them at most, so the columns line up. */}
                 {list.content.map((weight) => (
                   <tr key={weight.id}>
                     <td>
@@ -85,8 +86,8 @@ export function WeightsPage() {
                         {formatDate(weight.date)}
                       </Link>
                     </td>
-                    <td>{weight.kilos}</td>
-                    <td>{weight.bmi ?? '–'}</td>
+                    <td>{weight.kilos.toFixed(2)}</td>
+                    <td>{weight.bmi?.toFixed(1) ?? '–'}</td>
                   </tr>
                 ))}
               </tbody>

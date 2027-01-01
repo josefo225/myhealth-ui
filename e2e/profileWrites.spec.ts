@@ -47,7 +47,7 @@ test('creates the profile and a weight, and edits them in the real backend', asy
   await kilos.fill('80,5')
   await save.click()
   await expect(page.getByText('The weight was saved.')).toBeFocused()
-  await expect(page.getByRole('row').nth(1)).toHaveText(/80\.527\.7$/)
+  await expect(page.getByRole('row').nth(1)).toHaveText(/80\.5027\.7$/)
 
   // The day is taken: the API's error leads to the weight that has it.
   await page.getByRole('link', { name: 'New weight' }).click()

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
+import { expectFocus } from '../test/focus.ts'
 import type { Profile } from './types.ts'
 
 const ana: Profile = {
@@ -80,7 +81,7 @@ describe('the first profile', () => {
     fireEvent.click(saveButton())
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Weight' })).toBeInTheDocument()
-    expect(screen.getByText(/^Your profile was created\./)).toHaveFocus()
+    await expectFocus(() => screen.getByText(/^Your profile was created\./))
     expect(saves).toEqual([
       {
         method: 'POST',
@@ -156,7 +157,7 @@ describe('editing the profile', () => {
     type(await height(), '171,5')
     fireEvent.click(saveButton())
 
-    expect(await screen.findByText('Your profile was saved.')).toHaveFocus()
+    await expectFocus(() => screen.getByText('Your profile was saved.'))
     expect(saves).toEqual([{ method: 'PUT', body: { ...ana, heightCm: 171.5 } }])
     // As the backend has it now: nothing left to save.
     expect(await height()).toHaveValue('171.5')
@@ -178,7 +179,7 @@ describe('editing the profile', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Error id: req-3')
     expect(await height()).toHaveAccessibleDescription(/Must be 250 or less\./)
-    expect(await height()).toHaveFocus()
+    await expectFocus(() => height())
     expect(await height()).toHaveValue('300')
   })
 
@@ -194,7 +195,7 @@ describe('editing the profile', () => {
     expect(birthDate()).toHaveAccessibleDescription(
       'The age must be from 18 to 120 years. Check the birth date.',
     )
-    expect(birthDate()).toHaveFocus()
+    await expectFocus(() => birthDate())
     expect(birthDate()).toHaveValue('2020-01-01')
   })
 
@@ -211,7 +212,7 @@ describe('editing the profile', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This was changed somewhere else.')
     expect(await height()).toHaveValue('180')
     expect(option(/^On your feet/)).toBeChecked()
-    expect(saveButton()).toHaveFocus()
+    await expectFocus(() => saveButton())
 
     answerSave = () => jsonResponse(200, other)
     fireEvent.click(saveButton())
@@ -243,7 +244,7 @@ describe('a server that fails while saving', () => {
     )
     expect(screen.getByRole('alert')).toHaveTextContent('Error id: req-6')
     expect(await height()).toHaveValue('180')
-    expect(saveButton()).toHaveFocus()
+    await expectFocus(() => saveButton())
   })
 
   it('says that an edit is already saved when the failed try did save it', async () => {
@@ -260,7 +261,7 @@ describe('a server that fails while saving', () => {
     fireEvent.click(saveButton())
 
     expect(await screen.findByText('What you typed is already saved.')).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveFocus()
+    await expectFocus(() => screen.getByRole('alert'))
     expect(await height()).toHaveValue('180')
     expect(saveButton()).toBeDisabled()
   })

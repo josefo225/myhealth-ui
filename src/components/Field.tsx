@@ -33,7 +33,7 @@ export function Field({ label, hint, error, children, ...input }: FieldProps) {
         aria-describedby={`${hint ? `${id}-hint` : ''} ${error ? `${id}-error` : ''}`.trim() || undefined}
       />
       <FieldError id={`${id}-error`} error={error} />
-      {children}
+      {children && <div className={styles.action}>{children}</div>}
     </div>
   )
 }

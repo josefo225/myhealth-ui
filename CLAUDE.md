@@ -9,8 +9,8 @@ token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
 something different, this file wins. **Only the project setup, the login, the
-API module, the layout with the pages *Today* (still almost empty) and *More*, and the profile exist today:**
-the sections about lists, detail pages and deployment say how those features will be built. When one needs a piece
+API module, the layout with the pages *Today* (still almost empty) and *More*, the profile and the weight exist
+today:** the sections about list filters and deployment say how those features will be built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
@@ -174,13 +174,14 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
-  | Body | weight, machine measurements, skinfolds and tape measures | |
+  | Body | weight, machine measurements, skinfolds and tape measures | `/body` (the weight) |
   | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
 - **The first steps:** the loader of every page that needs a profile calls `requireProfile`
   (`src/profile/loadProfile.ts`), which opens the form that creates it, `/more/profile`, when there isn't one.
-  *More* never needs it, so the user can always log out.
+  After creating it, the app opens the weights, to add the first one. Nothing forces the user to stay, and *More*
+  never needs a profile, so they can always log out.
 - **Pages without the navigation** (logged out, login failed, no access, error) use
   `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
@@ -242,6 +243,10 @@ Follow *Login flow (web apps)* and *React setup* in
 ### Dates
 
 - A day is `YYYY-MM-DD` with no time zone: never pass it through `new Date()`, because it can shift.
+  `formatDate` shows it as dd/mm/yy everywhere, also in the API's errors; only `<input type="date">` uses the
+  device's format. The arithmetic with days is in `src/components/days.ts`.
+- **Today is the day of the user's device,** as the API asks; it accepts any day that has already started somewhere
+  in the world. In a component, `useToday`.
 - Timestamps are UTC: show them in the browser's time zone.
 
 ### Errors and translation
@@ -257,7 +262,7 @@ Follow *Login flow (web apps)* and *React setup* in
 - Field errors (`request.validation`) are shown next to their field.
 - Every error message shown includes the **request id** ("Error id: …") for support.
 - User data (the names of foods and exercises) is never translated.
-- English first. Spanish is a later feature: every text shown comes from `src/i18n/`, never from the
+- English first. Spanish is a later feature of Phase 1: every text shown comes from `src/i18n/`, never from the
   component.
 
 ### Security rules
@@ -337,7 +342,7 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   - The form uses a `useFetcher`, whose `data` is the `ActionResult`, and the pieces of *Forms*. The route has
     `shouldRevalidate: reloadAfterAction`: without it, a server that failed would also fail to load the page's
     data again, and the error page would replace the form and what the user typed.
-- **Messages after a redirect go in the URL** (`/foods/{id}?created`), shown in an
+- **Messages after a redirect go in the URL** (`/body?done=saved`), shown in an
   `<output>`. No flash state.
 - **List filters:** a `<search>` with a GET `<Form>`; a `<select>` submits as soon as it
   changes, text filters wait for the Search button; the default value is left out of the URL;
@@ -368,7 +373,9 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   float and depends on the locale).
 - **The shared pieces** are in `src/components/`: `Field` and `ChoiceField` (label, hint and the API's error),
   `SaveButton`, `ErrorMessage`, `SavedMessage` (takes the focus), `useFocusError` (moves the focus to the first
-  error) and `UnsavedChanges` (asks before leaving). `src/profile/ProfileForm.tsx` shows how they work together.
+  error), `UnsavedChanges` (asks before leaving), `useEdits` (the state of the form) and `formErrors.ts` (where each
+  error goes, also the ones that are about a field but come without it). `src/weights/WeightForm.tsx` shows how
+  they work together.
 - **The state of a form is only what the user changed.** The other fields show the loaded data, so after a `409`
   the page loads the latest data and nothing the user typed is lost.
 - A decimal can be typed with a point or a comma: `toNumber` reads both.
@@ -380,7 +387,8 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 
 - Semantic HTML: `<button>` for actions, `<Link>` for navigation, `<table>` for tabular data,
   one `<h1>` per page and headings in order, `<main>`/`<nav>`/`<header>` landmarks.
-- Confirmation dialogs use the native `<dialog>` element.
+- Questions before something is lost use `ConfirmDialog` (the native `<dialog>`). Only React closes it, when it
+  leaves the page: closed by the browser, it stayed some milliseconds on the page, and a press in between was lost.
 - The focus is always visible; nothing works only with the mouse; **color is never the only
   signal** ("above your target" is written, not only shown in red).
 - The `jsx-a11y` lint rules stay on.
@@ -388,12 +396,17 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 ### Page standards
 
 - **Every page below a list** starts with a `BackLink` ("← Back to …") that keeps the list's
-  filters, sorting and page (`backState(location)`).
+  filters, sorting and page (the link's `state` is `listState(params)`).
+- **A page opens at its top,** and the back button goes back to where the user was (`ScrollRestoration`). The links
+  of a list's pages open at its heading.
+- **Charts** are our own SVG (`src/weights/WeightChart.tsx`): horizontal positions in percentages, so the texts keep
+  their size at any width, and no `style` attributes, which the CSP forbids. They draw what the API gives, without
+  calculating, and a caption and a table say the same as the drawing.
 - **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`
   ("Rice · Foods · myhealth").
 - **Shared page styles** in `src/components/Page.module.css`: each section of a detail page is
-  a `card` with an icon in its `<h2>`; risky actions (close, delete) go last in a `dangerZone`,
-  each behind a `ConfirmButton` that says what will happen. Statuses are a `Badge` whose text
+  a `card`; risky actions (close, delete) go last in their own card, with a `danger` button,
+  each behind a `ConfirmDialog` that says what will happen. Statuses are a `Badge` whose text
   says the status.
 - **Icons are decorative:** `aria-hidden`, always next to text that says the same thing.
 - **Order of a detail page:** back link, `<h1>` (with "(closed)" next to the name), the

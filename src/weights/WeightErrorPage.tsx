@@ -1,6 +1,7 @@
 import { Link, useRouteError } from 'react-router'
 import { ApiError } from '../api/ApiError.ts'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
+import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 
@@ -16,7 +17,7 @@ export function WeightErrorPage() {
       <title>{pageTitle(t('weight.notFound'))}</title>
       <h1>{t('weight.notFound')}</h1>
       <ErrorMessage error={error} />
-      <p>
+      <p className={page.afterMessage}>
         <Link to="/body" className="button primary">
           {t('weight.back')}
         </Link>

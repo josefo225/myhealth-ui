@@ -28,7 +28,7 @@ together with the weight, if the diet needs a change.
 - [x] **Layout and navigation:** phone first, and comfortable on the computer. Dark and light themes, with
       MidnightBlue as the main color.
 - [ ] **Profile, goal and weight:** the user's data, the goal, the suggested calorie target (which can be
-      changed) and the weight over time. In three pull requests. Done: the profile. Missing: the weight, then
+      changed) and the weight over time. In three pull requests. Done: the profile and the weight. Missing:
       the goal.
 - [ ] **Machine measurements:** the values that InBody, SmartBody or another machine printed, recorded with
       the weight of the day, and their history.
@@ -41,6 +41,8 @@ together with the weight, if the diet needs a change.
 - [ ] **Daily balance and weekly comparison:** calories in and out, the week's averages, the change in
       weight and the result against the goal.
 - [ ] **Strength log:** the sets, repetitions and kilos of a strength session, and their history.
+- [ ] **Spanish:** the second language of the app, with all its texts, errors, dates and numbers.
+      - To decide: how the language is chosen and where the choice is saved.
 - [ ] **README and deployment guide:** the production image (nginx), its settings and the steps to deploy.
 - [ ] **Mobile app, login and pages:** the same features as the web app, on Android and iPhone. Needs
       gatekeeper's mobile login first.
@@ -49,7 +51,6 @@ together with the weight, if the diet needs a change.
 
 In any order the owner chooses.
 
-- [ ] **Spanish**
 - [ ] **Water**
 - [ ] **Sleep**
 - [ ] **Medicines**

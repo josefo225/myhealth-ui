@@ -17,3 +17,8 @@
   align-items: flex-start;
   gap: var(--space-5);
 }
+
+/* What to do after a message. */
+.afterMessage {
+  margin-top: var(--space-4);
+}

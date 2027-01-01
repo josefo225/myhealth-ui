@@ -7,6 +7,7 @@ import { formatDate } from '../i18n/formatDate.ts'
 import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
+import { expectFocus } from '../test/focus.ts'
 import type { Weight } from './types.ts'
 
 const daysAgo = (days: number) => fromDayNumber(toDayNumber(today()) - days)
@@ -91,9 +92,9 @@ describe('the list', () => {
     await title('Weight')
     expect(rows()).toEqual([
       'DatekgBMI',
-      `${formatDate(daysAgo(0))}80.526.1`,
-      `${formatDate(daysAgo(10))}82–`,
-      `${formatDate(daysAgo(200))}8526.1`,
+      `${formatDate(daysAgo(0))}80.5026.1`,
+      `${formatDate(daysAgo(10))}82.00–`,
+      `${formatDate(daysAgo(200))}85.0026.1`,
     ])
   })
 
@@ -115,7 +116,7 @@ describe('the list', () => {
   it('opens the last page when the one of the address does not exist any more', async () => {
     const router = open('/body?page=3&done=deleted')
 
-    expect(await screen.findByText('The weight was deleted.')).toHaveFocus()
+    await expectFocus(() => screen.getByText('The weight was deleted.'))
     expect(router.state.location.search).toBe('?done=deleted')
   })
 
@@ -203,7 +204,7 @@ describe('a new weight', () => {
     type(await kilos(), '80,5')
     fireEvent.click(button('Save'))
 
-    expect(await screen.findByText('The weight was saved.')).toHaveFocus()
+    await expectFocus(() => screen.getByText('The weight was saved.'))
     expect(saves()).toEqual([{ method: 'POST', path: '/weights', body: { date: today(), kilos: 80.5 } }])
     expect(router.state.location.search).toBe('?range=year&done=saved')
   })
@@ -215,7 +216,7 @@ describe('a new weight', () => {
     fireEvent.click(button('Save'))
 
     const link = await screen.findByRole('link', { name: 'Edit the weight of that day' })
-    expect(date()).toHaveFocus()
+    await expectFocus(() => date())
     expect(date()).toHaveAccessibleDescription(
       `You already have a weight on ${formatDate(daysAgo(10))}. Edit that one, or choose another day.`,
     )
@@ -239,7 +240,7 @@ describe('a new weight', () => {
 
     await screen.findByRole('alert')
     expect(date()).toHaveAccessibleDescription(expect.stringContaining(text))
-    expect(date()).toHaveFocus()
+    await expectFocus(() => date())
   })
 
   it('keeps the form when the server fails', async () => {
@@ -250,7 +251,7 @@ describe('a new weight', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('unexpected error')
     expect(await kilos()).toHaveValue('80')
-    expect(button('Save')).toHaveFocus()
+    await expectFocus(() => button('Save'))
   })
 })
 
@@ -280,9 +281,11 @@ describe('editing a weight', () => {
     fireEvent.click(button('Save'))
 
     await screen.findByRole('alert')
-    expect(await kilos()).toHaveAccessibleDescription(/One of the machine’s values is more than .+ \(40 kg\)/)
+    expect(await kilos()).toHaveAccessibleDescription(
+      /One of the machine’s values is more than .+ \(40\skg\)/,
+    )
     expect(await kilos()).toHaveValue('40')
-    expect(await kilos()).toHaveFocus()
+    await expectFocus(() => kilos())
   })
 
   it('explains other errors of values that the form does not show', async () => {
@@ -377,7 +380,7 @@ describe('deleting a weight', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete the weight' }))
 
-    expect(await screen.findByText('The weight was deleted.')).toHaveFocus()
+    await expectFocus(() => screen.getByText('The weight was deleted.'))
     expect(saves()).toEqual([{ method: 'DELETE', path: '/weights/1', body: undefined }])
   })
 
