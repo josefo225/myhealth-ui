@@ -170,6 +170,8 @@ export const en = {
   'api.day.notFound': 'This day is not open yet. Open it first.',
   'api.dayItem.notFound':
     'This is not in the day any more. The plan may have been copied again. Load the page again.',
+  'api.dayExercise.notFound':
+    'This exercise is not in the day any more. The plan may have been copied again. Load the page again.',
   'api.day.futureDate': 'The date {date} is in the future. Choose today or a past day.',
   'api.day.dateTooOld': 'The date is too old. Check the year.',
   'api.day.profileMissing': 'Create your profile first. The daily record needs it.',
@@ -178,6 +180,11 @@ export const en = {
   'api.day.itemNotPlanned': 'You added this yourself, so it cannot be skipped. Delete it instead.',
   'api.day.itemPlanned': 'This comes from your plan, so it cannot be deleted. Skip it instead.',
   'api.day.tooManyItems': 'You can add at most {max} foods and recipes to a meal.',
+  'api.day.tooManyExercises': 'You can add at most {max} exercises to a day.',
+  'api.day.weightMissing':
+    'There is no weight on {date} or before, so the calories cannot be estimated. Type them, or record a weight first.',
+  'api.day.exerciseAnswer':
+    'The minutes or the calories are not right for this answer. Load the page again and repeat the change.',
   'api.day.foodOrRecipe':
     'The amount is not right for this food or recipe. Load the page again and repeat the change.',
   'api.day.amountOrPortion': 'Type an amount or choose a portion, not both.',
