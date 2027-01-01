@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { devices } from './devices.ts'
+import { allDevices } from './devices.ts'
 import { expectToFit } from './expectToFit.ts'
 import { fakeProfile, invented } from './fakeProfile.ts'
 import { composition, fakeWeights, inventWeights } from './fakeWeights.ts'
 import { logIn } from './logIn.ts'
-
-const allDevices = { ...devices, 'small phone': { ...devices.phone, viewport: { width: 320, height: 568 } } }
 
 // The backend is a fake inside the browser: these checks never change real data (profileWrites.spec.ts does).
 for (const [device, options] of Object.entries(allDevices)) {

@@ -5,6 +5,7 @@ import type { Page } from '../api/types.ts'
 import { monthsBefore, today } from '../components/days.ts'
 import { withParams } from '../components/listSearch.ts'
 import { toNumber } from '../components/toNumber.ts'
+import { isGoalNext } from '../goals/loadGoal.ts'
 import { requireProfile } from '../profile/loadProfile.ts'
 import type { Weight } from './types.ts'
 
@@ -80,8 +81,12 @@ export async function weightAction({ params, request }: ActionFunctionArgs) {
     return result.status === 'saved' ? replace(`/body${withParams(list, { done: 'saved' })}`) : result
   }
   const result = await runAction(() => api.post<Weight>('/weights', typed))
+  if (result.status === 'error') {
+    return result
+  }
+  if (await isGoalNext()) {
+    return replace('/more/goal?done=weight')
+  }
   // A new weight is usually on the first page.
-  return result.status === 'saved'
-    ? replace(`/body${withParams(list, { done: 'saved', page: null })}`)
-    : result
+  return replace(`/body${withParams(list, { done: 'saved', page: null })}`)
 }

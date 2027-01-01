@@ -51,7 +51,7 @@ describe('translateError', () => {
   it('translates by code and fills the args, never using the English detail', () => {
     expect(
       translateError(apiError({ code: 'goal.targetTooLow', args: { min: 1200 }, detail: 'Target too low' })),
-    ).toBe('The target is too low for you. Type 1200 kcal or more.')
+    ).toBe('The target is too low for you. Type 1200\u00a0kcal or more.')
   })
 
   it('shows the days as dd/mm/yy', () => {

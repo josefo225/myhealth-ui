@@ -27,9 +27,8 @@ together with the weight, if the diet needs a change.
       texts are in English, ready to be translated.
 - [x] **Layout and navigation:** phone first, and comfortable on the computer. Dark and light themes, with
       MidnightBlue as the main color.
-- [ ] **Profile, goal and weight:** the user's data, the goal, the suggested calorie target (which can be
-      changed) and the weight over time. In three pull requests. Done: the profile and the weight. Missing:
-      the goal.
+- [x] **Profile, goal and weight:** the user's data, the goal, the suggested calorie target (which can be
+      changed) and the weight over time.
 - [ ] **Machine measurements:** the values that InBody, SmartBody or another machine printed, recorded with
       the weight of the day, and their history.
 - [ ] **Skinfolds and tape measures:** both recorded by date, with the results the backend calculates.

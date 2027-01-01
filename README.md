@@ -9,10 +9,11 @@ The data and every calculation live in the backend, [myhealth-be](https://github
 Users log in through [gatekeeper](https://github.com/josefo225/gatekeeper), the identity service shared by
 the owner's apps.
 
-**Status:** the project setup, the login, the connection with the backend, the layout, the profile and the
-weight are done. After the first login, the app asks for the profile and then offers to add the first weight.
-*Body* has the weights, with a chart of the last 3 months or the last year. *More* has the profile, the theme
-(dark or light), the account and the logout.
+**Status:** the project setup, the login, the connection with the backend, the layout, the profile, the weight
+and the goal are done. After the first login, the app asks for the profile and then offers to add the first weight
+and to choose the goal.
+*Body* has the weights, with a chart of the last 3 months or the last year. *More* has the profile, the goal
+with its suggested calories, the theme (dark or light), the account and the logout.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
@@ -75,7 +76,7 @@ npm run build         # type check and production build into dist/
 `npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local
 gatekeeper and backend: login, reload without the password, logout, a login that fails, the home page with
 the backend's answer and without the backend, the navigation and both themes at phone and computer width,
-and the profile and the weights with invented answers. They don't change any data. The command starts the dev server
+and the profile, the weights and the goals with invented answers. They don't change any data. The command starts the dev server
 if it isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth,
 given only in the environment (never in a file):
 

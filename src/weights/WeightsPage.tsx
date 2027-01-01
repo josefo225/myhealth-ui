@@ -4,6 +4,7 @@ import { listState, withParams } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
 import { Pagination } from '../components/Pagination.tsx'
 import { SavedMessage } from '../components/SavedMessage.tsx'
+import table from '../components/Table.module.css'
 import { formatDate } from '../i18n/formatDate.ts'
 import { t, type MessageKey } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
@@ -69,7 +70,7 @@ export function WeightsPage() {
           <section className={page.card}>
             <h2 id="weights">{t('weight.list.title')}</h2>
             <p>{t('weight.list.hint')}</p>
-            <table className={styles.table} aria-labelledby="weights">
+            <table className={table.table} aria-labelledby="weights">
               <thead>
                 <tr>
                   <th scope="col">{t('weight.date')}</th>

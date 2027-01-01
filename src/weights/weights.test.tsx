@@ -26,6 +26,7 @@ function weight(id: number, date: string, kilos: number, more: Partial<Weight> =
 
 /** The backend: its weights, and its answer to the next request that changes something. */
 let stored: Weight[]
+let hasGoal: boolean
 let answerSave: () => Response
 const requests: { method: string; path: string; body?: unknown }[] = []
 
@@ -37,6 +38,9 @@ const problem = (status: number, code: string, more: object = {}) =>
 function answerGet(url: URL): Response {
   if (url.pathname.endsWith('/profile')) {
     return jsonResponse(200, { version: 0 })
+  }
+  if (url.pathname.includes('/goals')) {
+    return hasGoal ? jsonResponse(200, {}) : problem(404, 'goal.notFound')
   }
   const id = /\/weights\/(.+)$/.exec(url.pathname)?.[1]
   if (id) {
@@ -59,6 +63,7 @@ function answerGet(url: URL): Response {
 
 beforeEach(async () => {
   stored = [weight(1, daysAgo(0), 80.5), weight(2, daysAgo(10), 82), weight(3, daysAgo(200), 85)]
+  hasGoal = true
   requests.length = 0
   answerSave = () => jsonResponse(200, stored[0])
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -207,6 +212,27 @@ describe('a new weight', () => {
     await expectFocus(() => screen.getByText('The weight was saved.'))
     expect(saves()).toEqual([{ method: 'POST', path: '/weights', body: { date: today(), kilos: 80.5 } }])
     expect(router.state.location.search).toBe('?range=year&done=saved')
+  })
+
+  it.each([
+    ['opens the goal after the first one', 0, false, '/more/goal?done=weight'],
+    ['goes to the list when the user already has a goal', 0, true, '/body?done=saved'],
+    ['goes to the list after the other ones', 1, false, '/body?done=saved'],
+  ])('%s', async (_, before, goal, expected) => {
+    stored = stored.slice(0, before)
+    hasGoal = goal
+    const router = open('/body/weights/new')
+    type(await kilos(), '80')
+    answerSave = () => {
+      stored = [...stored, weight(9, daysAgo(1), 80)]
+      return jsonResponse(201, stored[0])
+    }
+    fireEvent.click(button('Save'))
+
+    await waitFor(() => {
+      const { pathname, search } = router.state.location
+      expect(pathname + search).toBe(expected)
+    })
   })
 
   it('offers to edit the weight of a day that has one', async () => {

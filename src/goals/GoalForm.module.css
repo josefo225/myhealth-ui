@@ -1,0 +1,25 @@
+.ask {
+  width: 100%;
+}
+
+.suggestion {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background-color: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.suggestion p {
+  margin: 0 0 var(--space-2);
+}
+
+.suggestion .target {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.suggestion .why {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

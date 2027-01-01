@@ -1,0 +1,37 @@
+/* A list of data. The numbers go to the right, with digits of the same width. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:first-child,
+.table td:first-child,
+.table .text {
+  text-align: left;
+}
+
+/* As high as a finger needs. */
+.table a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 6rem;
+  min-height: 2.75rem;
+}

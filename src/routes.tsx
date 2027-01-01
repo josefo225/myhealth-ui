@@ -3,6 +3,8 @@ import { reloadAfterAction } from './api/runAction.ts'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { LoginFailedPage } from './auth/LoginFailedPage.tsx'
 import { homeLoader } from './home/homeLoader.ts'
+import { GoalPage } from './goals/GoalPage.tsx'
+import { goalAction, goalLoader, suggestionLoader } from './goals/goalRoutes.ts'
 import { HomePage } from './home/HomePage.tsx'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
@@ -64,6 +66,20 @@ export const routes: RouteObject[] = [
         action: profileAction,
         shouldRevalidate: reloadAfterAction,
         element: <ProfilePage />,
+      },
+      {
+        path: 'more/goal',
+        loader: goalLoader,
+        action: goalAction,
+        shouldRevalidate: reloadAfterAction,
+        element: <GoalPage />,
+      },
+      // Only for the button of the goal's form, which asks when the user wants.
+      {
+        path: 'more/goal/suggestion',
+        loader: suggestionLoader,
+        shouldRevalidate: () => false,
+        element: <NotFoundPage />,
       },
       { path: '*', element: <NotFoundPage /> },
     ],
