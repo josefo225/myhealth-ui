@@ -109,6 +109,11 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `day.foodHidden` | 422 | `foodId`, `foodName` | That food is hidden and isn't in the day: show it again first |
 | `day.recipeHidden` | 422 | `recipeId`, `recipeName` | The same with a recipe |
 | `day.portionUnknown` | 422 | `foodId`, `foodName`, `portion` | Neither the item nor the food has that portion now: let the user choose another one |
+| `balance.notToday` | 422 | `today` | `today` isn't today anywhere in the world: send the day of the device, calculated again |
+| `balance.futureDate` | 422 | `date` | The day or the week is after `today` |
+| `balance.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
+| `balance.notMonday` | 422 | `date`, `monday` | The week's date isn't a Monday. `monday` is the right one |
+| `balance.profileMissing` | 422 | — | Create the profile first |
 | `exercise.levelUnknown` | 422 | `exercise` | That exercise doesn't have that level |
 | `exercise.futureDate` | 422 | `date` | The date is in the future |
 | `exercise.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
@@ -708,3 +713,90 @@ and saves. Ask for the profile and a weight first: without them the suggestion a
 
 After a new weight, the target doesn't change. Show the new suggestion next to it. They are numbers and a
 comparison, never medical advice.
+
+## Balance
+
+What the user ate and burned, by day and by week. It only reads: it never opens a day, and nothing of it is saved,
+so correcting an old weight or answering an old day changes its week. Load it again after any change.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /balance/days/{date}?today=2026-01-14` | One day, also the current one |
+| `GET /balance/weeks?today=2026-01-14&page=0&size=20` | The weeks, newest first: the current one is always the first |
+| `GET /balance/weeks/{monday}?today=2026-01-14` | One week with its seven days |
+
+- **`today`** is always required: the date of the user's device at that moment, never one saved before. The server
+  doesn't know the time zone, and with it "in progress" changes at the user's midnight. To ask for the current day
+  or week, use the same date (and its Monday).
+
+**A day** (`GET /balance/days/2026-01-05?today=2026-01-14`):
+
+```json
+{ "date": "2026-01-05", "counts": true, "notes": [], "pendingFoods": 0, "pendingExercises": 0,
+  "eaten": { "kcal": 2010, "proteinGrams": 120.5, "carbsGrams": 210.0, "fatGrams": 70.2 },
+  "targetKcal": 2050, "burned": { "kcal": 2918, "restingKcal": 1724, "movementKcal": 862, "exerciseKcal": 332, "activeKcal": null },
+  "differenceKcal": -908 }
+```
+
+- **`eaten`** only has what is confirmed. It is `null` when the day was never opened, and 0 when nothing is
+  confirmed.
+- **`burned`** is resting + daily movement + exercise, or resting + the active calories of the watch (`activeKcal`),
+  which already include the other two: then `movementKcal` and `exerciseKcal` are `null`. It is an estimate: say it.
+  - The parts always add up to `kcal`. For that, `movementKcal` takes the difference of rounding (1 kcal at most).
+  - It is `null` without a weight up to that day, and when the day was never opened, because its activity level
+    isn't known.
+  - Resting and movement are always the ones of the complete day. In the current day, say that it isn't finished: in
+    the morning the difference is very negative, and it is normal.
+- **`differenceKcal`** is eaten − burned: negative when the user ate less than what they burned.
+- **`targetKcal`** is the one of the goal the user had that day, and `null` before the first goal. It doesn't
+  include exercise.
+- **`counts`**: the day enters the averages of its week. **`notes`** says why not, in this order, and there can be
+  several:
+
+| `notes` | What to say |
+|---|---|
+| `FUTURE` | The day hasn't started (only in the current week) |
+| `IN_PROGRESS` | It is today. It never counts until it ends |
+| `NEVER_OPENED` | The day was never opened |
+| `NOTHING_CONFIRMED` | No food is confirmed |
+| `FOODS_PENDING` | `pendingFoods` foods without an answer |
+| `EXERCISES_PENDING` | `pendingExercises` exercises without an answer. With the calories of the watch they don't stop the day, so it isn't here |
+| `NO_WEIGHT` | There is no weight up to that day, so nothing burned. **It is the only one that doesn't stop the day from counting** |
+
+**A week** (`GET /balance/weeks/2026-01-05?today=2026-01-14`). `days` always has the seven, from Monday to Sunday
+(here only two):
+
+```json
+{ "week": { "monday": "2026-01-05", "sunday": "2026-01-11", "inProgress": false, "countedDays": 4, "burnedDays": 4,
+            "eaten": { "kcal": 2055, "proteinGrams": 118.6, "carbsGrams": 218.8, "fatGrams": 71.3 },
+            "burnedKcal": 2627, "differenceKcal": -572, "targetKcal": 2050,
+            "targetChanged": false, "kilos": 79.80, "weights": 2 },
+  "days": [
+    { "date": "2026-01-06", "counts": true, "notes": [], "pendingFoods": 0, "pendingExercises": 1,
+      "eaten": { "kcal": 1985, "proteinGrams": 118.0, "carbsGrams": 205.0, "fatGrams": 69.0 },
+      "targetKcal": 2050, "burned": { "kcal": 2424, "restingKcal": 1724, "movementKcal": null, "exerciseKcal": null, "activeKcal": 700 },
+      "differenceKcal": -439 },
+    { "date": "2026-01-08", "counts": false, "notes": ["NEVER_OPENED"], "pendingFoods": 0, "pendingExercises": 0,
+      "eaten": null,
+      "targetKcal": 2050, "burned": null,
+      "differenceKcal": null } ] }
+```
+
+- **All the values of `week` are averages per day,** and the list has the same object. Show `countedDays` as "4 of
+  7", and warn about the others with their `notes`.
+- **Which days each average uses:** `eaten`, the `countedDays`. `burnedKcal` and `differenceKcal`, the `burnedDays`:
+  the ones of them that also have a weight. They are only different in the weeks around the user's first weight.
+  Then say it, because the difference isn't `eaten.kcal` − `burnedKcal`: it compares what was eaten and burned in
+  the same days.
+- **Without days**, those averages are `null`: show "no data", never 0.
+- **`targetKcal`** is the average of the targets of the days that count, so it can be compared with `eaten`. When
+  none counts, it is the one of the seven days. `targetChanged` is `true` when the target wasn't the same all the
+  week (also when the first goal started in the middle): say it, and draw the target of each day in the chart.
+- **`kilos`** is the average of the weights recorded that week (`weights` of them), `null` without any. It doesn't
+  use older ones, and it doesn't depend on the days that count.
+- **`inProgress`** is the current week. Its averages only have the days that already ended, so on Monday there are
+  none.
+- **The list** goes from the week of the first day with an answer to the current one, and has the empty weeks in the
+  middle. Without any answer, it only has the current one. It is paged like the others, but it is always newest
+  first: `sort` is ignored.
+- A week before the first record isn't an error: its days were never opened.

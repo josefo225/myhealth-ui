@@ -5,9 +5,8 @@ import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import { ThemeToggle } from '../layout/ThemeToggle.tsx'
-import styles from './MorePage.module.css'
 
-/** The profile, the theme and the user's account. */
+/** The profile, the goal, the theme and the user's account. */
 export function MorePage() {
   const user = useAuthUser()
 
@@ -23,12 +22,19 @@ export function MorePage() {
         </Link>
       </section>
       <section className={page.card}>
+        <h2>{t('goal.title')}</h2>
+        <p>{t('more.goal.text')}</p>
+        <Link to="/more/goal" className="button">
+          {t('more.goal.open')}
+        </Link>
+      </section>
+      <section className={page.card}>
         <h2>{t('more.theme')}</h2>
         <ThemeToggle />
       </section>
       <section className={page.card}>
         <h2>{t('more.account')}</h2>
-        <dl className={styles.details}>
+        <dl className={page.details}>
           <dt>{t('more.name')}</dt>
           <dd>{user?.profile.name}</dd>
           <dt>{t('more.email')}</dt>

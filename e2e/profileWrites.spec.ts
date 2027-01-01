@@ -8,7 +8,7 @@ test.skip(
   'Changes data: set E2E_TEMPORARY_DATABASE=yes only when the backend uses a temporary, empty database',
 )
 
-test('creates the profile and a weight, and edits them in the real backend', async ({ page }) => {
+test('creates the profile, a weight and a goal, and changes them in the real backend', async ({ page }) => {
   await page.goto('/')
   await logIn(page)
   const create = page.getByRole('heading', { level: 1, name: 'Create your profile' })
@@ -46,7 +46,29 @@ test('creates the profile and a weight, and edits them in the real backend', asy
   await expect(kilos).toBeFocused()
   await kilos.fill('80,5')
   await save.click()
-  await expect(page.getByText('The weight was saved.')).toBeFocused()
+
+  // The first weight leads to the first goal: the suggestion, a target that is too low, and today's goal replaced.
+  await expect(page.getByText(/Now choose your goal/)).toBeFocused()
+  const calories = page.getByLabel('Calories per day')
+  await page.getByLabel('Lose weight').check()
+  await page.getByRole('button', { name: 'Suggest the calories' }).click()
+  await page.getByRole('button', { name: /^Use / }).click()
+  await expect(calories).toHaveValue(/^\d{4}$/)
+  await calories.fill('500')
+  await save.click()
+  await expect(page.getByText(/^The target is too low for you/)).toBeVisible()
+  await expect(calories).toBeFocused()
+  await calories.fill('2000')
+  await save.click()
+  await expect(page.getByText('Your goal was saved. It starts today.')).toBeFocused()
+  await page.getByLabel('Maintain weight').check()
+  await calories.fill('2100')
+  await save.click()
+  await expect(page.getByText(/^2100\skcal$/)).toBeVisible()
+  await expect(page.getByText('Your goal was saved. It starts today.')).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Past goals' })).toBeHidden()
+
+  await page.getByRole('link', { name: 'Body' }).click()
   await expect(page.getByRole('row').nth(1)).toHaveText(/80\.5027\.7$/)
 
   // The day is taken: the API's error leads to the weight that has it.

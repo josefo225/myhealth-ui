@@ -9,9 +9,9 @@ token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
 something different, this file wins. **Only the project setup, the login, the
-API module, the layout with the pages *Today* (still almost empty) and *More*, the profile and the weight exist
-today:** the sections about list filters and deployment say how those features will be built. When one needs a piece
-**mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
+API module, the layout with the pages *Today* (still almost empty) and *More*, the profile, the weight and the
+goal exist today:** the sections about list filters and deployment say how those features will be built. When one
+needs a piece **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
 the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
 ## Contracts (read before a feature)
@@ -180,8 +180,11 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
 - **The first steps:** the loader of every page that needs a profile calls `requireProfile`
   (`src/profile/loadProfile.ts`), which opens the form that creates it, `/more/profile`, when there isn't one.
-  After creating it, the app opens the weights, to add the first one. Nothing forces the user to stay, and *More*
-  never needs a profile, so they can always log out.
+  After creating it, the app opens the weights, and after the first weight the goal, if there isn't one yet. Nothing
+  forces the user to stay, and *More* never needs a profile, so they can always log out.
+- **The calories of a goal belong to its type and speed** (`src/goals/GoalForm.tsx`): changing one of these removes the
+  calories and the suggestion, so they are never saved with the wrong goal. The page always says that its numbers are
+  estimates, not medical advice.
 - **Pages without the navigation** (logged out, login failed, no access, error) use
   `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
