@@ -7,9 +7,6 @@ import { loadMethods } from '../skinfolds/loadMethods.ts'
 import { loadProfile } from './loadProfile.ts'
 import type { Profile } from './types.ts'
 
-/** What a new profile has in what the form doesn't ask yet: the API requires it. */
-const NOT_ASKED = { tapeMeasures: false }
-
 /** The profile, and the machines and the skinfold methods to choose from. */
 export async function profileLoader({ request }: LoaderFunctionArgs) {
   const { signal } = request
@@ -32,11 +29,12 @@ export async function profileAction({ request }: ActionFunctionArgs) {
     activityLevel: form.get('activityLevel'),
     machines: form.getAll('machines'),
     skinfoldMethods: form.getAll('skinfoldMethods'),
+    tapeMeasures: form.has('tapeMeasures'),
   }
   if (loaded) {
     // Everything the form doesn't ask goes back as it came, with the version.
     return runAction(() => api.put<Profile>('/profile', { ...loaded, ...typed }))
   }
-  const result = await runAction(() => api.post<Profile>('/profile', { ...NOT_ASKED, ...typed }))
+  const result = await runAction(() => api.post<Profile>('/profile', typed))
   return result.status === 'saved' ? replace('/body?done=profile') : result
 }

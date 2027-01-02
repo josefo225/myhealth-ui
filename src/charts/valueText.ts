@@ -11,7 +11,7 @@ export type ValueLine<Item> = {
 }
 
 /** The decimals of a list, so its numbers line up. Any other value is shown as it came. */
-const DECIMALS: Partial<Record<string, number>> = { '%': 1, kg: 2, L: 2 }
+const DECIMALS: Partial<Record<string, number>> = { '%': 1, kg: 2, L: 2, cm: 1 }
 
 /** "Water (L)". */
 export function labelWithUnit(name: string, unit: string): string {

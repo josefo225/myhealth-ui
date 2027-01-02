@@ -19,7 +19,7 @@ import type { profileAction } from './profileRoute.ts'
 import type { Profile } from './types.ts'
 
 type Values = Record<
-  'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'machines' | 'skinfoldMethods',
+  'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'machines' | 'skinfoldMethods' | 'tapeMeasures',
   string
 >
 
@@ -48,6 +48,7 @@ function savedValues(profile: Profile | null, machines: Machine[], methods: Meth
       .map(({ method }) => method)
       .filter((method) => profile?.skinfoldMethods.includes(method))
       .join(' '),
+    tapeMeasures: profile?.tapeMeasures ? 'yes' : '',
   }
 }
 
@@ -155,6 +156,15 @@ export function ProfileForm({ profile, machines, methods }: ProfileFormProps) {
           values={values.skinfoldMethods.split(' ')}
           onChange={(chosen) => edit('skinfoldMethods', chosen.join(' '))}
           error={errors.skinfoldMethods}
+        />
+        <CheckboxesField
+          name="tapeMeasures"
+          label={t('profile.tape')}
+          hint={t('profile.tape.hint')}
+          options={[{ value: 'yes', label: t('profile.tape.use') }]}
+          values={[values.tapeMeasures]}
+          onChange={(chosen) => edit('tapeMeasures', chosen.join(' '))}
+          error={errors.tapeMeasures}
         />
         {!saving && error && <ErrorMessage error={error} text={errorText(error)} />}
         <SaveButton changed={changed} saving={saving} />

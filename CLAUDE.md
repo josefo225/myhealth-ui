@@ -7,12 +7,13 @@ It is a **client of the `myhealth` application in gatekeeper**: it logs in throu
 login page (authorization code + PKCE) and calls the backend's API (`/api/v1/**`) with the access
 token. It never shows a login form and never handles a password.
 
-The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says something
-different, this file wins. **Only the project setup, the login, the API module, the layout with the pages *Today*
-(still almost empty) and *More*, the profile, the weight, the machine measurements, the skinfolds and the goal exist
-today:** the sections about list filters and deployment say how those features will be built. When one needs a piece
-**mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in the feature
-that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
+The standards shared by all the owner's web apps are in `../../claude/projects/frontend.md`. When this file says
+something different, this file wins. **Only the project setup, the login, the API module, the layout with the pages
+*Today* (still almost empty) and *More*, the profile, the weight, the machine measurements, the skinfolds, the tape
+measures and the goal exist today:** the sections about list filters and deployment say how those features will be
+built. When one needs a piece **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and
+adapt it, only in the feature that needs it. `../../claude/projects/new-project.md` lists the pieces and what to
+clean.
 
 ## Contracts (read before a feature)
 
@@ -65,7 +66,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   has open: no file changes, no branches, no git. Reading the others and running them locally is
   fine. The only place outside to write in is the workspace guide (next rule).
 - **Important decisions are stored in the workspace guide.** When a decision matters for the
-  future, add one line to `../../claude/decisions.md` (date, project, decision, why), and keep
+  future, add one line to `../../claude/projects/decisions.md` (date, project, decision, why), and keep
   the detail here.
 - **Approval before any file change.** Before creating or modifying any file, describe what
   will be done. For several changes, give a numbered task list. Implement only after the user
@@ -179,7 +180,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
-  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/skinfolds`, each with `/history/…` |
+  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/skinfolds`, `/body/tape-measures`, each with `/history/…` |
   | More | profile, goal, weekly comparison, strength log, theme, language, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
@@ -192,12 +193,15 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   estimates, not medical advice.
 - **The tabs of Body** (`src/body/`): a tab shows when the user uses it (the profile) or has a history of it. Who only
   uses the weight sees no tabs. A tab without a history shows its form.
-- **The values of the machines and the skinfolds are cards** (`/body/machines`, `/body/skinfolds`), which the tape
-  measures will copy: a value, or two of the same kind, with its latest number and a small chart
+- **The values of the machines, the skinfolds and the tape are cards** (`/body/machines`, `/body/skinfolds`,
+  `/body/tape-measures`): a value, or two of the same kind, with its latest number and a small chart
   (`src/charts/ChartCards.tsx`). Each one opens its own page, such as `/body/machines/history/fat`, with the big chart
-  and every record (`src/charts/ValueHistory.tsx`). What there is to show is in `src/machines/measures.ts` and
-  `src/skinfolds/methods.ts`. The time (`?range=`) and the unit (`?unit=`) go in the address, and a record opened from
-  a history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
+  and every record (`src/charts/ValueHistory.tsx`). What there is to show is in `src/machines/measures.ts`,
+  `src/skinfolds/methods.ts` and `src/tape/measures.ts`. The time (`?range=`) and the unit (`?unit=`) go in the
+  address, and a record opened from a history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
+- **The skinfolds and the tape share their form and their action** (`src/body/RecordForm.tsx`,
+  `src/body/recordRoutes.ts`): a record is a day and a group of numbers. The waist-hip ratio is only a number: the app
+  never says what it means.
 - **Each skinfold method has its own card**, never one line for two: their numbers can't be compared. The form asks only
   for the folds that the user's methods need for their sex, from `GET /skinfold-methods`. A fold that only some of the
   methods need can be left empty. When editing, every saved fold is there, because the API removes what it doesn't get.

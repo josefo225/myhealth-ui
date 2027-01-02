@@ -1,7 +1,7 @@
 import { replace, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/api.ts'
 import { runAction } from '../api/runAction.ts'
-import { findByDate } from '../body/findByDate.ts'
+import { loadRecord } from '../body/recordRoutes.ts'
 import { sectionOf, wayBack } from '../body/sections.ts'
 import { loadHistory } from '../charts/loadHistory.ts'
 import { today } from '../components/days.ts'
@@ -21,18 +21,11 @@ export async function newWeightLoader({ request }: LoaderFunctionArgs) {
   return { today: today(), weight: null, ...(await loadUserMachines(request.signal)) }
 }
 
-/** A weight by its id, or the one of a day: /body/weights/on/2026-01-05. */
-export async function weightLoader({ params, request }: LoaderFunctionArgs) {
-  const { signal } = request
+export async function weightLoader(args: LoaderFunctionArgs) {
   const [weight, machines] = await Promise.all([
-    params.date
-      ? findByDate<Weight>('/weights', params.date, signal)
-      : api.get<Weight>(`/weights/${params.id}`, { signal }),
-    loadUserMachines(signal),
+    loadRecord<Weight>('/weights', args),
+    loadUserMachines(args.request.signal),
   ])
-  if (!weight) {
-    throw replace(sectionOf(new URL(request.url).pathname).list)
-  }
   return { today: today(), weight, ...machines }
 }
 

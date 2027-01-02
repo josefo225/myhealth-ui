@@ -2,9 +2,10 @@ import { withParams } from '../components/listSearch.ts'
 import type { MessageKey } from '../i18n/t.ts'
 import { MEASURES } from '../machines/measures.ts'
 import { SKINFOLD_METHODS } from '../skinfolds/types.ts'
+import { TAPE_MEASURES } from '../tape/measures.ts'
 
 type Section = {
-  name: 'weights' | 'machines' | 'skinfolds'
+  name: 'weights' | 'machines' | 'skinfolds' | 'tapeMeasures'
   /** Where its tab is. */
   list: string
   /** Before the id of a record. */
@@ -40,6 +41,14 @@ const OTHERS: Section[] = [
     back: 'skinfold.back',
     notFound: 'skinfold.notFound',
     histories: [...SKINFOLD_METHODS],
+  },
+  {
+    name: 'tapeMeasures',
+    list: '/body/tape-measures',
+    items: '/body/tape-measures',
+    back: 'tape.back',
+    notFound: 'tape.notFound',
+    histories: TAPE_MEASURES.map(({ key }) => key),
   },
 ]
 

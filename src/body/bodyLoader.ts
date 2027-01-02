@@ -7,11 +7,12 @@ import { requireProfile } from '../profile/loadProfile.ts'
 export async function bodyLoader({ request }: LoaderFunctionArgs) {
   const { signal } = request
   const profile = await requireProfile(signal)
-  const [machines, skinfolds] = await Promise.all([
+  const [machines, skinfolds, tapeMeasures] = await Promise.all([
     profile.machines.length > 0 || hasAny('/weights', signal, { onlyWithComposition: true }),
     profile.skinfoldMethods.length > 0 || hasAny('/skinfolds', signal),
+    profile.tapeMeasures || hasAny('/tape-measures', signal),
   ])
-  return { machines, skinfolds }
+  return { machines, skinfolds, tapeMeasures }
 }
 
 async function hasAny(path: string, signal: AbortSignal, filter: Query = {}): Promise<boolean> {

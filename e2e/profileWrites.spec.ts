@@ -8,7 +8,7 @@ test.skip(
   'Changes data: set E2E_TEMPORARY_DATABASE=yes only when the backend uses a temporary, empty database',
 )
 
-test('creates the profile, a weight, a goal and skinfolds, and changes them in the real backend', async ({
+test('creates the profile, a weight, a goal, skinfolds and tape measures, and changes them in the real backend', async ({
   page,
 }) => {
   await page.goto('/')
@@ -157,6 +157,48 @@ test('creates the profile, a weight, a goal and skinfolds, and changes them in t
   await page.getByRole('button', { name: 'Delete the skinfolds' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete the skinfolds' }).click()
   await expect(page.getByText('The skinfolds were deleted.')).toBeFocused()
+
+  // The tape: a measure that is too big, the ratio, a taken day, no measure at all, and the deletion.
+  await page.getByRole('link', { name: 'More' }).click()
+  await page.getByRole('link', { name: 'Open the profile' }).click()
+  await page.getByLabel('I use a tape measure').check()
+  await save.click()
+  await expect(page.getByText('Your profile was saved.')).toBeVisible()
+  await page.getByRole('link', { name: 'Body' }).click()
+  await page.getByRole('link', { name: 'Tape measures' }).click()
+  const waist = page.getByLabel('Waist (cm)')
+  const arms = page.getByRole('group', { name: 'Arms', exact: true })
+  await waist.fill('301')
+  await page.getByLabel('Hips (cm)').fill('98')
+  await save.click()
+  await expect(page.getByText('Must be 300 or less.')).toBeVisible()
+  await expect(waist).toBeFocused()
+  await waist.fill('85,5')
+  await save.click()
+  await expect(page.getByText('The tape measures were saved.')).toBeFocused()
+  await expect(page.getByText('Waist-hip ratio: 0.87')).toBeVisible()
+  await page.getByRole('link', { name: 'Back to the tape measures' }).click()
+  await page.getByRole('link', { name: 'New tape measures' }).click()
+  await arms.getByLabel('Left (cm)').fill('32')
+  await save.click()
+  await page.getByRole('link', { name: 'Open that day with what you typed' }).click()
+  await expect(waist).toHaveValue('85.5')
+  await expect(arms.getByLabel('Left (cm)')).toHaveValue('32')
+  await save.click()
+  await expect(page.getByRole('table', { name: 'The measures' })).toContainText('Left arm32.0')
+  await page.getByRole('link', { name: 'Edit the tape measures' }).click()
+  for (const input of [waist, page.getByLabel('Hips (cm)'), arms.getByLabel('Left (cm)')]) {
+    await input.fill('')
+  }
+  await save.click()
+  await expect(page.getByText('Type at least one measure.')).toBeVisible()
+  await waist.fill('85.5')
+  await save.click()
+  await expect(page.getByText('The tape measures were saved.')).toBeFocused()
+  await expect(page.getByText(/^Waist-hip ratio/)).toBeHidden()
+  await page.getByRole('button', { name: 'Delete the tape measures' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete the tape measures' }).click()
+  await expect(page.getByText('The tape measures were deleted.')).toBeFocused()
 
   await page.getByRole('link', { name: 'Body' }).click()
   await page.getByRole('row').nth(1).getByRole('link').click()

@@ -14,7 +14,7 @@ export type Profile = {
   machines: Machine[]
   /** The ones the user measures with; none is fine. */
   skinfoldMethods: SkinfoldMethod[]
-  // Not asked yet: it arrives with its own page.
+  /** Whether the user measures with a tape. */
   tapeMeasures: boolean
   version: number
 }

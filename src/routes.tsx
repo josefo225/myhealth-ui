@@ -33,6 +33,12 @@ import {
 } from './skinfolds/skinfoldRoutes.ts'
 import { SkinfoldsPage } from './skinfolds/SkinfoldsPage.tsx'
 import { SKINFOLD_METHODS } from './skinfolds/types.ts'
+import { TAPE_MEASURES } from './tape/measures.ts'
+import { TapeFormPage } from './tape/TapeFormPage.tsx'
+import { TapeHistoryPage } from './tape/TapeHistoryPage.tsx'
+import { TapePage } from './tape/TapePage.tsx'
+import { newTapeLoader, tapeAction, tapeHistoryLoader, tapeLoader, tapesLoader } from './tape/tapeRoutes.ts'
+import { TapesPage } from './tape/TapesPage.tsx'
 import { WeightPage } from './weights/WeightPage.tsx'
 import { newWeightLoader, weightAction, weightLoader, weightsLoader } from './weights/weightRoutes.ts'
 import { WeightsPage } from './weights/WeightsPage.tsx'
@@ -50,6 +56,14 @@ const sessionPage = {
   action: sessionAction,
   shouldRevalidate: reloadAfterAction,
   element: <SkinfoldFormPage />,
+  errorElement: <RecordErrorPage />,
+}
+
+/** What the pages of one record of the tape share. */
+const tapePage = {
+  action: tapeAction,
+  shouldRevalidate: reloadAfterAction,
+  element: <TapeFormPage />,
   errorElement: <RecordErrorPage />,
 }
 
@@ -91,6 +105,13 @@ export const routes: RouteObject[] = [
             shouldRevalidate: reloadAfterAction,
             element: <SkinfoldsPage />,
           },
+          {
+            path: 'body/tape-measures',
+            loader: tapesLoader,
+            action: tapeAction,
+            shouldRevalidate: reloadAfterAction,
+            element: <TapesPage />,
+          },
         ],
       },
       ...MEASURES.map((measure) => ({
@@ -118,6 +139,16 @@ export const routes: RouteObject[] = [
       { ...sessionPage, path: 'body/skinfolds/on/:date', loader: sessionLoader },
       { ...sessionPage, path: 'body/skinfolds/:id/edit', loader: sessionLoader },
       { ...sessionPage, path: 'body/skinfolds/:id', loader: sessionLoader, element: <SessionPage /> },
+      ...TAPE_MEASURES.map((measure) => ({
+        path: `body/tape-measures/history/${measure.key}`,
+        loader: tapeHistoryLoader,
+        element: <TapeHistoryPage measure={measure} />,
+      })),
+      { path: 'body/tape-measures/history/*', element: <NotFoundPage /> },
+      { ...tapePage, path: 'body/tape-measures/new', loader: newTapeLoader },
+      { ...tapePage, path: 'body/tape-measures/on/:date', loader: tapeLoader },
+      { ...tapePage, path: 'body/tape-measures/:id/edit', loader: tapeLoader },
+      { ...tapePage, path: 'body/tape-measures/:id', loader: tapeLoader, element: <TapePage /> },
       { path: 'more', element: <MorePage /> },
       {
         path: 'more/profile',
