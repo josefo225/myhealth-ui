@@ -16,7 +16,7 @@ test('creates the profile, a weight and a goal, and changes them in the real bac
 
   const height = page.getByLabel('Height (cm)')
   const birthDate = page.getByLabel('Birth date')
-  const save = page.getByRole('button', { name: 'Save' })
+  const save = page.getByRole('button', { name: 'Save', exact: true })
   await height.fill('170,55')
   await birthDate.fill('2020-01-15')
   await page.getByLabel('Female').check()

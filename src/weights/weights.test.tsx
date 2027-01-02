@@ -317,6 +317,21 @@ describe('editing a weight', () => {
     await title('Weight')
   })
 
+  it('goes back also with a click just when the page that says it was deleted appears', async () => {
+    open('/body/weights/1')
+    type(await kilos(), '79')
+    answerSave = () => problem(404, 'weight.notFound')
+    fireEvent.click(button('Save'))
+
+    // In the same step as the page appears: findBy would give the form time to go away completely.
+    await waitFor(() => {
+      screen.getByRole('heading', { name: 'Weight not found' })
+      screen.getByRole('link', { name: 'Back to the weights' }).click()
+    })
+
+    expect(await title('Weight')).toBeInTheDocument()
+  })
+
   it('shows other errors in the error page of the app', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(fetch).mockImplementation(async () => problem(500, 'server.error'))
