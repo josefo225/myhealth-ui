@@ -31,7 +31,8 @@ together with the weight, if the diet needs a change.
       changed) and the weight over time.
 - [x] **Machine measurements:** the values that InBody, SmartBody or another machine printed, recorded with
       the weight of the day, and their history.
-- [ ] **Skinfolds and tape measures:** both recorded by date, with the results the backend calculates.
+- [x] **Skinfolds:** recorded by date, with the body fat that each method of the user gives and its history.
+- [ ] **Tape measures:** recorded by date, with the results the backend calculates.
 - [ ] **Foods:** search in the USDA's database, save foods, and add or rename the user's own.
 - [ ] **Recipes:** a dish made of several foods, with its number of servings.
 - [ ] **Exercises:** the exercises the user does.

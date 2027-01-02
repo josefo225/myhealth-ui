@@ -175,7 +175,7 @@ describe('editing the profile', () => {
     stored = null
     open('/')
     await height()
-    const three = screen.getByRole('checkbox', { name: /^Jackson-Pollock, 3 folds/ })
+    const three = screen.getByRole('checkbox', { name: /^Jackson-Pollock, 3\u00a0folds/ })
     expect(three).not.toBeChecked()
     expect(screen.queryByText(/Triceps/)).not.toBeInTheDocument()
 
@@ -187,7 +187,7 @@ describe('editing the profile', () => {
     type(await height(), '170.5')
     type(birthDate(), '1990-01-15')
     fireEvent.click(option(/^Light movement/))
-    fireEvent.click(box(/^Jackson-Pollock, 7 folds/))
+    fireEvent.click(box(/^Jackson-Pollock, 7\u00a0folds/))
     fireEvent.click(three)
     fireEvent.click(saveButton())
     await waitFor(() =>

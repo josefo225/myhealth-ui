@@ -9,8 +9,8 @@ token. It never shows a login form and never handles a password.
 
 The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says something
 different, this file wins. **Only the project setup, the login, the API module, the layout with the pages *Today*
-(still almost empty) and *More*, the profile, the weight, the machine measurements and the goal exist today:** the
-sections about list filters and deployment say how those features will be built. When one needs a piece
+(still almost empty) and *More*, the profile, the weight, the machine measurements, the skinfolds and the goal exist
+today:** the sections about list filters and deployment say how those features will be built. When one needs a piece
 **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in the feature
 that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
@@ -179,7 +179,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
-  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/machines/history/…` |
+  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/skinfolds`, each with `/history/…` |
   | More | profile, goal, weekly comparison, strength log, theme, language, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
@@ -192,11 +192,15 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   estimates, not medical advice.
 - **The tabs of Body** (`src/body/`): a tab shows when the user uses it (the profile) or has a history of it. Who only
   uses the weight sees no tabs. A tab without a history shows its form.
-- **The values of the machines are cards** (`/body/machines`), which the skinfolds and the tape measures will copy: a
-  value, or two of the same kind, with its latest number and a small chart (`src/charts/ChartCard.tsx`). Each one opens
-  its own page, `/body/machines/history/fat`, with the big chart and every result. What there is to show is in
-  `src/machines/measures.ts`. The time (`?range=`) and the unit (`?unit=`) go in the address, and a result opened from a
-  history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
+- **The values of the machines and the skinfolds are cards** (`/body/machines`, `/body/skinfolds`), which the tape
+  measures will copy: a value, or two of the same kind, with its latest number and a small chart
+  (`src/charts/ChartCards.tsx`). Each one opens its own page, such as `/body/machines/history/fat`, with the big chart
+  and every record (`src/charts/ValueHistory.tsx`). What there is to show is in `src/machines/measures.ts` and
+  `src/skinfolds/methods.ts`. The time (`?range=`) and the unit (`?unit=`) go in the address, and a record opened from
+  a history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
+- **Each skinfold method has its own card**, never one line for two: their numbers can't be compared. The form asks only
+  for the folds that the user's methods need for their sex, from `GET /skinfold-methods`. A fold that only some of the
+  methods need can be left empty. When editing, every saved fold is there, because the API removes what it doesn't get.
 - **A machine's result is part of the weight of its day.** One form (`src/weights/WeightForm.tsx`) and one action serve
   both lists, and the address says from which one the user comes (`sectionOf`). Which fields a machine has comes from
   `GET /machines`. When the chosen machine doesn't have a value that was typed, the form says which ones it won't save,

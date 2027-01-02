@@ -172,8 +172,8 @@ export const es: Record<MessageKey, string> = {
   'skinfold.list.hint': 'Elige una fecha para ver todo sobre ese día.',
   'skinfold.typed':
     'Ya tienes pliegues el {date}. Lo que escribiste está en el formulario, y todavía no se guardó nada. Revísalo antes de guardar.',
-  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3 pliegues',
-  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7 pliegues',
+  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3\u00a0pliegues',
+  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7\u00a0pliegues',
   'skinfold.how':
     'Mide cada pliegue con el plicómetro, en el lado derecho del cuerpo, y escribe el número en milímetros.',
   'skinfold.number': 'Un número como 12.5.',
@@ -197,8 +197,8 @@ export const es: Record<MessageKey, string> = {
   'skinfold.how.tricepsMm':
     'Un pliegue vertical en la parte de atrás del brazo, a la mitad entre el hombro y el codo, con el brazo relajado.',
   'skinfold.how.subscapularMm':
-    'Un pliegue diagonal en la espalda, de 1 a 2 cm debajo de la punta inferior del omóplato.',
-  'skinfold.how.abdomenMm': 'Un pliegue vertical, a 2 cm al lado del ombligo.',
+    'Un pliegue diagonal en la espalda, de 1 a 2\u00a0cm debajo de la punta inferior del omóplato.',
+  'skinfold.how.abdomenMm': 'Un pliegue vertical, a 2\u00a0cm al lado del ombligo.',
   'skinfold.how.suprailiacMm':
     'Un pliegue diagonal justo arriba del hueso de la cadera, bajando recto desde el frente de la axila.',
   'skinfold.how.thighMm':
@@ -269,7 +269,7 @@ export const es: Record<MessageKey, string> = {
   'profile.height.hint': 'Hasta un decimal, como 170.5.',
   'profile.birthDate': 'Fecha de nacimiento',
   'profile.sex': 'Sexo',
-  'profile.sex.hint': 'Solo para la fórmula de las calorías y los límites de salud.',
+  'profile.sex.hint': 'Solo para la fórmula de las calorías, los límites de salud y los pliegues.',
   'profile.sex.FEMALE': 'Mujer',
   'profile.sex.MALE': 'Hombre',
   'profile.activity': 'Actividad diaria, sin ejercicio',

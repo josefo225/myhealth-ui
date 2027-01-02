@@ -175,8 +175,8 @@ export const en = {
   'skinfold.list.hint': 'Choose a date to see everything about that day.',
   'skinfold.typed':
     'You already have skinfolds on {date}. What you typed is in the form, and nothing is saved yet. Check it before saving.',
-  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3 folds',
-  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7 folds',
+  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3\u00a0folds',
+  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7\u00a0folds',
   'skinfold.how':
     'Measure every fold with the caliper, on the right side of the body, and write the number in millimeters.',
   'skinfold.number': 'A number such as 12.5.',
@@ -200,8 +200,8 @@ export const en = {
   'skinfold.how.tricepsMm':
     'A vertical fold on the back of the arm, halfway between the shoulder and the elbow, with the arm relaxed.',
   'skinfold.how.subscapularMm':
-    'A diagonal fold on the back, 1 to 2 cm below the lower tip of the shoulder blade.',
-  'skinfold.how.abdomenMm': 'A vertical fold, 2 cm to the side of the navel.',
+    'A diagonal fold on the back, 1 to 2\u00a0cm below the lower tip of the shoulder blade.',
+  'skinfold.how.abdomenMm': 'A vertical fold, 2\u00a0cm to the side of the navel.',
   'skinfold.how.suprailiacMm':
     'A diagonal fold just above the hip bone, straight down from the front of the armpit.',
   'skinfold.how.thighMm':
@@ -272,7 +272,7 @@ export const en = {
   'profile.height.hint': 'Up to one decimal, such as 170.5.',
   'profile.birthDate': 'Birth date',
   'profile.sex': 'Sex',
-  'profile.sex.hint': 'Only for the calorie formula and the health limits.',
+  'profile.sex.hint': 'Only for the calorie formula, the health limits and the skinfolds.',
   'profile.sex.FEMALE': 'Female',
   'profile.sex.MALE': 'Male',
   'profile.activity': 'Daily activity, without exercise',

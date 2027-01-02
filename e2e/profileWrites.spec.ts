@@ -8,7 +8,9 @@ test.skip(
   'Changes data: set E2E_TEMPORARY_DATABASE=yes only when the backend uses a temporary, empty database',
 )
 
-test('creates the profile, a weight and a goal, and changes them in the real backend', async ({ page }) => {
+test('creates the profile, a weight, a goal and skinfolds, and changes them in the real backend', async ({
+  page,
+}) => {
   await page.goto('/')
   await logIn(page)
   const create = page.getByRole('heading', { level: 1, name: 'Create your profile' })
@@ -117,6 +119,44 @@ test('creates the profile, a weight and a goal, and changes them in the real bac
   await page.getByRole('button', { name: 'Remove the machine’s result' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Remove the machine’s result' }).click()
   await expect(page.getByText(/The weight is still there/)).toBeFocused()
+
+  // The skinfolds: a fold that is too big, the two methods, a taken day, and the deletion.
+  await page.getByRole('link', { name: 'More' }).click()
+  await page.getByRole('link', { name: 'Open the profile' }).click()
+  await page.getByLabel('Jackson-Pollock, 3 folds').check()
+  await page.getByLabel('Jackson-Pollock, 7 folds').check()
+  await save.click()
+  await expect(page.getByText('Your profile was saved.')).toBeVisible()
+  await page.getByRole('link', { name: 'Body' }).click()
+  await page.getByRole('link', { name: 'Skinfolds' }).click()
+  await page.getByLabel('Triceps (mm)').fill('101')
+  await page.getByLabel('Suprailiac (mm)').fill('20')
+  await page.getByLabel('Thigh (mm)').fill('25,5')
+  await save.click()
+  await expect(page.getByText('Must be 100 or less.')).toBeVisible()
+  await expect(page.getByLabel('Triceps (mm)')).toBeFocused()
+  await page.getByLabel('Triceps (mm)').fill('18')
+  await save.click()
+  await expect(page.getByText('The skinfolds were saved.')).toBeFocused()
+  await expect(page.getByRole('table', { name: 'Jackson-Pollock, 3 folds' })).toContainText(
+    /Fat\d+\.\d\skg\d/,
+  )
+  await expect(page.getByText(/some folds of this method are missing/)).toBeVisible()
+  await expect(page.getByText(/with your weight of 80\skg on/)).toBeVisible()
+  await page.getByRole('link', { name: 'Back to the skinfolds' }).click()
+  await page.getByRole('link', { name: 'New skinfolds' }).click()
+  for (const fold of ['Chest', 'Midaxillary', 'Triceps', 'Subscapular', 'Abdomen', 'Suprailiac', 'Thigh']) {
+    await page.getByLabel(`${fold} (mm)`).fill('19')
+  }
+  await save.click()
+  await page.getByRole('link', { name: 'Open that day with what you typed' }).click()
+  await save.click()
+  await expect(page.getByRole('table', { name: 'Jackson-Pollock, 7 folds' })).toContainText(
+    /Fat\d+\.\d\skg\d/,
+  )
+  await page.getByRole('button', { name: 'Delete the skinfolds' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete the skinfolds' }).click()
+  await expect(page.getByText('The skinfolds were deleted.')).toBeFocused()
 
   await page.getByRole('link', { name: 'Body' }).click()
   await page.getByRole('row').nth(1).getByRole('link').click()

@@ -179,7 +179,7 @@ describe('the form', () => {
     expect(box('Thigh (mm)')).toBeRequired()
     expect(box('Triceps (mm)')).not.toBeRequired()
     expect(box('Triceps (mm)')).toHaveAccessibleDescription(
-      /You can leave it empty: it is only for Jackson-Pollock, 7 folds\.$/,
+      /You can leave it empty: it is only for Jackson-Pollock, 7\u00a0folds\.$/,
     )
     expect(box('Thigh (mm)')).not.toHaveAccessibleDescription(/leave it empty/)
   })
@@ -284,7 +284,7 @@ describe('a session', () => {
   it('shows what each method says, the weight that was used and the folds', async () => {
     open('/body/skinfolds/1')
     await title(`Skinfolds of ${day(5)}`)
-    expect(rows('Jackson-Pollock, 3 folds').slice(1)).toEqual([
+    expect(rows('Jackson-Pollock, 3\u00a0folds').slice(1)).toEqual([
       'Fat13.8\u00a0kg17.2',
       'Fat-free mass66.2\u00a0kg82.8',
     ])
@@ -308,7 +308,7 @@ describe('a session', () => {
     open('/body/skinfolds/1')
     await title(`Skinfolds of ${day(5)}`)
     expect(screen.getByText(/too thick or too thin/)).toBeInTheDocument()
-    expect(screen.queryByRole('table', { name: 'Jackson-Pollock, 3 folds' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Jackson-Pollock, 3\u00a0folds' })).not.toBeInTheDocument()
     expect(screen.queryByText(/The kilos are calculated/)).not.toBeInTheDocument()
   })
 
@@ -317,7 +317,7 @@ describe('a session', () => {
     stored = [session(1, 5, { results, weightKilos: null, weightDate: null })]
     open('/body/skinfolds/1')
     await title(`Skinfolds of ${day(5)}`)
-    expect(rows('Jackson-Pollock, 3 folds').slice(1)).toEqual(['Fat–17.2', 'Fat-free mass–82.8'])
+    expect(rows('Jackson-Pollock, 3\u00a0folds').slice(1)).toEqual(['Fat–17.2', 'Fat-free mass–82.8'])
     expect(screen.getByText(/There are no kilos/)).toBeInTheDocument()
   })
 
@@ -356,8 +356,8 @@ describe('the cards', () => {
     open('/body/skinfolds')
     await title('Skinfolds')
     expect(cards()).toEqual([
-      expect.stringContaining('Jackson-Pollock, 3 folds, 17.2\u00a0%'),
-      expect.stringContaining('Jackson-Pollock, 7 folds, 19.0\u00a0%'),
+      expect.stringContaining('Jackson-Pollock, 3\u00a0folds, 17.2\u00a0%'),
+      expect.stringContaining('Jackson-Pollock, 7\u00a0folds, 19.0\u00a0%'),
     ])
     fireEvent.click(link('kg'))
     await waitFor(() => expect(cards()[1]).toContain('15.2\u00a0kg'))
@@ -369,7 +369,7 @@ describe('the cards', () => {
     stored = [session(1, 5, { results: [three({ fatKilos: null, leanKilos: null })] })]
     open('/body/skinfolds?unit=amount')
     await title('Skinfolds')
-    expect(cards()).toEqual([expect.stringContaining('3 folds, –')])
+    expect(cards()).toEqual([expect.stringContaining('3\u00a0folds, –')])
   })
 
   it('stay with every method turned off, with a way to choose one', async () => {
@@ -396,8 +396,8 @@ describe('the history of a method', () => {
       session(3, 40, { results: [seven({ fatPercent: 18 })] }),
     ]
     const { container } = open('/body/skinfolds?range=months')
-    fireEvent.click(await screen.findByRole('link', { name: /^Jackson-Pollock, 7 folds/ }))
-    await title('Jackson-Pollock, 7 folds')
+    fireEvent.click(await screen.findByRole('link', { name: /^Jackson-Pollock, 7\u00a0folds/ }))
+    await title('Jackson-Pollock, 7\u00a0folds')
 
     expect(rows()).toEqual(['DateFat (%)', `${day(5)}16.0`, `${day(20)}–`, `${day(40)}18.0`])
     expect(container.querySelector('figcaption')).toHaveTextContent(/^2 values, /)
