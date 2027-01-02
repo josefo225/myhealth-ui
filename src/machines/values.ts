@@ -38,14 +38,11 @@ function partName(field: CompositionField): string {
   return part ? t(`machine.part.${part}`) : field
 }
 
-function withUnit(name: string, field: CompositionField): string {
-  const unit = unitOf(field)
-  return unit ? `${name} (${unit})` : name
-}
+const withUnit = (name: string, field: CompositionField) => labelWithUnit(name, unitOf(field))
 
-/** A value for the history. The fat as a percentage is the calculated one, which every result has. */
-export function historyValue(composition: Composition, field: CompositionField): number | null {
-  return field === 'fatPercent' ? composition.percents.fat : composition[field]
+/** "Water (L)". */
+export function labelWithUnit(name: string, unit: string): string {
+  return unit ? `${name} (${unit})` : name
 }
 
 /** '–' without a value: never 0. */
@@ -55,6 +52,12 @@ export function formatValue(value: number | null, unit: string): string {
   }
   const decimals = DECIMALS[unit]
   return decimals === undefined ? String(value) : value.toFixed(decimals)
+}
+
+/** "46.20 L". */
+export function formatWithUnit(value: number | null, unit: string): string {
+  const text = formatValue(value, unit)
+  return value === null || !unit ? text : `${text}\u00a0${unit}`
 }
 
 /** The saved values as the form's texts: '' for the missing ones. */

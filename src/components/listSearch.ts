@@ -12,9 +12,12 @@ export function withParams(params: URLSearchParams, changes: Record<string, stri
   return search ? `?${search}` : ''
 }
 
-/** What a list puts in the `state` of its links: its own query, for the way back. Not the message it shows. */
-export function listState(params: URLSearchParams): { listSearch: string } {
-  return { listSearch: withParams(params, { done: null }) }
+/**
+ * What a list puts in the `state` of its links: its own query, for the way back, with some parameters changed. Not
+ * the message it shows.
+ */
+export function listState(params: URLSearchParams, changes: Record<string, string | null> = {}) {
+  return { listSearch: withParams(params, { ...changes, done: null }) }
 }
 
 /**

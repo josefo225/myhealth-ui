@@ -1,4 +1,5 @@
 import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
+import { wayBack } from '../body/sections.ts'
 import { BackLink } from '../components/BackLink.tsx'
 import { listSearchFrom } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
@@ -10,7 +11,7 @@ import { pageTitle } from '../layout/pageTitle.ts'
 import type { resultLoader } from './machineRoutes.ts'
 import { RemoveResult } from './RemoveResult.tsx'
 import { PARTS, type Composition, type CompositionField } from './types.ts'
-import { formatValue, shortLabel, unitOf } from './values.ts'
+import { formatValue, formatWithUnit, shortLabel, unitOf } from './values.ts'
 
 /** The values that make the whole weight, with their percentage. */
 const SUM = [
@@ -34,6 +35,7 @@ export function ResultPage() {
   const location = useLocation()
   const [params] = useSearchParams()
   const listSearch = listSearchFrom(location)
+  const back = wayBack(location.pathname, listSearch)
   const title = t('machine.result.title', { date: formatDate(weight.date) })
 
   const others = OTHERS.filter((field) => composition[field] !== null)
@@ -44,7 +46,7 @@ export function ResultPage() {
   return (
     <>
       <title>{pageTitle(title)}</title>
-      <BackLink to="/body/machines" label={t('machine.back')} />
+      <BackLink to={back.to} label={t(back.label)} />
       <h1>{title}</h1>
       {params.get('done') === 'saved' && <SavedMessage text={t('machine.done.saved')} />}
       <section className={page.card}>
@@ -72,7 +74,7 @@ export function ResultPage() {
             <tfoot>
               <tr>
                 <th scope="row">{t('machine.total')}</th>
-                <td>{withUnit(weight.kilos, 'kg')}</td>
+                <td>{formatWithUnit(weight.kilos, 'kg')}</td>
               </tr>
             </tfoot>
           )}
@@ -151,7 +153,7 @@ function ValuesTable({ labelledBy, composition, rows, children }: ValuesTablePro
           .map(({ field, percent }) => (
             <tr key={field}>
               <th scope="row">{shortLabel(field).replace(/ \(.+\)$/, '')}</th>
-              <td>{withUnit(composition[field], unitOf(field))}</td>
+              <td>{formatWithUnit(composition[field], unitOf(field))}</td>
               <td>{formatValue(composition.percents[percent], '%')}</td>
             </tr>
           ))}
@@ -160,5 +162,3 @@ function ValuesTable({ labelledBy, composition, rows, children }: ValuesTablePro
     </table>
   )
 }
-
-const withUnit = (value: number | null, unit: string) => `${formatValue(value, unit)}\u00a0${unit}`

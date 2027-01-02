@@ -3,7 +3,7 @@ export type Machine = 'INBODY' | 'SMARTBODY' | 'OTHER'
 /** The parts of the body that a machine measures apart. */
 export const PARTS = ['LeftArm', 'RightArm', 'Trunk', 'LeftLeg', 'RightLeg'] as const
 
-/** The values of the whole body, in the order of the history's chooser. */
+/** The values of the whole body, in the order of their cards. */
 export const WHOLE_BODY = [
   'fatPercent',
   'fatKilos',

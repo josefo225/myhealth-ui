@@ -1,19 +1,17 @@
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
 import { Icon } from './Icon.tsx'
-import { listSearchFrom } from './listSearch.ts'
 
 type BackLinkProps = {
-  /** The list's address, without its query. */
+  /** The list as it was, with its page and filters in the query. */
   to: string
   label: string
 }
 
-/** "Back to …", above the heading of a page below a list. The list opens as it was: its page and filters. */
+/** "Back to …", above the heading of a page below a list. */
 export function BackLink({ to, label }: BackLinkProps) {
-  const location = useLocation()
   return (
     <p>
-      <Link to={to + listSearchFrom(location)} className="button">
+      <Link to={to} className="button">
         <Icon name="back" />
         {label}
       </Link>

@@ -110,6 +110,7 @@ test('creates the profile, a weight and a goal, and changes them in the real bac
   await save.click()
   await expect(page.getByText('The weight was saved.')).toBeVisible()
   await page.getByRole('link', { name: 'Machines' }).click()
+  await page.getByRole('link', { name: /^Fat, 20\.1\s%, / }).click()
   await expect(page.getByText(/^One value: 20\.1\s% on/)).toBeVisible()
   await page.getByRole('row').nth(1).getByRole('link').click()
   await expect(page.getByRole('table', { name: 'Where the weight is' })).toContainText('Water46.20')

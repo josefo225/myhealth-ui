@@ -42,9 +42,9 @@ export function WeightsPage() {
         <>
           <section className={page.card}>
             <h2>{t('chart.title')}</h2>
-            <RangeLinks />
+            <RangeLinks start="months" />
             <HistoryChart
-              points={chart.map(({ id, date, kilos }) => ({ id, date, value: kilos }))}
+              points={chart.map(({ id, date, kilos }) => ({ id, date, values: [kilos] }))}
               from={from}
               to={to}
               unit="kg"

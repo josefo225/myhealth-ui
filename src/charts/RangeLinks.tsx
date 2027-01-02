@@ -1,30 +1,21 @@
-import { Link, useSearchParams } from 'react-router'
-import { withParams } from '../components/listSearch.ts'
+import { useSearchParams } from 'react-router'
 import { t } from '../i18n/t.ts'
-import styles from './RangeLinks.module.css'
+import { ParamLinks } from './ParamLinks.tsx'
+import { readRange, type Range } from './range.ts'
 
-const RANGES = [
-  { range: null, label: 'chart.months' },
-  { range: 'year', label: 'chart.year' },
-] as const
-
-/** The time a chart shows, in `?range=`. */
-export function RangeLinks() {
+/** The time the charts of the page show, in `?range=`. */
+export function RangeLinks({ start }: { start: Range }) {
   const [params] = useSearchParams()
-  const current = params.get('range') === 'year' ? 'year' : null
   return (
-    <nav aria-label={t('chart.range')} className={styles.ranges}>
-      {RANGES.map(({ range, label }) => (
-        <Link
-          key={label}
-          to={{ search: withParams(params, { done: null, range }) }}
-          className="button"
-          preventScrollReset
-          aria-current={range === current ? 'true' : undefined}
-        >
-          {t(label)}
-        </Link>
-      ))}
-    </nav>
+    <ParamLinks
+      param="range"
+      label={t('chart.range')}
+      options={[
+        { value: 'months', label: t('chart.months') },
+        { value: 'year', label: t('chart.year') },
+      ]}
+      current={readRange(params, start)}
+      start={start}
+    />
   )
 }

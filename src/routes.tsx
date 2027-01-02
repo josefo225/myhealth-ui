@@ -12,8 +12,10 @@ import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
 import { LoadingPage } from './layout/LoadingPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
-import { machinesLoader, resultLoader } from './machines/machineRoutes.ts'
+import { HistoryPage } from './machines/HistoryPage.tsx'
+import { historyLoader, machinesLoader, resultLoader } from './machines/machineRoutes.ts'
 import { MachinesPage } from './machines/MachinesPage.tsx'
+import { historyPath, MEASURES } from './machines/measures.ts'
 import { ResultPage } from './machines/ResultPage.tsx'
 import { MorePage } from './more/MorePage.tsx'
 import { ProfilePage } from './profile/ProfilePage.tsx'
@@ -64,6 +66,13 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      ...MEASURES.map((measure) => ({
+        path: historyPath(measure),
+        loader: historyLoader,
+        element: <HistoryPage measure={measure} />,
+      })),
+      // Any other one isn't the id of a result.
+      { path: 'body/machines/history/*', element: <NotFoundPage /> },
       // The same form from both lists: a weight and its machine's result are one record.
       ...['body/weights', 'body/machines'].flatMap((items) => [
         { ...weightPage, path: `${items}/new`, loader: newWeightLoader },

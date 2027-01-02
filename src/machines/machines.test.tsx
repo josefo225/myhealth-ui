@@ -21,7 +21,11 @@ function result(id: number, days: number, more: Partial<Composition> = {}): Weig
 
 const onlyWeight = (id: number, days: number): Weight => ({ ...result(id, days), composition: null })
 
-const percents = (fat: number) => ({ ...inventComposition().percents, fat })
+const percents = (fat: number, more: Partial<Composition['percents']> = {}) => ({
+  ...inventComposition().percents,
+  fat,
+  ...more,
+})
 
 /** The backend. */
 let stored: Weight[]
@@ -65,7 +69,7 @@ const inGroup = (group: string, name: string) =>
   within(screen.getByRole('group', { name: group })).getByRole('textbox', { name })
 const option = (name: string) => screen.getByRole('radio', { name })
 const button = (name: string) => screen.getByRole('button', { name })
-const link = (name: string) => screen.getByRole('link', { name })
+const link = (name: string | RegExp) => screen.getByRole('link', { name })
 const type = (input: HTMLElement, value: string) => fireEvent.change(input, { target: { value } })
 const rows = () => screen.getAllByRole('row').map((row) => row.textContent)
 const labels = () =>
@@ -291,7 +295,7 @@ describe('correcting a result', () => {
     await title('Machines')
     expect(screen.queryByRole('link', { name: 'New result' })).not.toBeInTheDocument()
 
-    fireEvent.click(link(formatDate(daysAgo(5))))
+    fireEvent.click(link(/^Last result: /))
     await title(`Result of ${formatDate(daysAgo(5))}`)
     fireEvent.click(link('Edit the result'))
     await title('Edit the result')
@@ -361,8 +365,8 @@ describe('the page of a result', () => {
   })
 
   it('removes only the result, after asking', async () => {
-    open('/body/machines?value=fatKilos')
-    fireEvent.click(await screen.findByRole('link', { name: formatDate(daysAgo(5)) }))
+    open('/body/machines')
+    fireEvent.click(await screen.findByRole('link', { name: /^Last result: / }))
     await title(`Result of ${formatDate(daysAgo(5))}`)
     fireEvent.click(button('Remove the machine’s result'))
     const dialog = screen.getByRole('dialog', { name: 'Remove the machine’s result?' })
@@ -419,46 +423,204 @@ describe('the history', () => {
       '/more/profile',
     )
   })
+})
 
-  it('starts with the percentage of fat, and shows one value at a time', async () => {
+const day = (days: number) => formatDate(daysAgo(days))
+const cards = () =>
+  screen
+    .getAllByRole('listitem')
+    .flatMap((item) => within(item).queryAllByRole('link'))
+    .map((card) => card.getAttribute('aria-label'))
+const paths = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('figure path'), (path) => path.getAttribute('d') ?? '')
+/** How many pieces a line has: a gap separates two. */
+const pieces = (path: string) => path.split('M').length - 1
+
+describe('the cards', () => {
+  beforeEach(() => {
     stored = [
-      result(1, 5, { percents: percents(20), muscleKilos: 36 }),
-      result(3, 9, { percents: percents(21) }),
-      result(4, 12, { percents: percents(22), muscleKilos: 35 }),
+      result(1, 5, { percents: percents(20.1), visceralFatLevel: 7 }),
+      result(3, 9, { percents: percents(21, { water: 55.5 }), waterLiters: 44.4, fatTrunkKilos: 8.1 }),
+      result(4, 200, { percents: percents(22), waistHipRatio: 0.9, leanTrunkKilos: 25, fatTrunkKilos: 9 }),
+      onlyWeight(2, 1),
+    ]
+  })
+
+  it('show each value that some result has, the fat first, with its latest number and day', async () => {
+    open('/body/machines')
+    await title('Machines')
+
+    expect(cards()).toEqual([
+      `Fat, 20.1\u00a0%, ${day(5)}`,
+      `Water, 55.5\u00a0%, ${day(9)}`,
+      `Visceral fat level, 7, ${day(5)}`,
+      `Waist-hip ratio, 0.9, ${day(200)}`,
+      `Trunk, Lean: –, Fat: 8.10\u00a0kg, ${day(9)}`,
+    ])
+    // The day is only written when it isn't the one of the last result.
+    expect(link(/^Fat, /)).not.toHaveTextContent(day(5))
+    expect(link(/^Water, /)).toHaveTextContent(day(9))
+    expect(link(/^Trunk, /).querySelectorAll('path')).toHaveLength(2)
+    expect(link(`Last result: ${day(5)}, InBody, 80\u00a0kg`)).toHaveAttribute('href', '/body/machines/1')
+  })
+
+  it('change between the percentage and the amount, except the ones without a percentage', async () => {
+    const { router } = open('/body/machines')
+    await title('Machines')
+    fireEvent.click(link('kg'))
+
+    await waitFor(() => expect(router.state.location.search).toBe('?unit=amount'))
+    expect(cards().slice(0, 3)).toEqual([
+      `Fat, 16.10\u00a0kg, ${day(5)}`,
+      `Water, 44.40\u00a0L, ${day(9)}`,
+      `Visceral fat level, 7, ${day(5)}`,
+    ])
+    expect(link('kg')).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('stay when the chosen time has none of their values, and say it', async () => {
+    const { router } = open('/body/machines')
+    await title('Machines')
+    expect(link('1 year')).toHaveAttribute('aria-current', 'true')
+    expect(screen.queryByText('There are no values in this time.')).not.toBeInTheDocument()
+    fireEvent.click(link('3 months'))
+
+    await waitFor(() => expect(router.state.location.search).toBe('?range=months'))
+    expect(cards()).toHaveLength(5)
+    expect(link(/^Waist-hip ratio, /)).toHaveTextContent('There are no values in this time.')
+    expect(link(/^Waist-hip ratio, /)).toHaveAccessibleName(/There are no values in this time\.$/)
+    expect(link(/^Fat, /).querySelector('path')).toBeInTheDocument()
+  })
+
+  it('read a whole year of daily results, more than one page of the API', async () => {
+    stored = Array.from({ length: 150 }, (_, index) => result(index, index))
+    stored[149] = result(149, 149, { waistHipRatio: 0.9 })
+    open('/body/machines')
+    await title('Machines')
+
+    expect(cards()).toEqual([`Fat, 20.1\u00a0%, ${day(0)}`, `Waist-hip ratio, 0.9, ${day(149)}`])
+  })
+
+  it('also show results that are all older than a year', async () => {
+    stored = [result(1, 500)]
+    open('/body/machines')
+    await title('Machines')
+
+    expect(cards()).toEqual([`Fat, 20.1\u00a0%, ${day(500)}, There are no values in this time.`])
+    expect(screen.queryByRole('heading', { name: 'Parts of the body' })).not.toBeInTheDocument()
+  })
+})
+
+describe('the history of a value', () => {
+  beforeEach(() => {
+    stored = [
+      result(1, 5, { muscleKilos: 36, percents: percents(20, { muscle: 45 }) }),
+      result(3, 9),
+      result(4, 12, { muscleKilos: 35, percents: percents(22, { muscle: 43.8 }) }),
       onlyWeight(2, 10),
     ]
-    const { router, container } = open('/body/machines?range=year')
-    expect(await screen.findByText(/^3 values, from 22\s% on .+ to 20\s% on /)).toBeInTheDocument()
-    expect(container.querySelectorAll('figure [class*=line]')).toHaveLength(2)
-    expect(rows()[1]).toBe(`${formatDate(daysAgo(5))}InBody20.0`)
-    const chooser = screen.getByRole('combobox', { name: 'Value' })
-    expect(
-      within(chooser)
-        .getAllByRole('option')
-        .map(({ textContent }) => textContent),
-    ).toEqual(['Fat (%)', 'Fat (kg)', 'Muscle (kg)'])
+  })
 
-    fireEvent.change(chooser, { target: { value: 'muscleKilos' } })
+  it('opens from its card with the time and the unit, which can change there, and goes back with them', async () => {
+    const { router, container } = open('/body/machines?range=months&unit=amount')
+    fireEvent.click(await screen.findByRole('link', { name: /^Muscle, / }))
 
+    await title('Muscle')
+    expect(router.state.location.pathname).toBe('/body/machines/history/muscle')
+    expect(screen.getByText(/^2 values, from 35\skg on .+ to 36\skg on /)).toBeInTheDocument()
     // The result without it is a gap: no line joins its neighbors, and it is never 0.
-    expect(await screen.findByText(/^2 values, from 35\skg on .+ to 36\skg on /)).toBeInTheDocument()
-    expect(container.querySelectorAll('figure [class*=line]')).toHaveLength(0)
+    expect(paths(container).map(pieces)).toEqual([2])
     expect(container.querySelectorAll('figure circle')).toHaveLength(2)
-    expect(rows()[2]).toBe(`${formatDate(daysAgo(9))}InBody–`)
-    expect(router.state.location.search).toBe('?range=year&value=muscleKilos')
+    expect(rows().slice(0, 3)).toEqual([
+      'DateMachineMuscle (kg)',
+      `${formatDate(daysAgo(5))}InBody36.00`,
+      `${formatDate(daysAgo(9))}InBody–`,
+    ])
 
-    fireEvent.change(chooser, { target: { value: 'fatPercent' } })
-    await screen.findByText(/^3 values/)
-    expect(router.state.location.search).toBe('?range=year')
+    fireEvent.click(link('%'))
+    expect(await screen.findByText(/^2 values, from 43\.8\s% on .+ to 45\s% on /)).toBeInTheDocument()
+    expect(rows()[1]).toBe(`${formatDate(daysAgo(5))}InBody45.0`)
+    fireEvent.click(link('Back to the results'))
+    await title('Machines')
+    expect(router.state.location.search).toBe('?range=months')
+  })
+
+  it('has two lines and two columns for a part of the body, in kilos', async () => {
+    stored[0] = result(1, 5, { leanTrunkKilos: 25, fatTrunkKilos: 8 })
+    stored[2] = result(4, 12, { leanTrunkKilos: 24.5 })
+    const { container } = open('/body/machines/history/trunk')
+    await title('Trunk')
+
+    expect(screen.getByText(/^Lean mass: 2 values, from 24\.5\skg/)).toBeInTheDocument()
+    expect(screen.getByText(/^Fat: One value: 8\skg/)).toBeInTheDocument()
+    expect(paths(container)).toHaveLength(2)
+    expect(container.querySelector('figure ul')).toHaveTextContent('Lean massFat')
+    expect(rows().slice(0, 2)).toEqual([
+      'DateMachineLean mass (kg)Fat (kg)',
+      `${formatDate(daysAgo(5))}InBody25.008.00`,
+    ])
+    expect(screen.queryByRole('link', { name: '%' })).not.toBeInTheDocument()
+  })
+
+  it('is where a result goes back to, also after correcting and removing it', async () => {
+    stored = Array.from({ length: 25 }, (_, index) => result(index + 1, index, { waterLiters: 45 }))
+    const { router } = open('/body/machines/history/water?unit=amount&page=1')
+    const address = () => router.state.location.pathname + router.state.location.search
+    await title('Water')
+    const open21 = async () => {
+      fireEvent.click(link(formatDate(daysAgo(20))))
+      await title(`Result of ${formatDate(daysAgo(20))}`)
+    }
+    await open21()
+    fireEvent.click(link('Back to the history'))
+    await title('Water')
+    expect(address()).toBe('/body/machines/history/water?unit=amount&page=1')
+
+    await open21()
+    fireEvent.click(link('Edit the result'))
+    await title('Edit the result')
+    type(box('Water (L)'), '46')
+    fireEvent.click(button('Save'))
+    await screen.findByText('The result was saved.')
+    fireEvent.click(link('Back to the history'))
+    await title('Water')
+    expect(address()).toBe('/body/machines/history/water?unit=amount&page=1')
+
+    await open21()
+    answerSave = () => {
+      stored[20] = onlyWeight(21, 20)
+      return jsonResponse(200, stored[20])
+    }
+    fireEvent.click(button('Remove the machine’s result'))
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove the machine’s result' }),
+    )
+    await expectFocus(() => screen.getByText(/^The machine’s result was removed\./))
+    expect(address()).toBe('/body/machines/history/water?unit=amount&page=1&done=removed')
+  })
+
+  it('opens the page of the machines when there are no results left', async () => {
+    stored = [onlyWeight(2, 10)]
+    const { router } = open('/body/machines/history/water?page=1&done=removed')
+
+    await title('Machines')
+    expect(screen.getByText(/^The machine’s result was removed\./)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/body/machines')
+  })
+
+  it.each(['/nothing', ''])('does not exist for "%s"', async (value) => {
+    open(`/body/machines/history${value}`)
+
+    expect(await title('Page not found')).toBeInTheDocument()
   })
 
   it('marks where the machine changes, and says it', async () => {
     stored = [result(1, 5, { machine: 'SMARTBODY' }), result(3, 9), result(4, 12)]
-    const { container } = open('/body/machines')
+    const { container } = open('/body/machines/history/fat')
 
     expect(
       await screen.findByText(
-        `Dashed line: the machine changes (${formatDate(daysAgo(5))}, from InBody to SmartBody). Two machines give different numbers, so a jump there may not be a real change.`,
+        `Vertical dashed line: the machine changes (${formatDate(daysAgo(5))}, from InBody to SmartBody). Two machines give different numbers, so a jump there may not be a real change.`,
       ),
     ).toBeInTheDocument()
     expect(container.querySelectorAll('figure [class*=change]')).toHaveLength(1)
@@ -468,7 +630,7 @@ describe('the history', () => {
     stored = Array.from({ length: 6 }, (_, index) =>
       result(index, index, { machine: index % 2 ? 'OTHER' : 'INBODY' }),
     )
-    open('/body/machines')
+    open('/body/machines/history/fat')
 
     expect(await screen.findByText(/the machine changes 5 times/)).toBeInTheDocument()
   })

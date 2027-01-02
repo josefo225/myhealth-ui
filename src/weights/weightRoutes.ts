@@ -2,7 +2,7 @@ import { replace, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react
 import { api } from '../api/api.ts'
 import { runAction } from '../api/runAction.ts'
 import type { Page } from '../api/types.ts'
-import { sectionOf } from '../body/sections.ts'
+import { sectionOf, wayBack } from '../body/sections.ts'
 import { loadHistory } from '../charts/loadHistory.ts'
 import { today } from '../components/days.ts'
 import { withParams } from '../components/listSearch.ts'
@@ -14,7 +14,7 @@ import type { Weight } from './types.ts'
 
 /** The list, and the weights of the chart. */
 export function weightsLoader({ request }: LoaderFunctionArgs) {
-  return loadHistory<Weight>(request, '/weights')
+  return loadHistory<Weight>(request, { path: '/weights', start: 'months' })
 }
 
 export async function newWeightLoader({ request }: LoaderFunctionArgs) {
@@ -41,24 +41,24 @@ async function findByDate(date: string, signal: AbortSignal): Promise<Weight | u
 
 /**
  * Creates a weight, or changes the one the form loaded (its hidden field `loaded`), both with the machine's values
- * that the form shows; removes only these (PUT), or deletes the whole weight. Then it goes back to the list of the
- * address, or to the machine's result.
+ * that the form shows; removes only these (PUT), or deletes the whole weight. Then it goes back to where the
+ * user came from, or to the machine's result.
  */
 export async function weightAction({ request }: ActionFunctionArgs) {
   const form = await request.formData()
-  const { name, list } = sectionOf(new URL(request.url).pathname)
-  const search = new URLSearchParams(String(form.get('listSearch') ?? ''))
+  const { pathname } = new URL(request.url)
+  const listSearch = String(form.get('listSearch') ?? '')
   const loaded: Weight | null = JSON.parse(String(form.get('loaded')))
 
   if (loaded && request.method === 'DELETE') {
     const result = await runAction(() => api.delete(`/weights/${loaded.id}`))
-    return result.status === 'saved' ? replace(list + withParams(search, { done: 'deleted' })) : result
+    return result.status === 'saved' ? replace(wayBack(pathname, listSearch, { done: 'deleted' }).to) : result
   }
   if (loaded && request.method === 'PUT') {
     const { id, date, kilos, version } = loaded
     const body = { date, kilos, composition: null, version }
     const result = await runAction(() => api.put<Weight>(`/weights/${id}`, body))
-    return result.status === 'saved' ? replace(list + withParams(search, { done: 'removed' })) : result
+    return result.status === 'saved' ? replace(wayBack(pathname, listSearch, { done: 'removed' }).to) : result
   }
 
   const typed = {
@@ -78,8 +78,12 @@ export async function weightAction({ request }: ActionFunctionArgs) {
     return replace('/more/goal?done=weight')
   }
   // A new weight is usually on the first page.
-  const back = withParams(search, { done: 'saved', ...(!loaded && { page: null }) })
-  return replace(name === 'machines' ? `${list}/${result.data.id}${back}` : list + back)
+  const changes = { done: 'saved', ...(!loaded && { page: null }) }
+  return replace(
+    sectionOf(pathname).name === 'machines'
+      ? `/body/machines/${result.data.id}${withParams(new URLSearchParams(listSearch), changes)}`
+      : wayBack(pathname, listSearch, changes).to,
+  )
 }
 
 /** The machine's values in the form; null without them. The ones that aren't sent are removed by the API. */

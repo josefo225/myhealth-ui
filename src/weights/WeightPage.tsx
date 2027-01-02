@@ -1,5 +1,5 @@
 import { Link, useLoaderData, useLocation } from 'react-router'
-import { sectionOf } from '../body/sections.ts'
+import { sectionOf, wayBack } from '../body/sections.ts'
 import { BackLink } from '../components/BackLink.tsx'
 import { listSearchFrom } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
@@ -11,8 +11,8 @@ import { WeightForm } from './WeightForm.tsx'
 import type { newWeightLoader, weightLoader } from './weightRoutes.ts'
 
 const TEXTS = {
-  weights: { new: 'weight.new', edit: 'weight.edit', back: 'weight.back' },
-  machines: { new: 'machine.new', edit: 'machine.edit', back: 'machine.back' },
+  weights: { new: 'weight.new', edit: 'weight.edit' },
+  machines: { new: 'machine.new', edit: 'machine.edit' },
 } as const
 
 /** A new weight, or one to edit or delete, with the machine's result of that day. */
@@ -23,11 +23,12 @@ export function WeightPage() {
   const texts = TEXTS[section.name]
   const title = t(weight ? texts.edit : texts.new)
   const listSearch = listSearchFrom(location)
+  const back = wayBack(location.pathname, listSearch)
 
   return (
     <>
       <title>{pageTitle(title)}</title>
-      <BackLink to={section.list} label={t(texts.back)} />
+      <BackLink to={back.to} label={t(back.label)} />
       <h1>{title}</h1>
       <section className={page.card}>
         {section.name === 'machines' && mine.length === 0 && !weight?.composition ? (

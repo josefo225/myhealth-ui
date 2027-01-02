@@ -1,21 +1,15 @@
 import { fromDayNumber, toDayNumber } from '../components/days.ts'
 import { formatDate } from '../i18n/formatDate.ts'
 import { t } from '../i18n/t.ts'
-import { axisTicks } from './chartScale.ts'
+import { layOut, type ChartPoint } from './chartLayout.ts'
+import { ChartLines, LineSample } from './ChartLines.tsx'
 import styles from './HistoryChart.module.css'
-
-export type ChartPoint = {
-  id: number
-  date: string
-  /** Null for a record without this value: a gap in the line, never 0. */
-  value: number | null
-  /** What measured it. Where it changes, a jump may not be a real change, so the chart marks it. */
-  source?: string
-}
 
 type HistoryChartProps = {
   /** Oldest first. */
   points: ChartPoint[]
+  /** The name of each line, when there are two. */
+  names?: string[]
   /** The first and the last day of the chart, also without a point on them. */
   from: string
   to: string
@@ -33,59 +27,64 @@ const MAX_CHANGES = 3
 /** The first, the middle and the last date, inside the drawing. */
 const ANCHORS = ['start', 'middle', 'end'] as const
 
-const hasValue = (point: ChartPoint | undefined): point is ChartPoint & { value: number } =>
-  point !== undefined && point.value !== null
+/** The points that have the value of a line, with what the circles and the text need. */
+function readLine(points: ChartPoint[], line: number) {
+  const measured = points.flatMap(({ id, date, values }, index) => {
+    const value = values[line]
+    const isNear = [points[index - 1], points[index + 1]].some(
+      (other) => (other?.values[line] ?? null) !== null,
+    )
+    return value === null ? [] : [{ id, date, value, isAlone: !isNear }]
+  })
+  const last = measured.at(-1)
+  const circles =
+    measured.length > MAX_CIRCLES ? measured.filter((point) => point === last || point.isAlone) : measured
+  return { measured, circles }
+}
 
 /**
- * One value over time, as a line. The horizontal positions are percentages, so it fits any width with texts of the
- * same size, and the distance between two points is the real one in days. It only draws what the API gave.
+ * One value over time, as a line, or two of the same kind. The horizontal positions are percentages, so it fits any
+ * width with texts of the same size. It only draws what the API gave.
  */
-export function HistoryChart({ points, from, to, unit }: HistoryChartProps) {
-  const measured = points.filter(hasValue)
+export function HistoryChart({ points, names = [], from, to, unit }: HistoryChartProps) {
+  const measured = points.filter(({ values }) => values.some((value) => value !== null))
   if (measured.length === 0) {
     return <p className={styles.noData}>{t('chart.empty')}</p>
   }
 
-  const ticks = axisTicks(measured.map(({ value }) => value))
-  const [lowest, highest] = [ticks[0], ticks[ticks.length - 1]]
-  const y = (value: number) => BOTTOM - ((value - lowest) / (highest - lowest)) * (BOTTOM - TOP)
-
-  const [start, end] = [toDayNumber(from), toDayNumber(to)]
-  const x = (day: string) => `${((toDayNumber(day) - start) / (end - start)) * 100}%`
-  const dates = [from, fromDayNumber(Math.round((start + end) / 2)), to]
-
-  // A line joins two records in a row that have the value.
-  const lines = points.flatMap((point, index) => {
-    const previous = points[index - 1]
-    return hasValue(previous) && hasValue(point) ? [{ previous, point }] : []
-  })
-  const isAlone = (point: ChartPoint) =>
-    !lines.some((line) => line.previous === point || line.point === point)
-  const circles =
-    measured.length > MAX_CIRCLES
-      ? measured.filter((point, index) => index === measured.length - 1 || isAlone(point))
-      : measured
+  const layout = layOut(measured, from, to)
+  const x = (day: string) => `${layout.x(day)}%`
+  const y = (value: number) => TOP + (layout.y(value) / 100) * (BOTTOM - TOP)
+  const dates = [from, fromDayNumber(Math.round((toDayNumber(from) + toDayNumber(to)) / 2)), to]
+  const lines = measured[0].values.map((_, line) => readLine(points, line))
   const changes = measured.flatMap((point, index) => {
     const before = measured[index - 1]?.source
     return before !== undefined && before !== point.source ? [{ ...point, before }] : []
   })
 
-  const write = (value: number) => (unit ? `${value}\u00a0${unit}` : String(value))
-  const [first, last] = [measured[0], measured[measured.length - 1]]
-
   return (
     <figure className={styles.chart}>
+      {names.length > 0 && (
+        <ul className={styles.legend} aria-hidden="true">
+          {names.map((name, line) => (
+            <li key={name}>
+              <LineSample line={line} />
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
       {/* The caption and the list say the same as the drawing. */}
       <div className={styles.plot} aria-hidden="true">
         <svg className={styles.axis}>
-          {ticks.map((tick) => (
+          {layout.ticks.map((tick) => (
             <text key={tick} x="100%" y={y(tick)} dy="0.35em" textAnchor="end">
               {tick}
             </text>
           ))}
         </svg>
         <svg className={styles.area}>
-          {ticks.map((tick) => (
+          {layout.ticks.map((tick) => (
             <line key={tick} className={styles.grid} x1="0%" x2="100%" y1={y(tick)} y2={y(tick)} />
           ))}
           {dates.map((date, index) => (
@@ -96,33 +95,27 @@ export function HistoryChart({ points, from, to, unit }: HistoryChartProps) {
           {changes.map(({ id, date }) => (
             <line key={id} className={styles.change} x1={x(date)} x2={x(date)} y1={TOP} y2={BOTTOM} />
           ))}
-          {lines.map(({ previous, point }) => (
-            <line
-              key={point.id}
-              className={styles.line}
-              x1={x(previous.date)}
-              y1={y(previous.value)}
-              x2={x(point.date)}
-              y2={y(point.value)}
-            />
-          ))}
-          {circles.map(({ id, date, value }) => (
-            <circle key={id} className={styles.point} cx={x(date)} cy={y(value)} r={4} />
-          ))}
+          <ChartLines points={points} layout={layout} y={TOP} height={BOTTOM - TOP} />
+          {lines.flatMap(({ circles }, line) =>
+            circles.map(({ id, date, value }) => (
+              <circle
+                key={`${line}-${id}`}
+                className={line === 0 ? styles.point : styles.secondPoint}
+                cx={x(date)}
+                cy={y(value)}
+                r={4}
+              />
+            )),
+          )}
         </svg>
       </div>
       <figcaption className={styles.caption}>
-        <p>
-          {measured.length === 1
-            ? t('chart.one', { value: write(first.value), date: formatDate(first.date) })
-            : t('chart.many', {
-                count: measured.length,
-                first: write(first.value),
-                firstDate: formatDate(first.date),
-                last: write(last.value),
-                lastDate: formatDate(last.date),
-              })}
-        </p>
+        {lines.map((line, index) => (
+          <p key={names[index] ?? ''}>
+            {names[index] && `${names[index]}: `}
+            {describe(line.measured, unit)}
+          </p>
+        ))}
         {changes.length > 0 && (
           <p>
             {changes.length > MAX_CHANGES
@@ -140,4 +133,22 @@ export function HistoryChart({ points, from, to, unit }: HistoryChartProps) {
       </figcaption>
     </figure>
   )
+}
+
+/** The line in words. */
+function describe(measured: { date: string; value: number }[], unit: string): string {
+  const write = (value: number) => (unit ? `${value}\u00a0${unit}` : String(value))
+  const [first, last] = [measured.at(0), measured.at(-1)]
+  if (!first || !last) {
+    return t('chart.empty')
+  }
+  return measured.length === 1
+    ? t('chart.one', { value: write(first.value), date: formatDate(first.date) })
+    : t('chart.many', {
+        count: measured.length,
+        first: write(first.value),
+        firstDate: formatDate(first.date),
+        last: write(last.value),
+        lastDate: formatDate(last.date),
+      })
 }

@@ -32,6 +32,13 @@
 .table a {
   display: inline-flex;
   align-items: center;
-  min-width: 6rem;
+  min-width: 4.5rem;
   min-height: 2.75rem;
+}
+
+/* On the narrowest phones, a table with four columns needs the space. */
+@media (min-width: 23rem) {
+  .table a {
+    min-width: 6rem;
+  }
 }

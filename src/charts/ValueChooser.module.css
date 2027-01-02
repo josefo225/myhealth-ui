@@ -1,9 +1,0 @@
-.chooser {
-  margin-bottom: var(--space-3);
-}
-
-.chooser label {
-  display: block;
-  margin-bottom: var(--space-1);
-  font-weight: 600;
-}

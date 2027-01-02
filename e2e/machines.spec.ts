@@ -65,7 +65,7 @@ for (const [device, options] of Object.entries(allDevices)) {
         expect(weights).toHaveLength(1)
       })
 
-      test('a year of results: the chart, its values, a result and its removal', async ({ page }) => {
+      test('a year of results: the cards, a history, a result and its removal', async ({ page }) => {
         await fakeProfile(page, invented)
         const history = inventWeights(26, 14).map((weight, index) => ({
           ...weight,
@@ -73,17 +73,28 @@ for (const [device, options] of Object.entries(allDevices)) {
         }))
         history[3].composition.muscleKilos = null
         const backend = await fakeWeights(page, history)
-        await page.goto('/body/machines?range=year')
+        await page.goto('/body/machines')
         await logIn(page)
-        await expect(page.locator('figcaption')).toContainText(/^26 values, from 3\d\.\d\s% on/)
-        await expect(page.locator('figcaption')).toContainText('from InBody to SmartBody')
+        const fat = page.getByRole('link', { name: /^Fat, \d+\.\d\s%, / })
+        await expect(fat).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Trunk, Lean: ' })).toBeVisible()
         await expectToFit(page, size)
+        // Two in a row, also on the narrowest phone.
+        const muscle = page.getByRole('link', { name: /^Muscle, / })
+        expect((await muscle.boundingBox())?.y).toBe((await fat.boundingBox())?.y)
 
-        await page.getByLabel('Value').selectOption('Muscle (kg)')
-        await expect(page.locator('figcaption')).toContainText(/^25 values/)
-        await expect(page).toHaveURL('/body/machines?range=year&value=muscleKilos')
+        await page.getByRole('link', { name: 'kg', exact: true }).click()
+        await expect(page.getByRole('link', { name: /^Fat, \d+\.\d\d\skg, / })).toBeVisible()
+        await expect(page).toHaveURL('/body/machines?unit=amount')
+        await muscle.click()
+
+        await expect(page.getByRole('heading', { level: 1, name: 'Muscle' })).toBeInViewport()
+        await expect(page.locator('figcaption')).toContainText(/^25 values, from \d+\.?\d*\skg on/)
+        await expect(page.locator('figcaption')).toContainText('from InBody to SmartBody')
         await expect(page.getByRole('row').nth(4)).toContainText('–')
         await expectToFit(page, size)
+        await page.getByRole('link', { name: '3 months' }).click()
+        await expect(page).toHaveURL('/body/machines/history/muscle?unit=amount&range=months')
 
         await page.getByRole('row').nth(1).getByRole('link').click()
         await expect(page.getByRole('table', { name: 'Where the weight is' })).toBeVisible()
@@ -94,7 +105,13 @@ for (const [device, options] of Object.entries(allDevices)) {
         await expect(dialog.getByRole('button', { name: 'Keep it' })).toBeFocused()
         await dialog.getByRole('button', { name: 'Remove the machine’s result' }).click()
         await expect(page.getByText(/The weight is still there/)).toBeFocused()
-        await expect(page).toHaveURL('/body/machines?range=year&value=muscleKilos&done=removed')
+        await expect(page).toHaveURL('/body/machines/history/muscle?unit=amount&range=months&done=removed')
+        await page.getByRole('link', { name: 'Back to the results' }).click()
+        await expect(page).toHaveURL('/body/machines?unit=amount&range=months')
+
+        await page.getByRole('link', { name: /^Trunk, / }).click()
+        await expect(page.locator('figcaption')).toContainText('Lean mass: ')
+        await expectToFit(page, size)
         expect(backend.weights.find(({ date }) => date === daysAgo(0))).toMatchObject({ composition: null })
       })
     })

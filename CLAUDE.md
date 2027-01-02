@@ -174,7 +174,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
-  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines` |
+  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/machines/history/…` |
   | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
@@ -187,6 +187,11 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   estimates, not medical advice.
 - **The tabs of Body** (`src/body/`): a tab shows when the user uses it (the profile) or has a history of it. Who only
   uses the weight sees no tabs. A tab without a history shows its form.
+- **The values of the machines are cards** (`/body/machines`), which the skinfolds and the tape measures will copy: a
+  value, or two of the same kind, with its latest number and a small chart (`src/charts/ChartCard.tsx`). Each one opens
+  its own page, `/body/machines/history/fat`, with the big chart and every result. What there is to show is in
+  `src/machines/measures.ts`. The time (`?range=`) and the unit (`?unit=`) go in the address, and a result opened from a
+  history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
 - **A machine's result is part of the weight of its day.** One form (`src/weights/WeightForm.tsx`) and one action serve
   both lists, and the address says from which one the user comes (`sectionOf`). Which fields a machine has comes from
   `GET /machines`. When the chosen machine doesn't have a value that was typed, the form says which ones it won't save,
@@ -411,11 +416,11 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   filters, sorting and page (the link's `state` is `listState(params)`).
 - **A page opens at its top,** and the back button goes back to where the user was (`ScrollRestoration`). The links
   of a list's pages open at its heading.
-- **Charts** are our own SVG (`src/charts/HistoryChart.tsx`, with `loadHistory` for its data, `RangeLinks` and
-  `ValueChooser`): horizontal positions in percentages, so the texts keep their size at any width, and no `style`
-  attributes, which the CSP forbids. They draw what the API gives, without calculating, and a caption and a table
-  say the same as the drawing. A missing value is a gap, never 0. A dashed line and the caption mark where the
-  source changes, such as the machine.
+- **Charts** are our own SVG (`src/charts/HistoryChart.tsx`, and `ChartCard` for the small one, with `loadHistory` for
+  the data and `RangeLinks`), with one line or two that share the axis, the second one dashed: horizontal positions in
+  percentages, so the texts keep their size at any width, and no `style` attributes, which the CSP forbids. They draw
+  what the API gives, without calculating, and a caption and a table say the same as the drawing. A missing value is a
+  gap, never 0. A dashed line and the caption mark where the source changes, such as the machine.
 - **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`
   ("Rice · Foods · myhealth").
 - **Shared page styles** in `src/components/Page.module.css`: each section of a detail page is
