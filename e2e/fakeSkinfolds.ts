@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
-import { headers, refuse, skinfoldMethods } from './fakeProfile.ts'
-import { daysAgo, pageOf } from './fakeWeights.ts'
+import { skinfoldMethods } from './fakeProfile.ts'
+import { fakeRecords } from './fakeRecords.ts'
+import { daysAgo } from './fakeWeights.ts'
 
 type Folds = Record<string, number | null>
 type Session = ReturnType<typeof calculate>
@@ -43,44 +44,6 @@ export function inventSkinfolds(count: number): Session[] {
   })
 }
 
-/**
- * Answers the calls about skinfolds in the browser, as the API does: pages, one session per day and versions. Call
- * it after `fakeProfile`, which answers the rest.
- */
-export async function fakeSkinfolds(page: Page, initial: Session[]) {
-  const backend = { sessions: initial }
-
-  await page.route(/^http:\/\/localhost:8083\/api\/v1\/skinfolds/, async (route) => {
-    const request = route.request()
-    const url = new URL(request.url())
-    const id = Number(/\/skinfolds\/(\d+)$/.exec(url.pathname)?.[1])
-    const found = backend.sessions.find((session) => session.id === id)
-    if (id && !found) {
-      return refuse(route, 404, { code: 'skinfold.notFound' })
-    }
-    if (request.method() === 'DELETE') {
-      backend.sessions = backend.sessions.filter((session) => session !== found)
-      return route.fulfill({ status: 204, headers })
-    }
-    if (request.method() === 'GET') {
-      return route.fulfill({ json: found ?? pageOf(backend.sessions, url.searchParams), headers })
-    }
-
-    const { date, folds, version }: { date: string; folds: Folds; version?: number } = request.postDataJSON()
-    if (backend.sessions.some((session) => session.date === date && session !== found)) {
-      return refuse(route, 422, { code: 'skinfold.dateTaken', args: { date } })
-    }
-    if (found && found.version !== version) {
-      return refuse(route, 409, { code: 'conflict.version' })
-    }
-    const saved = calculate(
-      found?.id ?? 1000 + backend.sessions.length,
-      date,
-      folds,
-      found ? found.version + 1 : 0,
-    )
-    backend.sessions = [...backend.sessions.filter((session) => session !== found), saved]
-    return route.fulfill({ json: saved, headers })
-  })
-  return backend
-}
+/** Answers the calls about the skinfolds: see `fakeRecords`. */
+export const fakeSkinfolds = (page: Page, initial: Session[]) =>
+  fakeRecords(page, { path: 'skinfolds', group: 'folds', code: 'skinfold' }, initial, calculate)

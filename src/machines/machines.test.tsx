@@ -9,7 +9,7 @@ import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
 import { answerSkinfolds } from '../test/skinfolds.ts'
-import { problem } from '../test/records.ts'
+import { answerRecords, problem } from '../test/records.ts'
 import { answerWeights, inventComposition, machines } from '../test/weights.ts'
 import type { Weight } from '../weights/types.ts'
 import type { Composition, Machine } from './types.ts'
@@ -50,6 +50,9 @@ beforeEach(async () => {
     if (url.pathname.endsWith('/machines')) {
       return jsonResponse(200, machines)
     }
+    if (url.pathname.endsWith('/tape-measures')) {
+      return answerRecords([], url, 'tapeMeasure.notFound')
+    }
     if (url.pathname.includes('/skinfold')) {
       return answerSkinfolds([], url)
     }
@@ -57,7 +60,7 @@ beforeEach(async () => {
       return answerWeights(stored, url)
     }
     // The profile, and a goal that exists.
-    return jsonResponse(200, { machines: mine, skinfoldMethods: [], version: 0 })
+    return jsonResponse(200, { machines: mine, skinfoldMethods: [], tapeMeasures: false, version: 0 })
   })
   await logInAs()
 })

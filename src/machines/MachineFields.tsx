@@ -1,6 +1,7 @@
 import type { ApiFieldError } from '../api/ApiError.ts'
 import { ChoiceField } from '../components/ChoiceField.tsx'
 import { Field } from '../components/Field.tsx'
+import { FieldGroup } from '../components/FieldGroup.tsx'
 import { t } from '../i18n/t.ts'
 import styles from './MachineFields.module.css'
 import { COMPOSITION_FIELDS, type Composition, type CompositionField, type MachineInfo } from './types.ts'
@@ -65,13 +66,12 @@ export function MachineFields({ machines, saved, values, edit, errors }: Machine
       {chosen && <p>{t('machine.asPrinted')}</p>}
       {has('fatPercent') && has('fatKilos') && <p>{t('machine.bothFats')}</p>}
       {has('restingKcal') && <p>{t('machine.resting.text')}</p>}
-      {GROUPS.map((group) => {
-        const inGroup = fields.filter(({ name }) => groupOf(name) === group)
-        return (
-          inGroup.length > 0 && (
-            <fieldset key={group} className={styles.group}>
-              <legend>{t(`machine.group.${group}`)}</legend>
-              <div className={styles.fields}>
+      <div className={styles.groups}>
+        {GROUPS.map((group) => {
+          const inGroup = fields.filter(({ name }) => groupOf(name) === group)
+          return (
+            inGroup.length > 0 && (
+              <FieldGroup key={group} label={t(`machine.group.${group}`)}>
                 {inGroup.map(({ name, required }) => (
                   <Field
                     key={name}
@@ -81,17 +81,17 @@ export function MachineFields({ machines, saved, values, edit, errors }: Machine
                     autoComplete="off"
                     required={required}
                     pattern="[0-9]+([.,][0-9]+)?"
-                    title={t('machine.number')}
+                    title={t('form.number')}
                     value={values[name]}
                     onChange={(event) => edit(name, event.target.value)}
                     error={errors[`composition.${name}`]}
                   />
                 ))}
-              </div>
-            </fieldset>
+              </FieldGroup>
+            )
           )
-        )
-      })}
+        })}
+      </div>
     </div>
   )
 }

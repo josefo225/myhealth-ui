@@ -35,7 +35,7 @@ for (const [device, options] of Object.entries(devices)) {
 
         await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible()
         await expect(page.getByText(/^Your profile was created\./)).toBeFocused()
-        expect(backend.profile).toEqual({ ...invented, machines: [], tapeMeasures: false })
+        expect(backend.profile).toEqual({ ...invented, machines: [] })
       })
 
       test('an edit: an error of the API, a conflict, and saved', async ({ page }) => {

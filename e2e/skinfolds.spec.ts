@@ -50,7 +50,7 @@ for (const [device, options] of Object.entries(allDevices)) {
         await expect(three).toContainText(/Fat\d+\.\d\skg\d+\.\d/)
         await expect(page.getByText(/some folds of this method are missing/)).toBeVisible()
         await expectToFit(page, size)
-        expect(skinfolds.sessions).toHaveLength(1)
+        expect(skinfolds.records).toHaveLength(1)
       })
 
       test('a year of skinfolds: the cards, a history, a taken day and a deletion', async ({ page }) => {
@@ -87,7 +87,7 @@ for (const [device, options] of Object.entries(allDevices)) {
         await dialog.getByRole('button', { name: 'Delete the skinfolds' }).click()
         await expect(page.getByText('The skinfolds were deleted.')).toBeFocused()
         await expect(page).toHaveURL('/body/skinfolds/history/JACKSON_POLLOCK_7?unit=amount&done=deleted')
-        expect(backend.sessions).toHaveLength(25)
+        expect(backend.records).toHaveLength(25)
 
         await page.getByRole('link', { name: 'Back to the skinfolds' }).click()
         await page.getByRole('link', { name: 'New skinfolds' }).click()
@@ -104,10 +104,10 @@ for (const [device, options] of Object.entries(allDevices)) {
         await expect(page.getByLabel('Midaxillary (mm)')).not.toHaveValue('')
         await page.getByRole('button', { name: 'Save' }).click()
         await expect(page.getByText('The skinfolds were saved.')).toBeFocused()
-        expect(backend.sessions.find(({ date }) => date === daysAgo(14))?.folds).toMatchObject({
+        expect(backend.records.find(({ date }) => date === daysAgo(14))?.folds).toMatchObject({
           thighMm: 21,
         })
-        expect(backend.sessions).toHaveLength(25)
+        expect(backend.records).toHaveLength(25)
       })
     })
   }

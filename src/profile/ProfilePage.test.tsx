@@ -6,6 +6,7 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
+import { answerRecords } from '../test/records.ts'
 import { answerSkinfolds } from '../test/skinfolds.ts'
 import { machines } from '../test/weights.ts'
 import type { Profile } from './types.ts'
@@ -39,6 +40,9 @@ beforeEach(async () => {
     if (String(url).includes('/weights')) {
       const page = { size: 20, number: 0, totalElements: 0, totalPages: 0 }
       return jsonResponse(200, { content: [], page })
+    }
+    if (String(url).includes('/tape-measures')) {
+      return answerRecords([], new URL(String(url)), 'tapeMeasure.notFound')
     }
     if (String(url).includes('/skinfold')) {
       return answerSkinfolds([], new URL(String(url)))
@@ -195,6 +199,21 @@ describe('editing the profile', () => {
         skinfoldMethods: ['JACKSON_POLLOCK_3', 'JACKSON_POLLOCK_7'],
       }),
     )
+  })
+
+  it('asks whether the user measures with a tape', async () => {
+    open('/more/profile')
+    await height()
+    const tape = box(/^I use a tape measure/)
+    expect(tape).toBeChecked()
+    fireEvent.click(tape)
+    fireEvent.click(saveButton())
+    await screen.findByText('Your profile was saved.')
+    expect(saves).toEqual([{ method: 'PUT', body: { ...ana, tapeMeasures: false } }])
+
+    fireEvent.click(tape)
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(saves.at(-1)?.body).toMatchObject({ tapeMeasures: true }))
   })
 
   it('enables Save only while something differs from the saved profile', async () => {

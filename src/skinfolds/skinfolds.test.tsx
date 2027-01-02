@@ -9,7 +9,7 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
-import { problem } from '../test/records.ts'
+import { answerRecords, problem } from '../test/records.ts'
 import { answerSkinfolds } from '../test/skinfolds.ts'
 import { answerWeights } from '../test/weights.ts'
 import type { Session, SkinfoldMethod, SkinfoldResult } from './types.ts'
@@ -74,13 +74,16 @@ beforeEach(async () => {
       saves.push({ method: String(init?.method), path: url.pathname.replace('/api/v1', ''), body })
       return answerSave()
     }
+    if (url.pathname.endsWith('/tape-measures')) {
+      return answerRecords([], url, 'tapeMeasure.notFound')
+    }
     if (url.pathname.includes('/skinfold')) {
       return answerSkinfolds(stored, url)
     }
     if (url.pathname.includes('/weights')) {
       return answerWeights([], url)
     }
-    return jsonResponse(200, { machines: [], skinfoldMethods: mine, sex, version: 0 })
+    return jsonResponse(200, { machines: [], skinfoldMethods: mine, tapeMeasures: false, sex, version: 0 })
   })
   await logInAs()
 })

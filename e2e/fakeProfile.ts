@@ -10,7 +10,7 @@ export const invented = {
   activityLevel: 'LIGHT_MOVEMENT',
   machines: ['INBODY'],
   skinfoldMethods: [],
-  tapeMeasures: true,
+  tapeMeasures: false,
   version: 0,
 }
 
@@ -51,8 +51,8 @@ export async function fakeProfile(page: Page, initial: Profile | null) {
     if (request.url().endsWith('/skinfold-methods')) {
       return route.fulfill({ json: skinfoldMethods, headers })
     }
-    if (request.url().includes('/skinfolds')) {
-      // None: see `fakeSkinfolds`.
+    if (/skinfolds|tape-measures/.test(request.url())) {
+      // None: see `fakeRecords`.
       const none = { size: 1, number: 0, totalElements: 0, totalPages: 0 }
       return route.fulfill({ json: { content: [], page: none }, headers })
     }
