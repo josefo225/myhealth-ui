@@ -20,7 +20,7 @@ export function WeightPage() {
   const { weight, today, machines, mine } = useLoaderData<typeof newWeightLoader | typeof weightLoader>()
   const location = useLocation()
   const section = sectionOf(location.pathname)
-  const texts = TEXTS[section.name]
+  const texts = section.name === 'machines' ? TEXTS.machines : TEXTS.weights
   const title = t(weight ? texts.edit : texts.new)
   const listSearch = listSearchFrom(location)
   const back = wayBack(location.pathname, listSearch)

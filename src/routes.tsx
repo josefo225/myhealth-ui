@@ -7,6 +7,7 @@ import { BodyTabs } from './body/BodyTabs.tsx'
 import { homeLoader } from './home/homeLoader.ts'
 import { GoalPage } from './goals/GoalPage.tsx'
 import { goalAction, goalLoader, suggestionLoader } from './goals/goalRoutes.ts'
+import { RecordErrorPage } from './body/RecordErrorPage.tsx'
 import { HomePage } from './home/HomePage.tsx'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
@@ -20,7 +21,18 @@ import { ResultPage } from './machines/ResultPage.tsx'
 import { MorePage } from './more/MorePage.tsx'
 import { ProfilePage } from './profile/ProfilePage.tsx'
 import { profileAction, profileLoader } from './profile/profileRoute.ts'
-import { WeightErrorPage } from './weights/WeightErrorPage.tsx'
+import { SessionPage } from './skinfolds/SessionPage.tsx'
+import { SkinfoldFormPage } from './skinfolds/SkinfoldFormPage.tsx'
+import { SkinfoldHistoryPage } from './skinfolds/SkinfoldHistoryPage.tsx'
+import {
+  newSessionLoader,
+  sessionAction,
+  sessionLoader,
+  skinfoldHistoryLoader,
+  skinfoldsLoader,
+} from './skinfolds/skinfoldRoutes.ts'
+import { SkinfoldsPage } from './skinfolds/SkinfoldsPage.tsx'
+import { SKINFOLD_METHODS } from './skinfolds/types.ts'
 import { WeightPage } from './weights/WeightPage.tsx'
 import { newWeightLoader, weightAction, weightLoader, weightsLoader } from './weights/weightRoutes.ts'
 import { WeightsPage } from './weights/WeightsPage.tsx'
@@ -30,7 +42,15 @@ const weightPage = {
   action: weightAction,
   shouldRevalidate: reloadAfterAction,
   element: <WeightPage />,
-  errorElement: <WeightErrorPage />,
+  errorElement: <RecordErrorPage />,
+}
+
+/** What the pages of one session of skinfolds share. */
+const sessionPage = {
+  action: sessionAction,
+  shouldRevalidate: reloadAfterAction,
+  element: <SkinfoldFormPage />,
+  errorElement: <RecordErrorPage />,
 }
 
 /** Every route of the app. main.tsx builds the browser router from them; tests use a memory router. */
@@ -64,6 +84,13 @@ export const routes: RouteObject[] = [
             shouldRevalidate: reloadAfterAction,
             element: <MachinesPage />,
           },
+          {
+            path: 'body/skinfolds',
+            loader: skinfoldsLoader,
+            action: sessionAction,
+            shouldRevalidate: reloadAfterAction,
+            element: <SkinfoldsPage />,
+          },
         ],
       },
       ...MEASURES.map((measure) => ({
@@ -81,6 +108,16 @@ export const routes: RouteObject[] = [
       { ...weightPage, path: 'body/weights/:id', loader: weightLoader },
       { ...weightPage, path: 'body/machines/:id/edit', loader: weightLoader },
       { ...weightPage, path: 'body/machines/:id', loader: resultLoader, element: <ResultPage /> },
+      ...SKINFOLD_METHODS.map((method) => ({
+        path: `body/skinfolds/history/${method}`,
+        loader: skinfoldHistoryLoader,
+        element: <SkinfoldHistoryPage method={method} />,
+      })),
+      { path: 'body/skinfolds/history/*', element: <NotFoundPage /> },
+      { ...sessionPage, path: 'body/skinfolds/new', loader: newSessionLoader },
+      { ...sessionPage, path: 'body/skinfolds/on/:date', loader: sessionLoader },
+      { ...sessionPage, path: 'body/skinfolds/:id/edit', loader: sessionLoader },
+      { ...sessionPage, path: 'body/skinfolds/:id', loader: sessionLoader, element: <SessionPage /> },
       { path: 'more', element: <MorePage /> },
       {
         path: 'more/profile',

@@ -154,6 +154,70 @@ export const es: Record<MessageKey, string> = {
   'machine.remove.text':
     'El peso de {kilos}\u00a0kg se queda. Los valores de la máquina no se pueden recuperar.',
 
+  'skinfold.title': 'Pliegues',
+  'skinfold.new': 'Nuevos pliegues',
+  'skinfold.edit': 'Editar los pliegues',
+  'skinfold.back': 'Volver a los pliegues',
+  'skinfold.notFound': 'No se encontraron los pliegues',
+  'skinfold.last': 'Últimos pliegues: {date}',
+  'skinfold.fat': 'Grasa corporal',
+  'skinfold.first': 'Agrega tus primeros pliegues',
+  'skinfold.empty': 'Todavía no tienes pliegues',
+  'skinfold.none': 'Para agregar tus pliegues, primero elige tus métodos en el perfil.',
+  'skinfold.choose': 'Elegir los métodos',
+  'skinfold.noResults': 'Ningún método tiene todos sus pliegues. Abre los últimos y agrega los que faltan.',
+  'skinfold.done.saved': 'Se guardaron los pliegues.',
+  'skinfold.done.deleted': 'Se eliminaron los pliegues.',
+  'skinfold.list.title': 'Todos los pliegues',
+  'skinfold.list.hint': 'Elige una fecha para ver todo sobre ese día.',
+  'skinfold.typed':
+    'Ya tienes pliegues el {date}. Lo que escribiste está en el formulario, y todavía no se guardó nada. Revísalo antes de guardar.',
+  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3\u00a0pliegues',
+  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7\u00a0pliegues',
+  'skinfold.how':
+    'Mide cada pliegue con el plicómetro, en el lado derecho del cuerpo, y escribe el número en milímetros.',
+  'skinfold.number': 'Un número como 12.5.',
+  'skinfold.onlyFor': 'Puedes dejarlo vacío: solo es para {methods}.',
+  'skinfold.notNeeded': 'Puedes dejarlo vacío: tus métodos no lo usan ahora.',
+  'skinfold.fold': 'Pliegue',
+  'skinfold.folds': 'Los pliegues',
+  'skinfold.fold.chestMm': 'Pecho',
+  'skinfold.fold.axillaMm': 'Axilar medio',
+  'skinfold.fold.tricepsMm': 'Tríceps',
+  'skinfold.fold.subscapularMm': 'Subescapular',
+  'skinfold.fold.abdomenMm': 'Abdomen',
+  'skinfold.fold.suprailiacMm': 'Suprailíaco',
+  'skinfold.fold.thighMm': 'Muslo',
+  'skinfold.how.chestMm.MALE':
+    'Un pliegue diagonal, a la mitad del camino entre el frente de la axila y el pezón.',
+  'skinfold.how.chestMm.FEMALE':
+    'Un pliegue diagonal entre el frente de la axila y el pezón, a un tercio del camino desde la axila.',
+  'skinfold.how.axillaMm':
+    'Un pliegue vertical en el costado del cuerpo, bajando recto desde el centro de la axila, a la altura del final del hueso del pecho.',
+  'skinfold.how.tricepsMm':
+    'Un pliegue vertical en la parte de atrás del brazo, a la mitad entre el hombro y el codo, con el brazo relajado.',
+  'skinfold.how.subscapularMm':
+    'Un pliegue diagonal en la espalda, de 1 a 2\u00a0cm debajo de la punta inferior del omóplato.',
+  'skinfold.how.abdomenMm': 'Un pliegue vertical, a 2\u00a0cm al lado del ombligo.',
+  'skinfold.how.suprailiacMm':
+    'Un pliegue diagonal justo arriba del hueso de la cadera, bajando recto desde el frente de la axila.',
+  'skinfold.how.thighMm':
+    'Un pliegue vertical en el frente del muslo, a la mitad entre la ingle y la parte de arriba de la rodilla, con el peso en la otra pierna.',
+  'skinfold.session.title': 'Pliegues del {date}',
+  'skinfold.noResult': 'No hay resultado: faltan algunos pliegues de este método.',
+  'skinfold.outsideFormula':
+    'Este método no puede dar un resultado: los pliegues son demasiado gruesos o demasiado finos para su fórmula.',
+  'skinfold.outsideStudyAge':
+    'Este resultado es menos confiable: en los estudios de este método no había nadie de tu edad.',
+  'skinfold.about': 'Sobre estos números',
+  'skinfold.fatFree.text': 'La masa libre de grasa es todo lo que no es grasa, no solo el músculo.',
+  'skinfold.weight': 'Los kilos se calculan con tu peso de {kilos}\u00a0kg del {date}.',
+  'skinfold.noWeight': 'No hay kilos, porque no tienes un peso ese día ni antes.',
+  'skinfold.delete': 'Eliminar los pliegues',
+  'skinfold.delete.title': '¿Eliminar los pliegues del {date}?',
+  'skinfold.delete.text': 'No se pueden recuperar.',
+  'skinfold.delete.cancel': 'Conservarlos',
+
   'goal.title': 'Objetivo',
   'goal.disclaimer': 'Los números de esta página son estimaciones, no consejos médicos.',
   'goal.afterWeight': 'Se guardó el peso. Ahora elige tu objetivo. También puedes hacerlo después.',
@@ -205,7 +269,7 @@ export const es: Record<MessageKey, string> = {
   'profile.height.hint': 'Hasta un decimal, como 170.5.',
   'profile.birthDate': 'Fecha de nacimiento',
   'profile.sex': 'Sexo',
-  'profile.sex.hint': 'Solo para la fórmula de las calorías y los límites de salud.',
+  'profile.sex.hint': 'Solo para la fórmula de las calorías, los límites de salud y los pliegues.',
   'profile.sex.FEMALE': 'Mujer',
   'profile.sex.MALE': 'Hombre',
   'profile.activity': 'Actividad diaria, sin ejercicio',
@@ -222,8 +286,12 @@ export const es: Record<MessageKey, string> = {
   'profile.machines': 'Tus máquinas',
   'profile.machines.hint':
     'Las que miden tu grasa, músculo o agua, en el gimnasio o en casa. No elijas ninguna si solo sabes tu peso. Si quitas una, sus resultados se quedan.',
+  'profile.skinfolds': 'Tus métodos de pliegues',
+  'profile.skinfolds.hint':
+    'Solo si alguien mide tus pliegues con un plicómetro: sirven para estimar tu grasa corporal. No elijas ninguno si no los usas. Si quitas uno, sus resultados se quedan.',
 
-  'more.profile.text': 'Tu estatura, fecha de nacimiento, sexo, actividad diaria y máquinas.',
+  'more.profile.text':
+    'Tu estatura, fecha de nacimiento, sexo, actividad diaria, máquinas y métodos de pliegues.',
   'more.profile.open': 'Abrir el perfil',
   'more.goal.text': 'Bajar de peso, mantenerlo o subir, y tus calorías por día.',
   'more.goal.open': 'Abrir el objetivo',
@@ -359,6 +427,25 @@ export const es: Record<MessageKey, string> = {
   'api.exercise.profileMissing': 'Crea tu perfil primero. Se necesita para calcular las calorías.',
   'api.exercise.weightMissing':
     'No hay un peso el {date} ni antes. Registra uno primero: se necesita para calcular las calorías.',
+  'api.strengthExercise.notFound': 'Este ejercicio no existe. Vuelve a tu lista y elige otro.',
+  'api.strengthExercise.nameTaken':
+    'Ya tienes un ejercicio llamado “{name}”. Elige otro nombre. Si no lo ves en tu lista, está oculto.',
+  'api.strengthExercise.tooMany':
+    'Ya tienes {max} ejercicios propios, también contando los ocultos. Cambia el nombre de uno que no uses.',
+  'api.strengthExercise.typeInUse':
+    'Este ejercicio está en una sesión, así que su tipo no se puede cambiar. Crea otro ejercicio con el otro tipo.',
+  'api.strengthExercise.unknown': 'Este ejercicio no existe. Elige otro.',
+  'api.strengthSession.notFound': 'No hay una sesión de fuerza ese día. Tal vez se eliminó.',
+  'api.strengthSessionExercise.notFound': 'Este ejercicio ya no está en la sesión. Carga la página de nuevo.',
+  'api.strengthSession.futureDate': 'La fecha {date} está en el futuro. Elige hoy o un día pasado.',
+  'api.strengthSession.dateTooOld': 'La fecha es demasiado antigua. Revisa el año.',
+  'api.strengthSession.fixedOrOwn':
+    'El ejercicio no es correcto. Carga la página de nuevo y elígelo otra vez.',
+  'api.strengthSession.exerciseHidden':
+    '“{name}” está oculto, así que no se puede agregar. Muéstralo de nuevo primero, o elige otro ejercicio.',
+  'api.strengthSession.tooManyExercises': 'Puedes agregar como máximo {max} ejercicios a una sesión.',
+  'api.strengthSession.setValues':
+    'Los valores de una serie no son correctos para este ejercicio. Carga la página de nuevo y repite el cambio.',
   'api.goal.notFound': 'Todavía no tienes un objetivo. Créalo primero.',
   'api.goal.profileMissing': 'Crea tu perfil primero. Se necesita para calcular las calorías.',
   'api.goal.weightMissing': 'Registra tu peso primero. Se necesita para calcular las calorías.',

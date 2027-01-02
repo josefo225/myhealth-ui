@@ -49,7 +49,7 @@ export async function fakeWeights(page: Page, initial: Weight[]) {
       return route.fulfill({ status: 204, headers })
     }
     if (request.method() === 'GET') {
-      return route.fulfill({ json: found ?? search(backend.weights, url.searchParams), headers })
+      return route.fulfill({ json: found ?? list(backend.weights, url.searchParams), headers })
     }
 
     const { version, ...typed }: Omit<Weight, 'id' | 'bmi'> = request.postDataJSON()
@@ -77,12 +77,17 @@ export async function fakeWeights(page: Page, initial: Weight[]) {
   return backend
 }
 
-function search(weights: Weight[], params: URLSearchParams) {
+function list(weights: Weight[], params: URLSearchParams) {
+  const all = params.get('onlyWithComposition') !== 'true'
+  return pageOf(all ? weights : weights.filter(({ composition }) => composition), params)
+}
+
+/** A page of records, the newest first, as the API gives every list with dates. */
+export function pageOf(records: { date: string }[], params: URLSearchParams) {
   const [from, to] = [params.get('from') ?? '', params.get('to') ?? '9999-12-31']
   const [size, number] = [Number(params.get('size') ?? 20), Number(params.get('page') ?? 0)]
-  const found = weights
+  const found = records
     .filter(({ date }) => date >= from && date <= to)
-    .filter(({ composition }) => composition || params.get('onlyWithComposition') !== 'true')
     .toSorted((a, b) => b.date.localeCompare(a.date))
   return {
     content: found.slice(number * size, (number + 1) * size),

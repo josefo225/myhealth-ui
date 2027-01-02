@@ -1,5 +1,9 @@
 import { Link, useLoaderData, useSearchParams } from 'react-router'
+import styles from '../charts/CardsPage.module.css'
+import { ChartCards } from '../charts/ChartCards.tsx'
 import { RangeLinks } from '../charts/RangeLinks.tsx'
+import { readUnit } from '../charts/unit.ts'
+import { UnitLinks } from '../charts/UnitLinks.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { listState } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
@@ -10,23 +14,27 @@ import { pageTitle } from '../layout/pageTitle.ts'
 import { WeightForm } from '../weights/WeightForm.tsx'
 import { DONE } from './done.ts'
 import type { machinesLoader } from './machineRoutes.ts'
-import styles from './MachinesPage.module.css'
-import { linesOf, PART_MEASURES, WHOLE_BODY_MEASURES } from './measures.ts'
-import { MeasureCards } from './MeasureCards.tsx'
+import { historyPath, linesOf, PART_MEASURES, WHOLE_BODY_MEASURES, type Measure } from './measures.ts'
 import { NoMachines } from './NoMachines.tsx'
-import { UnitLinks } from './UnitLinks.tsx'
 
 /** What the machines measured: a card with a small chart for each value. */
 export function MachinesPage() {
-  const { results, chart, from, to, machines, mine, today } = useLoaderData<typeof machinesLoader>()
+  const { records, chart, from, to, machines, mine, today } = useLoaderData<typeof machinesLoader>()
   const [params] = useSearchParams()
   const done = DONE[params.get('done') ?? '']
   const canAdd = mine.length > 0
-  const last = results.at(0)
-  const cards = { results, chart, from, to }
-  const hasParts = PART_MEASURES.flatMap((part) => linesOf(part, 'amount')).some(({ read }) =>
-    results.some(({ composition }) => read(composition) !== null),
-  )
+  const last = records.at(0)
+  /** Only the ones that some result has. */
+  const cardsOf = (measures: Measure[]) =>
+    measures
+      .map((measure) => ({
+        key: measure.key,
+        title: t(measure.name),
+        href: historyPath(measure),
+        lines: linesOf(measure, readUnit(params)),
+      }))
+      .filter(({ lines }) => records.some((record) => lines.some(({ read }) => read(record) !== null)))
+  const parts = cardsOf(PART_MEASURES)
 
   return (
     <>
@@ -63,14 +71,20 @@ export function MachinesPage() {
               <h2>{t('machine.group.whole')}</h2>
               <UnitLinks amount="kg" />
             </div>
-            <MeasureCards measures={WHOLE_BODY_MEASURES} {...cards} />
+            <ChartCards
+              cards={cardsOf(WHOLE_BODY_MEASURES)}
+              records={records}
+              chart={chart}
+              from={from}
+              to={to}
+            />
           </section>
-          {hasParts && (
+          {parts.length > 0 && (
             <section className={styles.section}>
               <div className={styles.head}>
                 <h2>{t('machine.parts')}</h2>
               </div>
-              <MeasureCards measures={PART_MEASURES} {...cards} />
+              <ChartCards cards={parts} records={records} chart={chart} from={from} to={to} />
             </section>
           )}
         </>

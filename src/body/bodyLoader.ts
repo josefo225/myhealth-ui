@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs } from 'react-router'
-import { api } from '../api/api.ts'
+import { api, type Query } from '../api/api.ts'
 import type { Page } from '../api/types.ts'
 import { requireProfile } from '../profile/loadProfile.ts'
 
@@ -7,11 +7,14 @@ import { requireProfile } from '../profile/loadProfile.ts'
 export async function bodyLoader({ request }: LoaderFunctionArgs) {
   const { signal } = request
   const profile = await requireProfile(signal)
-  return { machines: profile.machines.length > 0 || (await hasResults(signal)) }
+  const [machines, skinfolds] = await Promise.all([
+    profile.machines.length > 0 || hasAny('/weights', signal, { onlyWithComposition: true }),
+    profile.skinfoldMethods.length > 0 || hasAny('/skinfolds', signal),
+  ])
+  return { machines, skinfolds }
 }
 
-async function hasResults(signal: AbortSignal): Promise<boolean> {
-  const query = { onlyWithComposition: true, size: 1 }
-  const { page } = await api.get<Page<unknown>>('/weights', { query, signal })
+async function hasAny(path: string, signal: AbortSignal, filter: Query = {}): Promise<boolean> {
+  const { page } = await api.get<Page<unknown>>(path, { query: { ...filter, size: 1 }, signal })
   return page.totalElements > 0
 }

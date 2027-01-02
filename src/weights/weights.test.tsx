@@ -8,7 +8,9 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
-import { answerWeights, inventComposition, machines, problem } from '../test/weights.ts'
+import { problem } from '../test/records.ts'
+import { answerSkinfolds } from '../test/skinfolds.ts'
+import { answerWeights, inventComposition, machines } from '../test/weights.ts'
 import type { Weight } from './types.ts'
 
 const daysAgo = (days: number) => fromDayNumber(toDayNumber(today()) - days)
@@ -30,7 +32,7 @@ const saves = () => requests.filter(({ method }) => method !== 'GET')
 
 function answerGet(url: URL): Response {
   if (url.pathname.endsWith('/profile')) {
-    return jsonResponse(200, { machines: mine, version: 0 })
+    return jsonResponse(200, { machines: mine, skinfoldMethods: [], version: 0 })
   }
   if (url.pathname.endsWith('/machines')) {
     return jsonResponse(200, machines)
@@ -52,6 +54,9 @@ beforeEach(async () => {
     const method = String(init?.method)
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
     requests.push({ method, path: url.pathname.replace('/api/v1', '') + url.search, body })
+    if (url.pathname.includes('/skinfold')) {
+      return answerSkinfolds([], url)
+    }
     return method === 'GET' ? answerGet(url) : answerSave()
   })
   await logInAs()

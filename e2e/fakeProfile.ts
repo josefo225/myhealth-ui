@@ -14,7 +14,27 @@ export const invented = {
   version: 0,
 }
 
-type Profile = typeof invented
+type Profile = Omit<typeof invented, 'skinfoldMethods'> & { skinfoldMethods: string[] }
+
+const EVERY_FOLD = [
+  'chestMm',
+  'axillaMm',
+  'tricepsMm',
+  'subscapularMm',
+  'abdomenMm',
+  'suprailiacMm',
+  'thighMm',
+]
+
+/** What `GET /skinfold-methods` answers. */
+export const skinfoldMethods = [
+  {
+    method: 'JACKSON_POLLOCK_3',
+    maleFolds: ['chestMm', 'abdomenMm', 'thighMm'],
+    femaleFolds: ['tricepsMm', 'suprailiacMm', 'thighMm'],
+  },
+  { method: 'JACKSON_POLLOCK_7', maleFolds: EVERY_FOLD, femaleFolds: EVERY_FOLD },
+]
 
 /**
  * Answers every call to the backend in the browser, so nothing is read or written in the real one. Keeps the
@@ -27,6 +47,14 @@ export async function fakeProfile(page: Page, initial: Profile | null) {
     const request = route.request()
     if (request.url().endsWith('/machines')) {
       return route.fulfill({ json: machines, headers })
+    }
+    if (request.url().endsWith('/skinfold-methods')) {
+      return route.fulfill({ json: skinfoldMethods, headers })
+    }
+    if (request.url().includes('/skinfolds')) {
+      // None: see `fakeSkinfolds`.
+      const none = { size: 1, number: 0, totalElements: 0, totalPages: 0 }
+      return route.fulfill({ json: { content: [], page: none }, headers })
     }
     if (request.method() === 'GET') {
       return backend.profile

@@ -1,8 +1,6 @@
 import { replace, type LoaderFunctionArgs } from 'react-router'
 import { api } from '../api/api.ts'
-import type { Page } from '../api/types.ts'
-import { loadHistory, loadSince, MAX_PAGE_SIZE, startOf, toChart } from '../charts/loadHistory.ts'
-import { readRange } from '../charts/range.ts'
+import { loadCards, loadHistory } from '../charts/loadHistory.ts'
 import { today } from '../components/days.ts'
 import { withParams } from '../components/listSearch.ts'
 import type { Weight } from '../weights/types.ts'
@@ -15,21 +13,15 @@ export type Result = Weight & { composition: Composition }
 /** The weights that have one. */
 const RESULTS = { path: '/weights', filter: { onlyWithComposition: 'true' } }
 
-/**
- * The results for the cards. It always loads a year, so a value keeps its card when the chosen time is shorter, and the
- * newest ones, for who stopped longer ago.
- */
+/** The results for the cards, and what the form needs, which takes the place of an empty page. */
 export async function machinesLoader({ request }: LoaderFunctionArgs) {
   const { signal } = request
-  const { searchParams: params } = new URL(request.url)
-  const [newest, year, machines] = await Promise.all([
-    api.get<Page<Result>>(RESULTS.path, { query: { ...RESULTS.filter, size: MAX_PAGE_SIZE }, signal }),
-    loadSince<Result>({ ...RESULTS, signal }, startOf('year')),
-    // For the form, which takes the place of an empty page.
+  const { searchParams } = new URL(request.url)
+  const [cards, machines] = await Promise.all([
+    loadCards<Result>({ ...RESULTS, signal }, searchParams),
     loadUserMachines(signal),
   ])
-  const results = year.length > newest.content.length ? year : newest.content
-  return { results, ...toChart(year, startOf(readRange(params, 'year'))), ...machines, today: today() }
+  return { ...cards, ...machines, today: today() }
 }
 
 /** The history of one value: the chart of the chosen time, and every result, a page at a time. */

@@ -34,6 +34,22 @@ export function toChart<Item extends { date: string }>(newestFirst: Item[], from
   return { chart, from, to: newest > now ? newest : now }
 }
 
+/**
+ * What a page of cards needs: the records, the newest first, and the ones of the chosen time. It always loads a year, so
+ * a value keeps its card when that time is shorter, and the newest ones, for who stopped longer ago.
+ */
+export async function loadCards<Item extends { date: string }>(
+  { path, filter, signal }: Source,
+  params: URLSearchParams,
+) {
+  const [newest, year] = await Promise.all([
+    api.get<Page<Item>>(path, { query: { ...filter, size: MAX_PAGE_SIZE }, signal }),
+    loadSince<Item>({ path, filter, signal }, startOf('year')),
+  ])
+  const records = year.length > newest.content.length ? year : newest.content
+  return { records, ...toChart(year, startOf(readRange(params, 'year'))) }
+}
+
 /** What a page with a chart and a list needs: the list, a page at a time, and the chart of the range. */
 export async function loadHistory<Item extends { date: string }>(
   request: Request,
