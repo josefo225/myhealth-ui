@@ -27,19 +27,13 @@ const MAX_CHANGES = 3
 /** The first, the middle and the last date, inside the drawing. */
 const ANCHORS = ['start', 'middle', 'end'] as const
 
-/** The points that have the value of a line, with what the circles and the text need. */
+/** The points that have the value of a line, and the ones with a circle. */
 function readLine(points: ChartPoint[], line: number) {
-  const measured = points.flatMap(({ id, date, values }, index) => {
+  const measured = points.flatMap(({ id, date, values }) => {
     const value = values[line]
-    const isNear = [points[index - 1], points[index + 1]].some(
-      (other) => (other?.values[line] ?? null) !== null,
-    )
-    return value === null ? [] : [{ id, date, value, isAlone: !isNear }]
+    return value === null ? [] : [{ id, date, value }]
   })
-  const last = measured.at(-1)
-  const circles =
-    measured.length > MAX_CIRCLES ? measured.filter((point) => point === last || point.isAlone) : measured
-  return { measured, circles }
+  return { measured, circles: measured.length > MAX_CIRCLES ? measured.slice(-1) : measured }
 }
 
 /**

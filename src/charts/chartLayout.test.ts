@@ -14,15 +14,25 @@ it.each([
   expect(axisTicks(values)).toEqual(ticks)
 })
 
-it('puts two lines on one axis, by their real days, with a gap and a dot for a value alone', () => {
-  const points: ChartPoint[] = [
-    { id: 1, date: '2026-01-01', values: [20, 10] },
-    { id: 2, date: '2026-01-03', values: [18, null] },
-    { id: 3, date: '2026-01-11', values: [null, 12] },
-  ]
-  const layout = layOut(points, '2026-01-01', '2026-01-11')
+/** One every two days. */
+const points = (...values: ChartPoint['values'][]): ChartPoint[] =>
+  values.map((each, index) => ({ id: index, date: `2026-01-0${1 + index * 2}`, values: each }))
+
+it('puts two lines on one axis, and each one joins its own values', () => {
+  const both = points([20, 10], [18, null], [16, 12])
+  const layout = layOut(both, '2026-01-01', '2026-01-05')
 
   expect(layout.ticks).toEqual([10, 12, 14, 16, 18, 20])
-  expect(linePath(points, 0, layout)).toBe('M0 0L0 0L20 20')
-  expect(linePath(points, 1, layout)).toBe('M0 100L0 100M100 80L100 80')
+  expect(linePath(both, 0, layout)).toBe('M0 0L0 0L50 20L100 40')
+  expect(linePath(both, 1, layout)).toBe('M0 100L0 100L100 80')
+})
+
+it.each([
+  ['in the middle', [[20], [null], [null], [10]], 'M0 0L0 0L100 100'],
+  ['at the start', [[null], [20], [10], [10]], 'M33.333333 0L33.333333 0L66.666667 100L100 100'],
+  ['at the end', [[20], [10], [10], [null]], 'M0 0L0 0L33.333333 100L66.666667 100'],
+  ['everywhere but one, which is a dot', [[null], [20], [null], [null]], 'M33.333333 50L33.333333 50'],
+])('has no point for a missing value %s', (_, values, path) => {
+  const some = points(...values)
+  expect(linePath(some, 0, layOut(some, '2026-01-01', '2026-01-07'))).toBe(path)
 })

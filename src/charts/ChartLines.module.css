@@ -17,8 +17,8 @@
 .dashed {
   stroke: var(--color-text);
   stroke-width: 2;
-  stroke-linecap: butt;
-  stroke-dasharray: 6 4;
+  /* The round ends, which show a value alone as a dot, add 2 to each dash. */
+  stroke-dasharray: 4 6;
 }
 
 .sample {

@@ -433,8 +433,8 @@ const cards = () =>
     .map((card) => card.getAttribute('aria-label'))
 const paths = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('figure path'), (path) => path.getAttribute('d') ?? '')
-/** How many pieces a line has: a gap separates two. */
-const pieces = (path: string) => path.split('M').length - 1
+/** How many results each line joins: its path starts with the first one twice. */
+const joined = (container: HTMLElement) => paths(container).map((path) => path.split('L').length - 1)
 
 describe('the cards', () => {
   beforeEach(() => {
@@ -528,8 +528,9 @@ describe('the history of a value', () => {
     await title('Muscle')
     expect(router.state.location.pathname).toBe('/body/machines/history/muscle')
     expect(screen.getByText(/^2 values, from 35\skg on .+ to 36\skg on /)).toBeInTheDocument()
-    // The result without it is a gap: no line joins its neighbors, and it is never 0.
-    expect(paths(container).map(pieces)).toEqual([2])
+    // One line joins the results around the one without it, which has no point and is never 0.
+    expect(paths(container)[0]).toMatch(/^M[^M]+$/)
+    expect(joined(container)).toEqual([2])
     expect(container.querySelectorAll('figure circle')).toHaveLength(2)
     expect(rows().slice(0, 3)).toEqual([
       'DateMachineMuscle (kg)',
@@ -547,13 +548,16 @@ describe('the history of a value', () => {
 
   it('has two lines and two columns for a part of the body, in kilos', async () => {
     stored[0] = result(1, 5, { leanTrunkKilos: 25, fatTrunkKilos: 8 })
-    stored[2] = result(4, 12, { leanTrunkKilos: 24.5 })
+    stored[1] = result(3, 9, { fatTrunkKilos: 8.2 })
+    stored[2] = result(4, 12, { leanTrunkKilos: 24.5, fatTrunkKilos: 8.4 })
     const { container } = open('/body/machines/history/trunk')
     await title('Trunk')
 
     expect(screen.getByText(/^Lean mass: 2 values, from 24\.5\skg/)).toBeInTheDocument()
-    expect(screen.getByText(/^Fat: One value: 8\skg/)).toBeInTheDocument()
-    expect(paths(container)).toHaveLength(2)
+    expect(screen.getByText(/^Fat: 3 values, from 8\.4\skg/)).toBeInTheDocument()
+    // Only one of them lacks the result in the middle.
+    expect(paths(container).every((path) => /^M[^M]+$/.test(path))).toBe(true)
+    expect(joined(container)).toEqual([2, 3])
     expect(container.querySelector('figure ul')).toHaveTextContent('Lean massFat')
     expect(rows().slice(0, 2)).toEqual([
       'DateMachineLean mass (kg)Fat (kg)',

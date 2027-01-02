@@ -419,8 +419,9 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 - **Charts** are our own SVG (`src/charts/HistoryChart.tsx`, and `ChartCard` for the small one, with `loadHistory` for
   the data and `RangeLinks`), with one line or two that share the axis, the second one dashed: horizontal positions in
   percentages, so the texts keep their size at any width, and no `style` attributes, which the CSP forbids. They draw
-  what the API gives, without calculating, and a caption and a table say the same as the drawing. A missing value is a
-  gap, never 0. A dashed line and the caption mark where the source changes, such as the machine.
+  what the API gives, without calculating, and a caption and a table say the same as the drawing. The line joins the
+  results that have the value: a missing one has no point and is never 0, and the list shows "–". A dashed line and
+  the caption mark where the source changes, such as the machine.
 - **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`
   ("Rice · Foods · myhealth").
 - **Shared page styles** in `src/components/Page.module.css`: each section of a detail page is

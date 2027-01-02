@@ -3,7 +3,7 @@ import { toDayNumber } from '../components/days.ts'
 export type ChartPoint = {
   id: number
   date: string
-  /** One for each line. Null for a record without it: a gap in the line, never 0. */
+  /** One for each line. Null for a record without it: it has no point, and is never 0. */
   values: (number | null)[]
   /** What measured them. Where it changes, a jump may not be a real change, so the chart marks it. */
   source?: string
@@ -24,20 +24,14 @@ export function layOut(points: ChartPoint[], from: string, to: string) {
   }
 }
 
-/** Joins the records in a row that have the value. One alone is a dot. */
+/** Joins the records that have the value, also over the ones that don't. Only one is a dot. */
 export function linePath(points: ChartPoint[], line: number, { x, y }: ReturnType<typeof layOut>): string {
-  const positions = points.map(({ date, values }) => {
+  const positions = points.flatMap(({ date, values }) => {
     const value = values[line]
-    return value === null ? null : `${round(x(date))} ${round(y(value))}`
+    return value === null ? [] : [`${round(x(date))} ${round(y(value))}`]
   })
-  return positions
-    .flatMap((position, index) => {
-      if (position === null) {
-        return []
-      }
-      return positions[index - 1] ? [`L${position}`] : [`M${position}`, `L${position}`]
-    })
-    .join('')
+  // The first one twice: alone, it is a line without length, which its round ends show as a dot.
+  return positions.length === 0 ? '' : `M${[positions[0], ...positions].join('L')}`
 }
 
 const STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]
