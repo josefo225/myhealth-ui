@@ -103,13 +103,12 @@ for (const [device, options] of Object.entries(allDevices)) {
   }
 }
 
-// In English they need up to 5 px more than a phone of 375 px has.
-for (const { language, lastTab, width } of [
-  { language: 'en', lastTab: 'Tape', width: 390 },
-  { language: 'es', lastTab: 'Cinta', width: 375 },
+for (const [language, lastTab] of [
+  ['en', 'Tape'],
+  ['es', 'Cinta'],
 ]) {
-  test.describe(`on a phone of ${width} px, in ${language}`, () => {
-    test.use({ ...devices.phone, viewport: { width, height: 700 } })
+  test.describe(`on a phone, in ${language}`, () => {
+    test.use(devices.phone)
 
     test('the four tabs of Body are in one line', async ({ page }) => {
       await page.addInitScript((saved) => localStorage.setItem('myhealth.language', saved), language)
