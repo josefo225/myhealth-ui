@@ -1,4 +1,7 @@
-/** English texts shown to the user: key → message, with `{arg}` placeholders filled by `t`. */
+/**
+ * The texts shown to the user, in English: key → message, with `{arg}` placeholders filled by `t`. Each one is also
+ * in es.ts, in Spanish.
+ */
 export const en = {
   'app.name': 'myhealth',
   'app.loading': 'Loading…',
@@ -107,8 +110,16 @@ export const en = {
   'machine.part.Trunk': 'Trunk',
   'machine.part.LeftLeg': 'Left leg',
   'machine.part.RightLeg': 'Right leg',
-  'machine.partOf.lean': 'Lean mass, {part}',
-  'machine.partOf.fat': 'Fat, {part}',
+  'machine.leanOf.LeftArm': 'Lean mass, left arm',
+  'machine.leanOf.RightArm': 'Lean mass, right arm',
+  'machine.leanOf.Trunk': 'Lean mass, trunk',
+  'machine.leanOf.LeftLeg': 'Lean mass, left leg',
+  'machine.leanOf.RightLeg': 'Lean mass, right leg',
+  'machine.fatOf.LeftArm': 'Fat, left arm',
+  'machine.fatOf.RightArm': 'Fat, right arm',
+  'machine.fatOf.Trunk': 'Fat, trunk',
+  'machine.fatOf.LeftLeg': 'Fat, left leg',
+  'machine.fatOf.RightLeg': 'Fat, right leg',
   'machine.value.fatPercent': 'Fat',
   'machine.value.fatKilos': 'Fat',
   'machine.value.muscleKilos': 'Muscle',
@@ -219,11 +230,15 @@ export const en = {
   'more.goal.text': 'Lose, maintain or gain weight, and your calories per day.',
   'more.goal.open': 'Open the goal',
   'more.theme': 'Theme',
+  'more.language': 'Language',
   'more.account': 'Account',
   'more.name': 'Name',
   'more.email': 'Email',
   'theme.light': 'Light theme',
   'theme.dark': 'Dark theme',
+  // Each one in its own language, so everybody finds theirs.
+  'language.en': 'English',
+  'language.es': 'Español',
 
   'auth.login': 'Log in',
   'auth.logout': 'Log out',

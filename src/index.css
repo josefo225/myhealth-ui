@@ -23,7 +23,7 @@
   --color-danger-soft: #33192b;
   --color-focus: #c9ceff;
   --color-backdrop: rgb(4 4 12 / 70%);
-  /* The browser's own bar has this color too: see public/theme.js and index.html. */
+  /* The browser's own bar has this color too: see public/firstPaint.js and index.html. */
   --color-header: #0b0c1a;
 }
 

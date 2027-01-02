@@ -19,7 +19,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 - **The backend's:** `../myhealth-be/FRONTEND.md`. This repository keeps an exact copy in
   `docs/myhealth-api.md`, refreshed from the backend's `main` in the same change that uses it:
   `git -C ../myhealth-be show main:FRONTEND.md` (never from its working tree, which can be on another
-  branch). A unit test fails until every code of the new copy has its text in `src/i18n/en.ts`.
+  branch). A unit test fails until every code of the new copy has its text in `src/i18n/en.ts` and `es.ts`.
 - **The login's:** `../../gatekeeper/gatekeeper-be/INTEGRATION.md`.
 - This repository never changes the backend or gatekeeper. If the UI needs something the API
   doesn't offer (an endpoint, a field, a setting, a calculated value), stop and tell the owner:
@@ -145,7 +145,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 ### General
 
 - **Language:** everything in code is English (names, comments, file names). Texts shown to the user come
-  from `src/i18n/en.ts`, through `t()`.
+  from `src/i18n/en.ts` and `es.ts`, through `t()`.
 - **Ports (local):** the web app runs on **exactly `http://localhost:5175`** (`strictPort: true`), because
   gatekeeper's redirect URIs and the CORS settings only accept that address. The backend runs on
   `8083`, gatekeeper on `8081`.
@@ -163,9 +163,14 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   changes.
 - **Theme:** always dark the first time, whatever the device prefers; light with `data-theme="light"` on
   `<html>`. Each device remembers its choice (`localStorage`, key `myhealth.theme`, only `dark` or
-  `light`). `public/theme.js` applies it before the first paint: a file, because the CSP forbids inline
+  `light`). `public/firstPaint.js` applies it before the first paint: a file, because the CSP forbids inline
   scripts, and not part of the app's module, which runs too late. `src/layout/theme.ts` changes it. The
-  color of `--color-header` is also in `index.html` and `public/theme.js`: change the three together.
+  color of `--color-header` is also in `index.html` and `public/firstPaint.js`: change the three together.
+- **Language:** English or Spanish. The first time the browser decides: any kind of Spanish is Spanish, everything
+  else is English. The user chooses in *More*, and each device remembers it (`localStorage`, key
+  `myhealth.language`, only `en` or `es`). `public/firstPaint.js` sets it in `<html lang>` before the first paint,
+  and `src/i18n/language.ts` reads it once, so a change opens the page again. Dates (20/12/26) and decimals (80.5)
+  are the same in both.
 - **Navigation:** an icon and a text for each section, in a bar at the bottom of the phone and at the top on
   a computer (from 48rem). The five sections, in this order:
 
@@ -175,7 +180,7 @@ that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
   | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/machines/history/…` |
-  | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
+  | More | profile, goal, weekly comparison, strength log, theme, language, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
 - **The first steps:** the loader of every page that needs a profile calls `requireProfile`
@@ -276,8 +281,12 @@ Follow *Login flow (web apps)* and *React setup* in
 - Field errors (`request.validation`) are shown next to their field.
 - Every error message shown includes the **request id** ("Error id: …") for support.
 - User data (the names of foods and exercises) is never translated.
-- English first. Spanish is a later feature of Phase 1: every text shown comes from `src/i18n/`, never from the
-  component.
+- **Every text goes in both languages**, `src/i18n/en.ts` and `es.ts`, in the same change: a missing one doesn't
+  compile. The Spanish is neutral Latin American, with "tú" ("Escribe tu peso") and words as simple as the English
+  ones; avoid words that change between a man and a woman ("sentado"). Never write a text in the component.
+- **A sentence is one whole text.** Never build it from pieces, or change its letters to lowercase: the order, the
+  gender and the plural are different in each language. Joining is fine only for lists ("Fat: 20 %; Water: 40 L") and
+  for complete sentences.
 
 ### Security rules
 

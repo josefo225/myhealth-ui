@@ -7,7 +7,7 @@
 
 .table th,
 .table td {
-  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
   text-align: right;
   border-bottom: 1px solid var(--color-border);
 }
@@ -38,6 +38,11 @@
 
 /* On the narrowest phones, a table with four columns needs the space. */
 @media (min-width: 23rem) {
+  .table th,
+  .table td {
+    padding-left: var(--space-3);
+  }
+
   .table a {
     min-width: 6rem;
   }

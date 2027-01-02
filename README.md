@@ -13,7 +13,7 @@ the owner's apps.
 machine measurements and the goal are done. After the first login, the app asks for the profile and then offers to
 add the first weight and to choose the goal. *Body* has the weights, with a chart of the last 3 months or the last
 year, and what the user's machines (InBody, SmartBody or another one) measured. *More* has the profile, the goal
-with its suggested calories, the theme (dark or light), the account and the logout.
+with its suggested calories, the theme (dark or light), the language (English or Spanish), the account and the logout.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
 - [CLAUDE.md](CLAUDE.md): the project's decisions, working rules and React best practices.
@@ -75,9 +75,9 @@ npm run build         # type check and production build into dist/
 
 `npm run e2e` runs the Playwright checks in `e2e/` in Playwright's own Chromium, against the local gatekeeper and
 backend: login, reload without the password, logout, a login that fails, the home page with the backend's answer and
-without the backend, the navigation and both themes at phone and computer width, and the profile, the weights, the
-machines and the goals with invented answers. They don't change any data. The command starts the dev server if it
-isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
+without the backend, the navigation, both themes and both languages at phone and computer width, and the profile,
+the weights, the machines and the goals with invented answers. They don't change any data. The command starts the
+dev server if it isn't running. GitHub doesn't run them. They need a local account with the role `USER` in myhealth, given only in
 the environment (never in a file):
 
 ```powershell
@@ -112,6 +112,6 @@ the app:
    - the myhealth backend: `CORS_ALLOWED_ORIGINS`
 
    `http://localhost:5175` is already in the local settings of both.
-5. **Web server:** every path that is not a file, such as `/callback`, must answer `index.html`. `/theme.js` keeps
+5. **Web server:** every path that is not a file, such as `/callback`, must answer `index.html`. `/firstPaint.js` keeps
    its name in every version, so browsers must check for a new one, as with `index.html`: only `/assets/*` can
    be cached for a year.

@@ -1,6 +1,6 @@
 /**
  * The color theme: dark (the default) or light, set as `data-theme` on <html> (see index.css).
- * public/theme.js applies the saved one before the first paint. The choice is kept in this device's
+ * public/firstPaint.js applies the saved one before the first paint. The choice is kept in this device's
  * localStorage: only "dark" or "light", nothing sensitive.
  */
 export type Theme = 'dark' | 'light'
@@ -20,7 +20,7 @@ export function setTheme(theme: Theme): void {
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', getComputedStyle(html).getPropertyValue('--color-header').trim())
   try {
-    // The same key as in public/theme.js.
+    // The same key as in public/firstPaint.js.
     localStorage.setItem('myhealth.theme', theme)
   } catch {
     // Storage blocked (private mode, settings): the theme still applies until the next reload.

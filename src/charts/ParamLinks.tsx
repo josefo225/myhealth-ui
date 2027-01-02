@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
+import styles from '../components/Choices.module.css'
 import { withParams } from '../components/listSearch.ts'
-import styles from './ParamLinks.module.css'
 
 type ParamLinksProps = {
   /** Its name in the address. */
@@ -16,7 +16,7 @@ type ParamLinksProps = {
 export function ParamLinks({ param, label, options, current, start }: ParamLinksProps) {
   const [params] = useSearchParams()
   return (
-    <nav aria-label={label} className={styles.links}>
+    <nav aria-label={label} className={styles.choices}>
       {options.map((option) => (
         <Link
           key={option.value}
