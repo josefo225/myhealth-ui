@@ -43,6 +43,11 @@ export function MachinesPage() {
       {done && <SavedMessage text={t(done)} />}
       {last ? (
         <>
+          {!canAdd && (
+            <div className={page.card}>
+              <NoMachines />
+            </div>
+          )}
           <p>
             <Link to={`/body/machines/${last.id}`} state={listState(params)} className={styles.last}>
               {t('machine.last', {

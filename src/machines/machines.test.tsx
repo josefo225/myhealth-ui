@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -462,6 +462,22 @@ describe('the cards', () => {
     expect(link(/^Water, /)).toHaveTextContent(day(9))
     expect(link(/^Trunk, /).querySelectorAll('path')).toHaveLength(2)
     expect(link(`Last result: ${day(5)}, InBody, 80\u00a0kg`)).toHaveAttribute('href', '/body/machines/1')
+  })
+
+  it('come with the way to add a result, or with why there is none', async () => {
+    open('/body/machines')
+    await title('Machines')
+    expect(link('New result')).toHaveAttribute('href', '/body/machines/new')
+    expect(screen.queryByText(/first choose your machines/)).not.toBeInTheDocument()
+
+    cleanup()
+    mine = []
+    open('/body/machines')
+    await title('Machines')
+    expect(screen.queryByRole('link', { name: 'New result' })).not.toBeInTheDocument()
+    expect(screen.getByText(/first choose your machines in the profile/)).toBeInTheDocument()
+    expect(link('Choose the machines')).toHaveAttribute('href', '/more/profile')
+    expect(cards()).toHaveLength(5)
   })
 
   it('change between the percentage and the amount, except the ones without a percentage', async () => {
