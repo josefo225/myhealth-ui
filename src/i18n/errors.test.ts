@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest'
 import contract from '../../docs/myhealth-api.md?raw'
 import { ApiError } from '../api/ApiError.ts'
 import { en } from './en.ts'
+import { es } from './es.ts'
 import { translateError, translateFieldError } from './errors.ts'
 
-const texts: Record<string, string> = en
+const files: [string, Record<string, string>][] = [
+  ['en.ts', en],
+  ['es.ts', es],
+]
 
 /** The codes of a table of the contract with the names of their args; `argsColumn` counts from 0. */
 function readTable(header: string, argsColumn: number): { code: string; args: string[] }[] {
@@ -38,9 +42,11 @@ describe('texts for the codes of docs/myhealth-api.md', () => {
     ...errorCodes.map(({ code, args }) => ({ key: `api.${code}`, args })),
     ...fieldRules.map(({ code, args }) => ({ key: `field.${code}`, args })),
   ])('has a text for $key, only with args the API sends', ({ key, args }) => {
-    expect(texts[key], `Add '${key}' to src/i18n/en.ts`).toBeTruthy()
-    const used = Array.from(texts[key].matchAll(/\{(\w+)\}/g), (match) => match[1])
-    expect(args).toEqual(expect.arrayContaining(used))
+    for (const [file, texts] of files) {
+      expect(texts[key], `Add '${key}' to src/i18n/${file}`).toBeTruthy()
+      const used = Array.from(texts[key].matchAll(/\{(\w+)\}/g), (match) => match[1])
+      expect(args).toEqual(expect.arrayContaining(used))
+    }
   })
 })
 

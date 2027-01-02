@@ -1,11 +1,12 @@
-.links {
+/* A few ways to see something, as links or buttons in a row. */
+.choices {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 /* The chosen one: marked by more than color (aria-current and a thicker border). */
-.links a[aria-current] {
+.choices :is(a, button)[aria-current] {
   background-color: var(--color-primary-soft);
   border-color: var(--color-primary);
   box-shadow: inset 0 0 0 1px var(--color-primary);

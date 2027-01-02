@@ -21,24 +21,21 @@ export function groupOf(field: CompositionField): 'whole' | 'lean' | 'fat' {
 
 /** "Left arm (kg)", inside its group; "Water (L)". */
 export function shortLabel(field: CompositionField): string {
-  const whole = WHOLE_BODY.find((one) => one === field)
-  return withUnit(whole ? t(`machine.value.${whole}`) : partName(field), field)
+  return labelOf(field, 'part')
 }
 
 /** "Fat, left arm (kg)": where nothing else says the group. */
 export function fullLabel(field: CompositionField): string {
-  const group = groupOf(field)
-  return group === 'whole'
-    ? shortLabel(field)
-    : withUnit(t(`machine.partOf.${group}`, { part: partName(field).toLowerCase() }), field)
+  return labelOf(field, field.startsWith('lean') ? 'leanOf' : 'fatOf')
 }
 
-function partName(field: CompositionField): string {
+/** The name of a part of the body is a whole text in each group: a language can't build it from its pieces. */
+function labelOf(field: CompositionField, partTexts: 'part' | 'leanOf' | 'fatOf'): string {
+  const whole = WHOLE_BODY.find((one) => one === field)
   const part = PARTS.find((one) => field.includes(one))
-  return part ? t(`machine.part.${part}`) : field
+  const name = whole ? t(`machine.value.${whole}`) : part ? t(`machine.${partTexts}.${part}`) : field
+  return labelWithUnit(name, unitOf(field))
 }
-
-const withUnit = (name: string, field: CompositionField) => labelWithUnit(name, unitOf(field))
 
 /** "Water (L)". */
 export function labelWithUnit(name: string, unit: string): string {

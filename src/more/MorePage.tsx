@@ -5,8 +5,9 @@ import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import { ThemeToggle } from '../layout/ThemeToggle.tsx'
+import { LanguageChoice } from './LanguageChoice.tsx'
 
-/** The profile, the goal, the theme and the user's account. */
+/** The profile, the goal, the theme, the language and the user's account. */
 export function MorePage() {
   const user = useAuthUser()
 
@@ -31,6 +32,10 @@ export function MorePage() {
       <section className={page.card}>
         <h2>{t('more.theme')}</h2>
         <ThemeToggle />
+      </section>
+      <section className={page.card}>
+        <h2>{t('more.language')}</h2>
+        <LanguageChoice />
       </section>
       <section className={page.card}>
         <h2>{t('more.account')}</h2>

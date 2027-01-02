@@ -10,6 +10,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5175',
+    // The texts of these checks are in English, whatever the computer's language is.
+    locale: 'en-US',
     // No traces: they would record the typed password. No screenshots either: they would show the account.
     trace: 'off',
     launchOptions: {

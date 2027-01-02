@@ -40,8 +40,8 @@ together with the weight, if the diet needs a change.
 - [ ] **Daily balance and weekly comparison:** calories in and out, the week's averages, the change in
       weight and the result against the goal.
 - [ ] **Strength log:** the sets, repetitions and kilos of a strength session, and their history.
-- [ ] **Spanish:** the second language of the app, with all its texts, errors, dates and numbers.
-      - To decide: how the language is chosen and where the choice is saved.
+- [x] **Spanish:** the second language of the app, with all its texts and errors. The browser's language decides the
+      first time, and the user can change it in *More*. The choice is saved on the device.
 - [ ] **README and deployment guide:** the production image (nginx), its settings and the steps to deploy.
 - [ ] **Mobile app, login and pages:** the same features as the web app, on Android and iPhone. Needs
       gatekeeper's mobile login first.
