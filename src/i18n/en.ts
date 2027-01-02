@@ -221,6 +221,8 @@ export const en = {
   'skinfold.delete.cancel': 'Keep them',
 
   'tape.title': 'Tape measures',
+  // Short, so the four tabs of Body fit in one line on most phones.
+  'tape.tab': 'Tape',
   'tape.new': 'New tape measures',
   'tape.edit': 'Edit the tape measures',
   'tape.back': 'Back to the tape measures',

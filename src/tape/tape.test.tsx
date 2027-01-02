@@ -109,9 +109,9 @@ describe('the tab of Body', () => {
     uses = profile
     stored = stored.slice(0, count)
     open('/body')
-    fireEvent.click(await screen.findByRole('link', { name: 'Tape measures' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Tape' }))
     await title('Tape measures')
-    expect(link('Tape measures')).toHaveAttribute('aria-current', 'page')
+    expect(link('Tape')).toHaveAttribute('aria-current', 'page')
   })
 })
 

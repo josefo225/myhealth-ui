@@ -10,7 +10,7 @@ export function BodyTabs() {
     { to: '/body', label: t('weight.title') },
     ...(machines ? [{ to: '/body/machines', label: t('machine.title') }] : []),
     ...(skinfolds ? [{ to: '/body/skinfolds', label: t('skinfold.title') }] : []),
-    ...(tapeMeasures ? [{ to: '/body/tape-measures', label: t('tape.title') }] : []),
+    ...(tapeMeasures ? [{ to: '/body/tape-measures', label: t('tape.tab') }] : []),
   ]
 
   return (

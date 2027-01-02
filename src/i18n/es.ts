@@ -218,6 +218,7 @@ export const es: Record<MessageKey, string> = {
   'skinfold.delete.cancel': 'Conservarlos',
 
   'tape.title': 'Medidas con cinta',
+  'tape.tab': 'Cinta',
   'tape.new': 'Nuevas medidas',
   'tape.edit': 'Editar las medidas',
   'tape.back': 'Volver a las medidas con cinta',

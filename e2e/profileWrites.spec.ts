@@ -165,7 +165,7 @@ test('creates the profile, a weight, a goal, skinfolds and tape measures, and ch
   await save.click()
   await expect(page.getByText('Your profile was saved.')).toBeVisible()
   await page.getByRole('link', { name: 'Body' }).click()
-  await page.getByRole('link', { name: 'Tape measures' }).click()
+  await page.getByRole('link', { name: 'Tape', exact: true }).click()
   const waist = page.getByLabel('Waist (cm)')
   const arms = page.getByRole('group', { name: 'Arms', exact: true })
   await waist.fill('301')

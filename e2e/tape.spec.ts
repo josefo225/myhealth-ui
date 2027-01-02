@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { allDevices } from './devices.ts'
+import { allDevices, devices } from './devices.ts'
 import { expectToFit } from './expectToFit.ts'
 import { fakeProfile, invented } from './fakeProfile.ts'
 import { fakeTape, inventTape } from './fakeTape.ts'
@@ -30,7 +30,7 @@ for (const [device, options] of Object.entries(allDevices)) {
         expect(backend.profile?.tapeMeasures).toBe(true)
 
         await page.getByRole('link', { name: 'Body' }).click()
-        await page.getByRole('link', { name: 'Tape measures' }).click()
+        await page.getByRole('link', { name: 'Tape', exact: true }).click()
         await expect(page.getByRole('heading', { name: 'Add your first tape measures' })).toBeVisible()
         await expect(page.getByLabel(/\(cm\)$/)).toHaveCount(13)
         const arms = page.getByRole('group', { name: 'Arms', exact: true })
@@ -101,4 +101,39 @@ for (const [device, options] of Object.entries(allDevices)) {
       })
     })
   }
+}
+
+// In English they need up to 5 px more than a phone of 375 px has.
+for (const { language, lastTab, width } of [
+  { language: 'en', lastTab: 'Tape', width: 390 },
+  { language: 'es', lastTab: 'Cinta', width: 375 },
+]) {
+  test.describe(`on a phone of ${width} px, in ${language}`, () => {
+    test.use({ ...devices.phone, viewport: { width, height: 700 } })
+
+    test('the four tabs of Body are in one line', async ({ page }) => {
+      await page.addInitScript((saved) => localStorage.setItem('myhealth.language', saved), language)
+      await fakeProfile(page, {
+        ...invented,
+        machines: ['INBODY'],
+        skinfoldMethods: ['JACKSON_POLLOCK_3'],
+        tapeMeasures: true,
+      })
+      await fakeWeights(page, [])
+      await fakeTape(page, inventTape(3))
+      await page.goto('/body/tape-measures')
+      await logIn(page)
+      // The first navigation of the page. The time of the charts is another one.
+      const tabs = page.getByRole('main').getByRole('navigation').first().getByRole('link')
+      await expect(tabs).toHaveCount(4)
+      await expect(tabs.last()).toHaveText(lastTab)
+      // The current one is bold, which is wider.
+      for (const tab of await tabs.all()) {
+        await tab.click()
+        await expect(tab).toHaveAttribute('aria-current', 'page')
+        const tops = await tabs.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top))
+        expect(new Set(tops).size).toBe(1)
+      }
+    })
+  })
 }
