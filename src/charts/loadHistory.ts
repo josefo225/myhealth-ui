@@ -1,8 +1,7 @@
-import { replace } from 'react-router'
 import { api } from '../api/api.ts'
+import { loadPage } from '../api/loadPage.ts'
 import type { Page } from '../api/types.ts'
 import { monthsBefore, today } from '../components/days.ts'
-import { withParams } from '../components/listSearch.ts'
 import { readRange, type Range } from './range.ts'
 
 /** The most elements the API gives at once. */
@@ -55,18 +54,11 @@ export async function loadHistory<Item extends { date: string }>(
   request: Request,
   { path, filter, start }: { path: string; filter?: Record<string, string>; start: Range },
 ) {
-  const { pathname, searchParams: params } = new URL(request.url)
-  const { signal } = request
+  const params = new URL(request.url).searchParams
   const from = startOf(readRange(params, start))
-
   const [list, points] = await Promise.all([
-    api.get<Page<Item>>(path, { query: { ...filter, page: params.get('page') }, signal }),
-    loadSince<Item>({ path, filter, signal }, from),
+    loadPage<Item>(request, path, filter),
+    loadSince<Item>({ path, filter, signal: request.signal }, from),
   ])
-  if (list.content.length === 0 && list.page.totalPages > 0) {
-    // The page doesn't exist any more, for example after deleting its only element.
-    const last = list.page.totalPages - 1
-    throw replace(pathname + withParams(params, { page: last === 0 ? null : String(last) }))
-  }
   return { list, ...toChart(points, from) }
 }

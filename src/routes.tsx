@@ -4,6 +4,11 @@ import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { LoginFailedPage } from './auth/LoginFailedPage.tsx'
 import { bodyLoader } from './body/bodyLoader.ts'
 import { BodyTabs } from './body/BodyTabs.tsx'
+import { FoodErrorPage } from './foods/FoodErrorPage.tsx'
+import { FoodFormPage } from './foods/FoodFormPage.tsx'
+import { FoodPage } from './foods/FoodPage.tsx'
+import { foodAction, foodLoader, foodsLoader } from './foods/foodRoutes.ts'
+import { FoodsPage } from './foods/FoodsPage.tsx'
 import { homeLoader } from './home/homeLoader.ts'
 import { GoalPage } from './goals/GoalPage.tsx'
 import { goalAction, goalLoader, suggestionLoader } from './goals/goalRoutes.ts'
@@ -67,6 +72,13 @@ const tapePage = {
   errorElement: <RecordErrorPage />,
 }
 
+/** What the pages of one food share. */
+const foodPage = {
+  action: foodAction,
+  shouldRevalidate: reloadAfterAction,
+  errorElement: <FoodErrorPage />,
+}
+
 /** Every route of the app. main.tsx builds the browser router from them; tests use a memory router. */
 export const routes: RouteObject[] = [
   {
@@ -85,6 +97,10 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       { index: true, loader: homeLoader, element: <HomePage /> },
+      { path: 'foods', loader: foodsLoader, element: <FoodsPage /> },
+      { ...foodPage, path: 'foods/new', element: <FoodFormPage /> },
+      { ...foodPage, path: 'foods/:id', loader: foodLoader, element: <FoodPage /> },
+      { ...foodPage, path: 'foods/:id/edit', loader: foodLoader, element: <FoodFormPage /> },
       {
         loader: bodyLoader,
         element: <BodyTabs />,

@@ -8,7 +8,7 @@ test.skip(
   'Changes data: set E2E_TEMPORARY_DATABASE=yes only when the backend uses a temporary, empty database',
 )
 
-test('creates the profile, a weight, a goal, skinfolds and tape measures, and changes them in the real backend', async ({
+test('creates the profile, a weight, a goal, skinfolds, tape measures and foods, and changes them in the real backend', async ({
   page,
 }) => {
   await page.goto('/')
@@ -199,6 +199,58 @@ test('creates the profile, a weight, a goal, skinfolds and tape measures, and ch
   await page.getByRole('button', { name: 'Delete the tape measures' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete the tape measures' }).click()
   await expect(page.getByText('The tape measures were deleted.')).toBeFocused()
+
+  // A food: kJ instead of kcal, a repeated portion, the values per 100, hiding it, and its name, which stays taken.
+  await page.getByRole('link', { name: 'Foods' }).click()
+  await page.getByRole('link', { name: 'New food' }).click()
+  const foodName = page.getByLabel('Name', { exact: true })
+  const kcal = page.getByLabel('Calories (kcal)')
+  const portionName = (number: number) =>
+    page.getByRole('group', { name: `Portion ${number}` }).getByLabel('Portion name')
+  await foodName.fill('Café bread')
+  await page.getByLabel('Grams (g)').check()
+  await page.getByLabel('Amount of the label (g)').fill('30')
+  await kcal.fill('502')
+  await page.getByLabel('Protein (g)').fill('3')
+  await page.getByLabel('Carbohydrates (g)').fill('20,5')
+  await page.getByLabel('Fat (g)').fill('0')
+  await save.click()
+  await expect(page.getByText(/^That is more than 1000 kcal/)).toBeVisible()
+  await expect(kcal).toBeFocused()
+  await kcal.fill('120')
+  await page.getByRole('button', { name: 'Add a portion' }).click()
+  await portionName(2).fill('1 SERVING')
+  await page.getByRole('group', { name: 'Portion 2' }).getByLabel('Amount (g)').fill('0.05')
+  await save.click()
+  await expect(page.getByText('Must be 0.1 or more.')).toBeVisible()
+  await page.getByRole('group', { name: 'Portion 2' }).getByLabel('Amount (g)').fill('25')
+  await save.click()
+  await expect(page.getByText(/^Two portions are called “1 SERVING”/)).toBeVisible()
+  await expect(portionName(2)).toBeFocused()
+  await portionName(2).fill('1 slice')
+  await page.getByRole('button', { name: 'Up' }).nth(1).click()
+  await save.click()
+  await expect(page.getByText('The food was saved.')).toBeFocused()
+  await expect(page.getByRole('table', { name: 'Calories and nutrients' })).toContainText('120400.0')
+  await expect(page.getByRole('table', { name: 'Portions' }).getByRole('row').nth(1)).toContainText(
+    '1 slice25',
+  )
+  await page.getByRole('button', { name: 'Hide the food' }).click()
+  await expect(page.getByText('The food is hidden now.')).toBeFocused()
+  await page.getByRole('link', { name: 'Back to the foods' }).click()
+  await expect(page.getByRole('heading', { name: 'Your list is empty' })).toBeVisible()
+  await page.getByRole('link', { name: 'New food' }).click()
+  await foodName.fill('cafe BREAD')
+  await page.getByLabel('Milliliters (ml)').check()
+  await page.getByLabel('Amount of the label (ml)').fill('100')
+  for (const label of ['Calories (kcal)', 'Protein (g)', 'Carbohydrates (g)', 'Fat (g)']) {
+    await page.getByLabel(label).fill('1')
+  }
+  await save.click()
+  await page.getByRole('link', { name: 'Open the hidden food, to show it again' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave without saving' }).click()
+  await page.getByRole('button', { name: 'Show the food again' }).click()
+  await expect(page.getByText('The food is in your list again.')).toBeFocused()
 
   await page.getByRole('link', { name: 'Body' }).click()
   await page.getByRole('row').nth(1).getByRole('link').click()

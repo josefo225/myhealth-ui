@@ -12,6 +12,7 @@ import { Loading } from './Loading.tsx'
 /** The app's sections, in the navigation's order. Each one is added with its first page (see CLAUDE.md). */
 const SECTIONS: { to: string; icon: IconName; label: MessageKey }[] = [
   { to: '/', icon: 'home', label: 'nav.today' },
+  { to: '/foods', icon: 'foods', label: 'nav.foods' },
   { to: '/body', icon: 'body', label: 'nav.body' },
   { to: '/more', icon: 'more', label: 'nav.more' },
 ]

@@ -33,7 +33,9 @@ together with the weight, if the diet needs a change.
       the weight of the day, and their history.
 - [x] **Skinfolds:** recorded by date, with the body fat that each method of the user gives and its history.
 - [x] **Tape measures:** 13 measures of the body in centimeters, recorded by date, and their history.
-- [ ] **Foods:** search in the USDA's database, save foods, and add or rename the user's own.
+- [x] **Foods, the user's own:** as their labels are printed, with their portions, a search by name, and hiding the
+      ones that aren't used any more.
+- [ ] **Foods of the USDA:** search in its database, and save them in the user's list.
 - [ ] **Recipes:** a dish made of several foods, with its number of servings.
 - [ ] **Exercises:** the exercises the user does.
 - [ ] **Weekly plan:** the meals and exercises of each day of the week.

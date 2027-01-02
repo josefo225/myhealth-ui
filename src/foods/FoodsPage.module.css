@@ -1,0 +1,45 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* The whole row opens the food. */
+.food {
+  display: block;
+  padding: var(--space-3) var(--space-2);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  touch-action: manipulation;
+}
+
+.food:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.food:active {
+  background-color: var(--color-primary-soft);
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.kcal {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.count {
+  display: block;
+}
+
+.count:not(:empty) {
+  margin-bottom: var(--space-3);
+}
