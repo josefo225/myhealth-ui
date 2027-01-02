@@ -6,6 +6,7 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
+import { machines } from '../test/weights.ts'
 import type { Profile } from './types.ts'
 
 const ana: Profile = {
@@ -38,6 +39,9 @@ beforeEach(async () => {
       const page = { size: 20, number: 0, totalElements: 0, totalPages: 0 }
       return jsonResponse(200, { content: [], page })
     }
+    if (String(url).endsWith('/machines')) {
+      return jsonResponse(200, machines)
+    }
     if (init?.method === 'GET') {
       return stored ? jsonResponse(200, stored) : notFound()
     }
@@ -58,6 +62,7 @@ const serverError = () => jsonResponse(500, { code: 'server.error', requestId: '
 const height = () => screen.findByRole('textbox', { name: 'Height (cm)' })
 const birthDate = () => screen.getByLabelText('Birth date')
 const option = (name: RegExp) => screen.getByRole('radio', { name })
+const box = (name: RegExp) => screen.getByRole('checkbox', { name })
 const saveButton = () => screen.getByRole('button', { name: 'Save' })
 const more = () => screen.getByRole('link', { name: 'More' })
 const browserAsks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
@@ -138,6 +143,28 @@ describe('editing the profile', () => {
     expect(birthDate()).toHaveValue('1990-01-15')
     expect(option(/^Female/)).toBeChecked()
     expect(option(/^Light movement/)).toBeChecked()
+  })
+
+  it('asks for the machines, and keeps them in the order of the list', async () => {
+    stored = { ...ana, machines: ['OTHER', 'INBODY'] }
+    open('/more/profile')
+    await height()
+    expect(box(/^InBody/)).toBeChecked()
+    expect(box(/^SmartBody/)).not.toBeChecked()
+    expect(box(/^Another machine/)).toBeChecked()
+    expect(saveButton()).toBeDisabled()
+
+    fireEvent.click(box(/^SmartBody/))
+    fireEvent.click(box(/^InBody/))
+    fireEvent.click(saveButton())
+
+    await screen.findByText('Your profile was saved.')
+    expect(saves).toEqual([{ method: 'PUT', body: { ...ana, machines: ['SMARTBODY', 'OTHER'] } }])
+
+    fireEvent.click(box(/^SmartBody/))
+    fireEvent.click(box(/^Another machine/))
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(saves.at(-1)?.body).toMatchObject({ machines: [] }))
   })
 
   it('enables Save only while something differs from the saved profile', async () => {

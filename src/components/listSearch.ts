@@ -12,17 +12,23 @@ export function withParams(params: URLSearchParams, changes: Record<string, stri
   return search ? `?${search}` : ''
 }
 
-/** What a list puts in the `state` of its links: its own query, for the way back. Not the message it shows. */
-export function listState(params: URLSearchParams): { listSearch: string } {
-  return { listSearch: withParams(params, { done: null }) }
+/**
+ * What a list puts in the `state` of its links: its own query, for the way back, with some parameters changed. Not
+ * the message it shows.
+ */
+export function listState(params: URLSearchParams, changes: Record<string, string | null> = {}) {
+  return { listSearch: withParams(params, { ...changes, done: null }) }
 }
 
-/** The query of the list a page was opened from; '' when it was opened directly. */
-export function listSearchFrom(state: unknown): string {
+/**
+ * The query of the list a page was opened from; '' when it was opened directly. After saving, the page has it in
+ * its own address, because a redirect has no `state`.
+ */
+export function listSearchFrom({ state, search }: { state: unknown; search: string }): string {
   return typeof state === 'object' &&
     state !== null &&
     'listSearch' in state &&
     typeof state.listSearch === 'string'
     ? state.listSearch
-    : ''
+    : withParams(new URLSearchParams(search), { done: null })
 }

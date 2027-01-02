@@ -7,12 +7,12 @@ It is a **client of the `myhealth` application in gatekeeper**: it logs in throu
 login page (authorization code + PKCE) and calls the backend's API (`/api/v1/**`) with the access
 token. It never shows a login form and never handles a password.
 
-The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says
-something different, this file wins. **Only the project setup, the login, the
-API module, the layout with the pages *Today* (still almost empty) and *More*, the profile, the weight and the
-goal exist today:** the sections about list filters and deployment say how those features will be built. When one
-needs a piece **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in
-the feature that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
+The standards shared by all the owner's web apps are in `../../claude/frontend.md`. When this file says something
+different, this file wins. **Only the project setup, the login, the API module, the layout with the pages *Today*
+(still almost empty) and *More*, the profile, the weight, the machine measurements and the goal exist today:** the
+sections about list filters and deployment say how those features will be built. When one needs a piece
+**mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt it, only in the feature
+that needs it. `../../claude/new-project.md` lists the pieces and what to clean.
 
 ## Contracts (read before a feature)
 
@@ -174,7 +174,7 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
   | Foods | foods and recipes | |
-  | Body | weight, machine measurements, skinfolds and tape measures | `/body` (the weight) |
+  | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/machines/history/…` |
   | More | profile, goal, weekly comparison, strength log, theme, log out | `/more` |
 
   A section is added to `SECTIONS` (`src/layout/AppLayout.tsx`) with its first page, never before.
@@ -185,6 +185,17 @@ the feature that needs it. `../../claude/new-project.md` lists the pieces and wh
 - **The calories of a goal belong to its type and speed** (`src/goals/GoalForm.tsx`): changing one of these removes the
   calories and the suggestion, so they are never saved with the wrong goal. The page always says that its numbers are
   estimates, not medical advice.
+- **The tabs of Body** (`src/body/`): a tab shows when the user uses it (the profile) or has a history of it. Who only
+  uses the weight sees no tabs. A tab without a history shows its form.
+- **The values of the machines are cards** (`/body/machines`), which the skinfolds and the tape measures will copy: a
+  value, or two of the same kind, with its latest number and a small chart (`src/charts/ChartCard.tsx`). Each one opens
+  its own page, `/body/machines/history/fat`, with the big chart and every result. What there is to show is in
+  `src/machines/measures.ts`. The time (`?range=`) and the unit (`?unit=`) go in the address, and a result opened from a
+  history knows the way back by `from` (`wayBack`, `src/body/sections.ts`).
+- **A machine's result is part of the weight of its day.** One form (`src/weights/WeightForm.tsx`) and one action serve
+  both lists, and the address says from which one the user comes (`sectionOf`). Which fields a machine has comes from
+  `GET /machines`. When the chosen machine doesn't have a value that was typed, the form says which ones it won't save,
+  and keeps them in case the user goes back.
 - **Pages without the navigation** (logged out, login failed, no access, error) use
   `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
@@ -377,10 +388,13 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
 - **The shared pieces** are in `src/components/`: `Field` and `ChoiceField` (label, hint and the API's error),
   `SaveButton`, `ErrorMessage`, `SavedMessage` (takes the focus), `useFocusError` (moves the focus to the first
   error), `UnsavedChanges` (asks before leaving), `useEdits` (the state of the form) and `formErrors.ts` (where each
-  error goes, also the ones that are about a field but come without it). `src/weights/WeightForm.tsx` shows how
+  error goes, also the ones that are about a field but come without it). `CheckboxesField` is for any number of answers,
+  and `AskFirst` for the card of something that can't be undone. `src/weights/WeightForm.tsx` shows how
   they work together.
 - **The state of a form is only what the user changed.** The other fields show the loaded data, so after a `409`
   the page loads the latest data and nothing the user typed is lost.
+- **A day that is already taken** opens with what was typed (`typedFrom`): it travels in the `state` of the link,
+  never in the address, and the form that opens starts with it, still to save.
 - A decimal can be typed with a point or a comma: `toNumber` reads both.
 - An edit sends back, as they came, the fields the form doesn't show.
 - Simple checks with HTML attributes that match the API's limits (such as `maxLength`); **the API is the authority** and its field errors are always shown.
@@ -402,9 +416,12 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
   filters, sorting and page (the link's `state` is `listState(params)`).
 - **A page opens at its top,** and the back button goes back to where the user was (`ScrollRestoration`). The links
   of a list's pages open at its heading.
-- **Charts** are our own SVG (`src/weights/WeightChart.tsx`): horizontal positions in percentages, so the texts keep
-  their size at any width, and no `style` attributes, which the CSP forbids. They draw what the API gives, without
-  calculating, and a caption and a table say the same as the drawing.
+- **Charts** are our own SVG (`src/charts/HistoryChart.tsx`, and `ChartCard` for the small one, with `loadHistory` for
+  the data and `RangeLinks`), with one line or two that share the axis, the second one dashed: horizontal positions in
+  percentages, so the texts keep their size at any width, and no `style` attributes, which the CSP forbids. They draw
+  what the API gives, without calculating, and a caption and a table say the same as the drawing. The line joins the
+  results that have the value: a missing one has no point and is never 0, and the list shows "–". A dashed line and
+  the caption mark where the source changes, such as the machine.
 - **Every page names the browser tab** with React's `<title>` and `pageTitle(...)`
   ("Rice · Foods · myhealth").
 - **Shared page styles** in `src/components/Page.module.css`: each section of a detail page is

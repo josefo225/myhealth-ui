@@ -1,13 +1,29 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useBlocker } from 'react-router'
 import { t } from '../i18n/t.ts'
+import { typedFrom } from './typedState.ts'
 import { ConfirmDialog } from './ConfirmDialog.tsx'
 
 /** Asks before leaving a form with changes: for another page of the app, or closing or reloading the tab. */
 export function UnsavedChanges({ changed }: { changed: boolean }) {
+  // React Router forgets this form a moment after it leaves the screen: a click in that moment would be stopped
+  // by a question that nobody sees.
+  const onScreen = useRef(false)
+  useLayoutEffect(() => {
+    onScreen.current = true
+    return () => {
+      onScreen.current = false
+    }
+  }, [])
+
   // Only another page: the skip link changes the address too (#main), but nothing is lost.
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => changed && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation }) =>
+      onScreen.current &&
+      changed &&
+      currentLocation.pathname !== nextLocation.pathname &&
+      // The next form starts with what was typed in this one.
+      !typedFrom(nextLocation.state),
   )
 
   useEffect(() => {

@@ -1,0 +1,28 @@
+/* The drawing is stretched to its box, but never the width of its lines. */
+.drawing {
+  overflow: visible;
+}
+
+.solid,
+.dashed {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The second line: not told apart only by its color. */
+.dashed {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  /* The round ends, which show a value alone as a dot, add 2 to each dash. */
+  stroke-dasharray: 4 6;
+}
+
+.sample {
+  flex: none;
+  width: 1.125rem;
+  height: 0.5rem;
+}

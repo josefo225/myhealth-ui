@@ -5,7 +5,7 @@ export async function expectToFit(page: Page, device: string) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0)
   if (device === 'phone') {
     const controls =
-      'button, nav a, header a, .button, input:not([type=radio], [type=hidden]), label:has(input)'
+      'button, nav a, header a, .button, select, input:not([type=radio], [type=checkbox], [type=hidden]), label:has(input)'
     for (const control of await page.locator(controls).all()) {
       expect((await control.boundingBox())?.height).toBeGreaterThanOrEqual(44)
     }

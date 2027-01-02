@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import { allDevices } from './devices.ts'
 import { expectToFit } from './expectToFit.ts'
 import { fakeProfile, invented } from './fakeProfile.ts'
-import { composition, fakeWeights, inventWeights } from './fakeWeights.ts'
+import { inventResult } from './fakeMachines.ts'
+import { fakeWeights, inventWeights } from './fakeWeights.ts'
 import { logIn } from './logIn.ts'
 
 // The backend is a fake inside the browser: these checks never change real data (profileWrites.spec.ts does).
@@ -23,12 +24,12 @@ for (const [device, options] of Object.entries(allDevices)) {
         await logIn(page)
         await page.getByRole('link', { name: 'Body' }).click()
         await expect(page.getByRole('heading', { level: 1, name: 'Weight' })).toBeVisible()
-        await expect(page.locator('figcaption')).toContainText('weights, from')
+        await expect(page.locator('figcaption')).toContainText('values, from')
         await expectToFit(page, size)
 
         await page.getByRole('link', { name: '1 year' }).click()
         await expect(page).toHaveURL('/body?range=year')
-        await expect(page.locator('figcaption')).toContainText(/^36\d weights, from/)
+        await expect(page.locator('figcaption')).toContainText(/^36\d values, from/)
         await expectToFit(page, size)
 
         await page.getByRole('link', { name: 'Next' }).click()
@@ -44,24 +45,28 @@ for (const [device, options] of Object.entries(allDevices)) {
       })
 
       test('adds, corrects and deletes a weight', async ({ page }) => {
-        const backend = await fakeWeights(page, [{ ...inventWeights(1, 1)[0], composition }])
+        const backend = await fakeWeights(page, [
+          { ...inventWeights(1, 1)[0], composition: inventResult(72, 0) },
+        ])
         await page.goto('/body')
         await logIn(page)
-        await expect(page.locator('figcaption')).toContainText('One weight: ')
+        await expect(page.locator('figcaption')).toContainText('One value: ')
 
         await page.getByRole('link', { name: 'New weight' }).click()
         await page.getByLabel('Weight (kg)').fill('71,5')
         await page.getByRole('button', { name: 'Save' }).click()
         await expect(page.getByLabel('Date')).toBeFocused()
         await expectToFit(page, size)
-        await page.getByRole('link', { name: 'Edit the weight of that day' }).click()
-        await page.getByRole('button', { name: 'Leave without saving' }).click()
+        await page.getByRole('link', { name: 'Open that day with what you typed' }).click()
 
         await expect(page.getByRole('heading', { level: 1, name: 'Edit the weight' })).toBeVisible()
-        await page.getByLabel('Weight (kg)').fill('71,5')
+        await expect(page.getByText(/What you typed is in the form/)).toBeVisible()
+        await expect(page.getByLabel('Weight (kg)')).toHaveValue('71,5')
         await page.getByRole('button', { name: 'Save' }).click()
         await expect(page.getByText('The weight was saved.')).toBeFocused()
-        expect(backend.weights).toMatchObject([{ kilos: 71.5, composition, version: 1 }])
+        expect(backend.weights).toMatchObject([
+          { kilos: 71.5, composition: { fatKilos: inventResult(72, 0).fatKilos }, version: 1 },
+        ])
 
         await page.getByRole('row').nth(1).getByRole('link').click()
         await page.getByRole('button', { name: 'Delete the weight' }).click()

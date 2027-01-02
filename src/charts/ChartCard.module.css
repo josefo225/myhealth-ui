@@ -1,0 +1,93 @@
+/* Two on a phone, also on a narrow one, and three on a computer. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  touch-action: manipulation;
+}
+
+.card:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-primary);
+}
+
+.card:active {
+  background-color: var(--color-primary-soft);
+}
+
+.title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.number strong {
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+}
+
+/* Alone, the number is what the card is about. */
+.number.alone strong {
+  margin-left: 0;
+  font-size: 1.25rem;
+}
+
+.numbers {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.date,
+.noData {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* At the bottom, so the charts of a row are at the same height. */
+.chart,
+.noData {
+  height: 3.5rem;
+  margin-top: auto;
+}
+
+.chart {
+  padding: var(--space-2) var(--space-1);
+}
+
+.area {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

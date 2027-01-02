@@ -1,27 +1,50 @@
-import { useLoaderData, useLocation } from 'react-router'
+import { Link, useLoaderData, useLocation } from 'react-router'
+import { sectionOf, wayBack } from '../body/sections.ts'
 import { BackLink } from '../components/BackLink.tsx'
 import { listSearchFrom } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
+import { NoMachines } from '../machines/NoMachines.tsx'
 import { DeleteWeight } from './DeleteWeight.tsx'
 import { WeightForm } from './WeightForm.tsx'
 import type { newWeightLoader, weightLoader } from './weightRoutes.ts'
 
-/** A new weight, or one to edit or delete. */
+const TEXTS = {
+  weights: { new: 'weight.new', edit: 'weight.edit' },
+  machines: { new: 'machine.new', edit: 'machine.edit' },
+} as const
+
+/** A new weight, or one to edit or delete, with the machine's result of that day. */
 export function WeightPage() {
-  const { weight, today } = useLoaderData<typeof newWeightLoader | typeof weightLoader>()
-  const listSearch = listSearchFrom(useLocation().state)
-  const title = t(weight ? 'weight.edit' : 'weight.new')
+  const { weight, today, machines, mine } = useLoaderData<typeof newWeightLoader | typeof weightLoader>()
+  const location = useLocation()
+  const section = sectionOf(location.pathname)
+  const texts = TEXTS[section.name]
+  const title = t(weight ? texts.edit : texts.new)
+  const listSearch = listSearchFrom(location)
+  const back = wayBack(location.pathname, listSearch)
 
   return (
     <>
       <title>{pageTitle(title)}</title>
-      <BackLink to="/body" label={t('weight.back')} />
+      <BackLink to={back.to} label={t(back.label)} />
       <h1>{title}</h1>
       <section className={page.card}>
-        {weight?.composition && <p>{t('weight.composition')}</p>}
-        <WeightForm key={weight?.id} weight={weight} today={today} listSearch={listSearch} />
+        {section.name === 'machines' && mine.length === 0 && !weight?.composition ? (
+          <NoMachines />
+        ) : (
+          <>
+            {section.name === 'weights' && weight?.composition && (
+              <p>
+                <Link to={`/body/machines/${weight.id}`} className="button">
+                  {t('machine.open')}
+                </Link>
+              </p>
+            )}
+            <WeightForm key={weight?.id} weight={weight} today={today} machines={machines} mine={mine} />
+          </>
+        )}
       </section>
       {weight && <DeleteWeight key={weight.id} weight={weight} listSearch={listSearch} />}
     </>
