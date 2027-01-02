@@ -28,6 +28,10 @@
   width: 14rem;
 }
 
+.wide {
+  width: 100%;
+}
+
 /* The whole box chooses the option, so a finger can't miss it. */
 .option {
   display: flex;

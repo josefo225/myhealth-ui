@@ -10,10 +10,9 @@ token. It never shows a login form and never handles a password.
 The standards shared by all the owner's web apps are in `../../claude/projects/frontend.md`. When this file says
 something different, this file wins. **Only the project setup, the login, the API module, the layout with the pages
 *Today* (still almost empty) and *More*, the profile, the weight, the machine measurements, the skinfolds, the tape
-measures and the goal exist today:** the sections about list filters and deployment say how those features will be
-built. When one needs a piece **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and
-adapt it, only in the feature that needs it. `../../claude/projects/new-project.md` lists the pieces and what to
-clean.
+measures, the goal and the user's own foods exist today:** the section about deployment says how it will be built.
+When one needs a piece **mybudget-ui** (`../../mybudget/mybudget-ui`) already has, copy it with its tests and adapt
+it, only in the feature that needs it. `../../claude/projects/new-project.md` lists the pieces and what to clean.
 
 ## Contracts (read before a feature)
 
@@ -179,7 +178,7 @@ clean.
   |---|---|---|
   | Today | the daily record and the balance (the home page) | `/` |
   | Plan | the weekly plan | |
-  | Foods | foods and recipes | |
+  | Foods | foods and recipes | `/foods` (only the user's own foods: the USDA's search and the recipes come later) |
   | Body | weight, machine measurements, skinfolds and tape measures, each in a tab | `/body` (the weight), `/body/machines`, `/body/skinfolds`, `/body/tape-measures`, each with `/history/…` |
   | More | profile, goal, weekly comparison, strength log, theme, language, log out | `/more` |
 
@@ -209,6 +208,12 @@ clean.
   both lists, and the address says from which one the user comes (`sectionOf`). Which fields a machine has comes from
   `GET /machines`. When the chosen machine doesn't have a value that was typed, the form says which ones it won't save,
   and keeps them in case the user goes back.
+- **Foods** (`src/foods/`): the form has the label as it is printed, and the values per 100 are the API's, shown after
+  saving. A food is hidden and shown again without asking first, because nothing is lost. One of the USDA changes only
+  its name and its portions: the rest goes back as it came.
+- **The suggested portion** of a new food (`src/foods/portionRows.ts`), "1 serving", appears when the label isn't per
+  100 and follows its amount until the user changes something in it. It is saved in the language of that moment, and
+  never translated later.
 - **Pages without the navigation** (logged out, login failed, no access, error) use
   `src/layout/MessagePage.tsx`. The error page also offers "Log out", which works without the backend.
 - **Responsive:** base styles are for the phone, and `min-width` media queries adapt them to bigger
@@ -375,9 +380,9 @@ Testing Library's guidance). The linter enforces part of it; the rest is reviewe
     data again, and the error page would replace the form and what the user typed.
 - **Messages after a redirect go in the URL** (`/body?done=saved`), shown in an
   `<output>`. No flash state.
-- **List filters:** a `<search>` with a GET `<Form>`; a `<select>` submits as soon as it
-  changes, text filters wait for the Search button; the default value is left out of the URL;
-  changing a filter goes back to page 1.
+- **List filters:** a `<search>` with a form that changes the address (`src/foods/FoodSearch.tsx`); a `<select>` or a
+  checkbox applies as soon as it changes, text filters wait for the Search button; the default value is left out of
+  the URL; changing a filter goes back to page 1.
 - **Save is enabled only after a change:** compare the form's values with the loaded ones as a
   string key (`JSON.stringify`), because revalidation gives new objects.
 
