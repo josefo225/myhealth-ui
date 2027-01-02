@@ -6,6 +6,7 @@ import { routes } from '../routes.tsx'
 import { jsonResponse } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 import { expectFocus } from '../test/focus.ts'
+import { answerSkinfolds } from '../test/skinfolds.ts'
 import { machines } from '../test/weights.ts'
 import type { Profile } from './types.ts'
 
@@ -38,6 +39,9 @@ beforeEach(async () => {
     if (String(url).includes('/weights')) {
       const page = { size: 20, number: 0, totalElements: 0, totalPages: 0 }
       return jsonResponse(200, { content: [], page })
+    }
+    if (String(url).includes('/skinfold')) {
+      return answerSkinfolds([], new URL(String(url)))
     }
     if (String(url).endsWith('/machines')) {
       return jsonResponse(200, machines)
@@ -165,6 +169,32 @@ describe('editing the profile', () => {
     fireEvent.click(box(/^Another machine/))
     fireEvent.click(saveButton())
     await waitFor(() => expect(saves.at(-1)?.body).toMatchObject({ machines: [] }))
+  })
+
+  it('asks for the skinfold methods, with the folds of the chosen sex', async () => {
+    stored = null
+    open('/')
+    await height()
+    const three = screen.getByRole('checkbox', { name: /^Jackson-Pollock, 3 folds/ })
+    expect(three).not.toBeChecked()
+    expect(screen.queryByText(/Triceps/)).not.toBeInTheDocument()
+
+    fireEvent.click(option(/^Male/))
+    expect(screen.getByText('Chest, Abdomen, Thigh')).toBeInTheDocument()
+    fireEvent.click(option(/^Female/))
+    expect(screen.getByText('Triceps, Suprailiac, Thigh')).toBeInTheDocument()
+
+    type(await height(), '170.5')
+    type(birthDate(), '1990-01-15')
+    fireEvent.click(option(/^Light movement/))
+    fireEvent.click(box(/^Jackson-Pollock, 7 folds/))
+    fireEvent.click(three)
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(saves.at(-1)?.body).toMatchObject({
+        skinfoldMethods: ['JACKSON_POLLOCK_3', 'JACKSON_POLLOCK_7'],
+      }),
+    )
   })
 
   it('enables Save only while something differs from the saved profile', async () => {

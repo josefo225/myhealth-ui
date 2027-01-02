@@ -156,6 +156,71 @@ export const en = {
   'machine.remove.title': 'Remove the machine’s result?',
   'machine.remove.text': 'The weight of {kilos}\u00a0kg stays. The machine’s values cannot be recovered.',
 
+  'skinfold.title': 'Skinfolds',
+  'skinfold.new': 'New skinfolds',
+  'skinfold.edit': 'Edit the skinfolds',
+  'skinfold.back': 'Back to the skinfolds',
+  'skinfold.notFound': 'Skinfolds not found',
+  'skinfold.last': 'Last skinfolds: {date}',
+  'skinfold.fat': 'Body fat',
+  'skinfold.first': 'Add your first skinfolds',
+  'skinfold.empty': 'You don’t have any skinfolds yet',
+  'skinfold.none': 'To add your skinfolds, first choose your methods in the profile.',
+  'skinfold.choose': 'Choose the methods',
+  'skinfold.noResults':
+    'No method has all its folds in your skinfolds. Open the last ones and add the folds that are missing.',
+  'skinfold.done.saved': 'The skinfolds were saved.',
+  'skinfold.done.deleted': 'The skinfolds were deleted.',
+  'skinfold.list.title': 'All the skinfolds',
+  'skinfold.list.hint': 'Choose a date to see everything about that day.',
+  'skinfold.typed':
+    'You already have skinfolds on {date}. What you typed is in the form, and nothing is saved yet. Check it before saving.',
+  'skinfold.method.JACKSON_POLLOCK_3': 'Jackson-Pollock, 3 folds',
+  'skinfold.method.JACKSON_POLLOCK_7': 'Jackson-Pollock, 7 folds',
+  'skinfold.how':
+    'Measure every fold with the caliper, on the right side of the body, and write the number in millimeters.',
+  'skinfold.number': 'A number such as 12.5.',
+  'skinfold.onlyFor': 'You can leave it empty: it is only for {methods}.',
+  'skinfold.notNeeded': 'You can leave it empty: your methods don’t use it now.',
+  'skinfold.fold': 'Fold',
+  'skinfold.folds': 'The folds',
+  'skinfold.fold.chestMm': 'Chest',
+  'skinfold.fold.axillaMm': 'Midaxillary',
+  'skinfold.fold.tricepsMm': 'Triceps',
+  'skinfold.fold.subscapularMm': 'Subscapular',
+  'skinfold.fold.abdomenMm': 'Abdomen',
+  'skinfold.fold.suprailiacMm': 'Suprailiac',
+  'skinfold.fold.thighMm': 'Thigh',
+  // The place is another one for a woman.
+  'skinfold.how.chestMm.MALE': 'A diagonal fold, halfway between the front of the armpit and the nipple.',
+  'skinfold.how.chestMm.FEMALE':
+    'A diagonal fold between the front of the armpit and the nipple, at one third of the way from the armpit.',
+  'skinfold.how.axillaMm':
+    'A vertical fold on the side of the body, straight down from the middle of the armpit, as high as the lower end of the breastbone.',
+  'skinfold.how.tricepsMm':
+    'A vertical fold on the back of the arm, halfway between the shoulder and the elbow, with the arm relaxed.',
+  'skinfold.how.subscapularMm':
+    'A diagonal fold on the back, 1 to 2 cm below the lower tip of the shoulder blade.',
+  'skinfold.how.abdomenMm': 'A vertical fold, 2 cm to the side of the navel.',
+  'skinfold.how.suprailiacMm':
+    'A diagonal fold just above the hip bone, straight down from the front of the armpit.',
+  'skinfold.how.thighMm':
+    'A vertical fold on the front of the thigh, halfway between the groin and the top of the kneecap, with the weight on the other leg.',
+  'skinfold.session.title': 'Skinfolds of {date}',
+  'skinfold.noResult': 'There is no result: some folds of this method are missing.',
+  'skinfold.outsideFormula':
+    'This method can’t give a result: the folds are too thick or too thin for its formula.',
+  'skinfold.outsideStudyAge':
+    'This result is less reliable: nobody in the studies of this method was your age.',
+  'skinfold.about': 'About these numbers',
+  'skinfold.fatFree.text': 'The fat-free mass is everything that isn’t fat, not only the muscle.',
+  'skinfold.weight': 'The kilos are calculated with your weight of {kilos}\u00a0kg on {date}.',
+  'skinfold.noWeight': 'There are no kilos, because you don’t have a weight on that day or before.',
+  'skinfold.delete': 'Delete the skinfolds',
+  'skinfold.delete.title': 'Delete the skinfolds of {date}?',
+  'skinfold.delete.text': 'They cannot be recovered.',
+  'skinfold.delete.cancel': 'Keep them',
+
   'goal.title': 'Goal',
   'goal.disclaimer': 'The numbers on this page are estimates, not medical advice.',
   'goal.afterWeight': 'The weight was saved. Now choose your goal. You can also do it later.',
@@ -224,8 +289,11 @@ export const en = {
   'profile.machines': 'Your machines',
   'profile.machines.hint':
     'The ones that measure your fat, muscle or water, at the gym or at home. Choose none if you only know your weight. If you turn one off, its results stay.',
+  'profile.skinfolds': 'Your skinfold methods',
+  'profile.skinfolds.hint':
+    'Only if somebody measures your skinfolds with a caliper: they estimate your body fat. Choose none if you don’t use them. If you turn one off, its results stay.',
 
-  'more.profile.text': 'Your height, birth date, sex, daily activity and machines.',
+  'more.profile.text': 'Your height, birth date, sex, daily activity, machines and skinfold methods.',
   'more.profile.open': 'Open the profile',
   'more.goal.text': 'Lose, maintain or gain weight, and your calories per day.',
   'more.goal.open': 'Open the goal',
@@ -365,6 +433,26 @@ export const en = {
   'api.exercise.profileMissing': 'Create your profile first. It is needed to calculate the calories.',
   'api.exercise.weightMissing':
     'There is no weight on {date} or before. Record one first: it is needed to calculate the calories.',
+  'api.strengthExercise.notFound':
+    'This exercise does not exist. Go back to your list and choose another one.',
+  'api.strengthExercise.nameTaken':
+    'You already have an exercise called “{name}”. Choose another name. If you don’t see that exercise in your list, it is hidden.',
+  'api.strengthExercise.tooMany':
+    'You already have {max} exercises of your own, hidden ones too. Change the name of one that you don’t use.',
+  'api.strengthExercise.typeInUse':
+    'This exercise is in a session, so its type cannot change. Create another exercise with the other type.',
+  'api.strengthExercise.unknown': 'This exercise does not exist. Choose another one.',
+  'api.strengthSession.notFound': 'There is no strength session on that day. It may have been deleted.',
+  'api.strengthSessionExercise.notFound':
+    'This exercise is not in the session any more. Load the page again.',
+  'api.strengthSession.futureDate': 'The date {date} is in the future. Choose today or a past day.',
+  'api.strengthSession.dateTooOld': 'The date is too old. Check the year.',
+  'api.strengthSession.fixedOrOwn': 'The exercise is not right. Load the page again and choose it again.',
+  'api.strengthSession.exerciseHidden':
+    '“{name}” is hidden, so it cannot be added. Show it again first, or choose another exercise.',
+  'api.strengthSession.tooManyExercises': 'You can add at most {max} exercises to a session.',
+  'api.strengthSession.setValues':
+    'The values of one set are not right for this exercise. Load the page again and repeat the change.',
   'api.goal.notFound': 'You don’t have a goal yet. Create it first.',
   'api.goal.profileMissing': 'Create your profile first. It is needed to calculate the target.',
   'api.goal.weightMissing': 'Record your weight first. It is needed to calculate the target.',
@@ -395,5 +483,5 @@ export const en = {
   'field.DecimalMax': 'Must be {value} or less.',
   'field.Min': 'Must be {value} or more.',
   'field.Max': 'Must be {value} or less.',
-  'field.Digits': 'At most {integer} digits before the decimal point and {fraction} after it.',
+  'field.Digits': 'Maximum digits: {integer} before the decimal point and {fraction} after it.',
 }

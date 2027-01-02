@@ -1,5 +1,6 @@
 import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
 import { wayBack } from '../body/sections.ts'
+import { formatValue, formatWithUnit } from '../charts/valueText.ts'
 import { BackLink } from '../components/BackLink.tsx'
 import { listSearchFrom } from '../components/listSearch.ts'
 import page from '../components/Page.module.css'
@@ -11,7 +12,7 @@ import { pageTitle } from '../layout/pageTitle.ts'
 import type { resultLoader } from './machineRoutes.ts'
 import { RemoveResult } from './RemoveResult.tsx'
 import { PARTS, type Composition, type CompositionField } from './types.ts'
-import { formatValue, formatWithUnit, shortLabel, unitOf } from './values.ts'
+import { shortLabel, unitOf } from './values.ts'
 
 /** The values that make the whole weight, with their percentage. */
 const SUM = [

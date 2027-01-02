@@ -1,4 +1,5 @@
 import type { Machine } from '../machines/types.ts'
+import type { SkinfoldMethod } from '../skinfolds/types.ts'
 
 export type Sex = 'MALE' | 'FEMALE'
 
@@ -11,8 +12,9 @@ export type Profile = {
   activityLevel: ActivityLevel
   /** The ones the user has; none is fine. */
   machines: Machine[]
-  // Not asked yet: each one arrives with its own page.
-  skinfoldMethods: string[]
+  /** The ones the user measures with; none is fine. */
+  skinfoldMethods: SkinfoldMethod[]
+  // Not asked yet: it arrives with its own page.
   tapeMeasures: boolean
   version: number
 }

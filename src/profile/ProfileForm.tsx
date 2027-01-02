@@ -13,10 +13,15 @@ import { useEdits } from '../components/useEdits.ts'
 import { useFocusError } from '../components/useFocusError.ts'
 import { t } from '../i18n/t.ts'
 import type { Machine } from '../machines/types.ts'
+import { foldsOf } from '../skinfolds/methods.ts'
+import type { MethodInfo } from '../skinfolds/types.ts'
 import type { profileAction } from './profileRoute.ts'
 import type { Profile } from './types.ts'
 
-type Values = Record<'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'machines', string>
+type Values = Record<
+  'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'machines' | 'skinfoldMethods',
+  string
+>
 
 const SEXES = [
   { value: 'FEMALE', label: t('profile.sex.FEMALE') },
@@ -31,14 +36,18 @@ const ACTIVITY_LEVELS = (['MOSTLY_SITTING', 'LIGHT_MOVEMENT', 'ON_YOUR_FEET', 'P
   }),
 )
 
-function savedValues(profile: Profile | null, machines: Machine[]): Values {
+function savedValues(profile: Profile | null, machines: Machine[], methods: MethodInfo[]): Values {
   return {
     heightCm: String(profile?.heightCm ?? ''),
     birthDate: profile?.birthDate ?? '',
     sex: profile?.sex ?? '',
     activityLevel: profile?.activityLevel ?? '',
-    // In the order of the list, because the profile's can be another one.
+    // Both in the order of their list, because the profile's can be another one.
     machines: machines.filter((machine) => profile?.machines.includes(machine)).join(' '),
+    skinfoldMethods: methods
+      .map(({ method }) => method)
+      .filter((method) => profile?.skinfoldMethods.includes(method))
+      .join(' '),
   }
 }
 
@@ -46,11 +55,12 @@ type ProfileFormProps = {
   profile: Profile | null
   /** The ones that exist. */
   machines: Machine[]
+  methods: MethodInfo[]
 }
 
 const CODE_FIELDS = { 'profile.age': 'birthDate' }
 
-export function ProfileForm({ profile, machines }: ProfileFormProps) {
+export function ProfileForm({ profile, machines, methods }: ProfileFormProps) {
   const fetcher = useFetcher<typeof profileAction>()
   const saving = fetcher.state !== 'idle'
   const result = fetcher.data
@@ -58,7 +68,7 @@ export function ProfileForm({ profile, machines }: ProfileFormProps) {
   const errors = readFieldErrors(error, CODE_FIELDS)
   const formRef = useFocusError(result, saving)
 
-  const { values, changed, edit } = useEdits(savedValues(profile, machines), result, saving)
+  const { values, changed, edit } = useEdits(savedValues(profile, machines, methods), result, saving)
 
   function errorText(shown: ApiError): string {
     // Created somewhere else, or by an earlier try that ended in an error: the page has just loaded it.
@@ -126,6 +136,25 @@ export function ProfileForm({ profile, machines }: ProfileFormProps) {
           values={values.machines.split(' ')}
           onChange={(chosen) => edit('machines', chosen.join(' '))}
           error={errors.machines}
+        />
+        <CheckboxesField
+          name="skinfoldMethods"
+          label={t('profile.skinfolds')}
+          hint={t('profile.skinfolds.hint')}
+          options={methods.map((info) => ({
+            value: info.method,
+            label: t(`skinfold.method.${info.method}`),
+            // Which ones they are depends on the sex.
+            example:
+              values.sex === 'MALE' || values.sex === 'FEMALE'
+                ? foldsOf(info, values.sex)
+                    .map((fold) => t(`skinfold.fold.${fold}`))
+                    .join(', ')
+                : undefined,
+          }))}
+          values={values.skinfoldMethods.split(' ')}
+          onChange={(chosen) => edit('skinfoldMethods', chosen.join(' '))}
+          error={errors.skinfoldMethods}
         />
         {!saving && error && <ErrorMessage error={error} text={errorText(error)} />}
         <SaveButton changed={changed} saving={saving} />

@@ -119,6 +119,19 @@ RFC 9457 Problem Details. The backend writes only English: **translate by `code`
 | `exercise.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
 | `exercise.profileMissing` | 422 | — | Create the profile first |
 | `exercise.weightMissing` | 422 | `date` | There is no weight up to that date: record one first |
+| `strengthExercise.notFound` | 404 | `id` | It doesn't exist or belongs to another user |
+| `strengthExercise.nameTaken` | 422 | `id`, `name`, `active` | The user already has an own strength exercise with that name (ignoring case and accents). If `active` is `false` it is hidden: offer to show it again |
+| `strengthExercise.tooMany` | 422 | `max` | The user already has `max` own ones, hidden ones too: offer to rename one that isn't used |
+| `strengthExercise.typeInUse` | 422 | `type` | Some session has the exercise, so its type can't change: offer to create another one |
+| `strengthExercise.unknown` | 422 | `ownExerciseId` | The exercise to add doesn't exist or belongs to another user |
+| `strengthSession.notFound` | 404 | `id` | That day has no session. `id` is the date: the one of the path, or `copyFrom` |
+| `strengthSessionExercise.notFound` | 404 | `id` | The exercise isn't in that session now: it was removed in another place. Load the session again |
+| `strengthSession.futureDate` | 422 | `date` | The date is in the future |
+| `strengthSession.dateTooOld` | 422 | `date`, `min` | The date is before 1900-01-01: probably a typing mistake |
+| `strengthSession.fixedOrOwn` | 422 | — | Send `exercise` or `ownExerciseId`, not both |
+| `strengthSession.exerciseHidden` | 422 | `ownExerciseId`, `name` | That exercise is hidden: show it again first |
+| `strengthSession.tooManyExercises` | 422 | `max` | The session already has `max` exercises |
+| `strengthSession.setValues` | 422 | `set`, `type` | The set number `set` (from 0) doesn't have exactly the values of its `type` |
 | `goal.notFound` | 404 | `id` | The user has no goal yet |
 | `goal.profileMissing` | 422 | — | Create the profile first |
 | `goal.weightMissing` | 422 | — | Record a weight first |
@@ -675,6 +688,134 @@ the backend.
 | `BASKETBALL` | `CASUAL`: Without a game<br>`GAME`: A game |
 | `TENNIS` | `DOUBLES`: Two against two<br>`SINGLES`: One against one |
 | `BOXING` | `PUNCHING_BAG`: Punching bag<br>`SPARRING`: Against another person |
+
+## Strength exercises
+
+The exercises of the strength sessions (bench press, squat...). **They aren't the ones of *Exercises*,** which are
+activities with minutes and calories for the plan and the daily record. These never have calories.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /strength-exercises` | All of them: the 50 fixed ones and the user's own ones. Without pages or filters |
+| `POST /strength-exercises` | Creates an own one (201) |
+| `PUT /strength-exercises/{id}` | Changes an own one: its name, group and type |
+| `PATCH /strength-exercises/{id}/active` | Hides an own one or shows it again: `{ "active": false, "version": 0 }`. They are never deleted |
+| `GET /strength-exercises/history` | What was done of one exercise: see *Strength sessions* |
+
+```json
+{ "fixed": [ { "exercise": "BENCH_PRESS", "muscleGroup": "CHEST", "type": "WEIGHT", "lastUsed": "2026-01-05" } ],
+  "own": [ { "id": 1, "name": "Zercher squat", "muscleGroup": "LEGS", "type": "WEIGHT", "active": true, "version": 0,
+             "lastUsed": null } ] }
+```
+
+To create one: `{ "name": "Zercher squat", "muscleGroup": "LEGS", "type": "WEIGHT" }`. To change it, the same with its
+`version`. Both answer with the own one, as in the list but without `lastUsed`.
+
+- **`lastUsed`** is the day of the last session with some done set of the exercise, or `null`.
+- **`type`** is what each set records: `WEIGHT` kilos and repetitions, `BODY_WEIGHT` only repetitions, `TIME` seconds.
+- **`fixed`** comes in the order to show it, group by group, and is the same for every user. Translate `exercise` with the
+  table below, and `muscleGroup`: both come in every exercise, so the groups don't need another request.
+- **`own`** has the names as the user typed them, also the hidden ones (`active: false`): show those only in the page to
+  manage them. They come by name: mix them with the fixed ones of their group, in the order of the user's language.
+- **The search is in the frontend,** because only it knows the translated names. Ignore case and accents. The list is always
+  complete and small (the user can have up to 200 own ones), so one request is enough for the search, the groups and
+  the page of the own ones.
+- **The names of the own ones don't repeat,** hidden ones too. But the backend doesn't know the translated names, so it accepts
+  an own one with the name of a fixed one. Before saving, compare the name with the fixed ones, and offer the fixed one if
+  it is the same: with two, the history would be split.
+- The name has up to 100 characters. Two equal requests at once: the second one can give `conflict.data`.
+- **The type can't change once some session has the exercise** (`strengthExercise.typeInUse`). The name and the group can,
+  also for the past.
+
+| `muscleGroup` | `exercise` |
+|---|---|
+| `CHEST` | `BENCH_PRESS`: Bench press<br>`INCLINE_BENCH_PRESS`: Incline bench press<br>`DUMBBELL_BENCH_PRESS`: Dumbbell bench press<br>`INCLINE_DUMBBELL_PRESS`: Incline dumbbell press<br>`CHEST_PRESS_MACHINE`: Chest press machine<br>`CABLE_FLY`: Cable fly<br>`PUSH_UP`: Push-up (`BODY_WEIGHT`)<br>`DIP`: Dip (`BODY_WEIGHT`) |
+| `BACK` | `DEADLIFT`: Deadlift<br>`BARBELL_ROW`: Barbell row<br>`DUMBBELL_ROW`: Dumbbell row<br>`SEATED_CABLE_ROW`: Seated cable row<br>`LAT_PULLDOWN`: Lat pulldown<br>`T_BAR_ROW`: T-bar row<br>`PULL_UP`: Pull-up (`BODY_WEIGHT`)<br>`CHIN_UP`: Chin-up (`BODY_WEIGHT`)<br>`BACK_EXTENSION`: Back extension (`BODY_WEIGHT`) |
+| `LEGS` | `SQUAT`: Squat<br>`FRONT_SQUAT`: Front squat<br>`LEG_PRESS`: Leg press<br>`HACK_SQUAT`: Hack squat<br>`ROMANIAN_DEADLIFT`: Romanian deadlift<br>`LUNGE`: Lunge<br>`BULGARIAN_SPLIT_SQUAT`: Bulgarian split squat<br>`LEG_EXTENSION`: Leg extension<br>`LEG_CURL`: Leg curl<br>`HIP_THRUST`: Hip thrust<br>`STANDING_CALF_RAISE`: Standing calf raise<br>`SEATED_CALF_RAISE`: Seated calf raise<br>`HIP_ABDUCTION_MACHINE`: Hip abduction machine |
+| `SHOULDERS` | `OVERHEAD_PRESS`: Overhead press<br>`DUMBBELL_SHOULDER_PRESS`: Dumbbell shoulder press<br>`SHOULDER_PRESS_MACHINE`: Shoulder press machine<br>`LATERAL_RAISE`: Lateral raise<br>`FRONT_RAISE`: Front raise<br>`REAR_DELT_FLY`: Rear delt fly<br>`FACE_PULL`: Face pull |
+| `ARMS` | `BARBELL_CURL`: Barbell curl<br>`DUMBBELL_CURL`: Dumbbell curl<br>`HAMMER_CURL`: Hammer curl<br>`PREACHER_CURL`: Preacher curl<br>`TRICEPS_PUSHDOWN`: Triceps pushdown<br>`OVERHEAD_TRICEPS_EXTENSION`: Overhead triceps extension<br>`SKULL_CRUSHER`: Skull crusher<br>`CLOSE_GRIP_BENCH_PRESS`: Close-grip bench press |
+| `CORE` | `CABLE_CRUNCH`: Cable crunch<br>`CRUNCH`: Crunch (`BODY_WEIGHT`)<br>`HANGING_LEG_RAISE`: Hanging leg raise (`BODY_WEIGHT`)<br>`PLANK`: Plank (`TIME`)<br>`SIDE_PLANK`: Side plank (`TIME`) |
+
+Without a mark, the type is `WEIGHT`. The fixed ones never change their type.
+
+## Strength sessions
+
+What was done in the gym: one session per day, with its exercises in order, and each with its sets.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /strength-sessions?page=0&size=20` | The sessions, newest first, each with its exercises. `sort` isn't used |
+| `GET /strength-sessions/{date}` | One session. `404` if that day has none |
+| `PUT /strength-sessions/{date}` | Creates it empty, today or in the past (201). No body |
+| `PUT /strength-sessions/{date}?copyFrom=2025-12-29` | Creates it with the exercises and sets of another day's session, all as not done |
+| `DELETE /strength-sessions/{date}?version=4` | Deletes it with everything in it (204). There is no way back: ask first |
+| `POST /strength-sessions/{date}/exercises` | Adds an exercise at the end, without sets (201): `{ "exercise": "BENCH_PRESS" }` or `{ "ownExerciseId": 1 }` |
+| `PUT /strength-sessions/{date}/exercises/{id}/sets` | Saves **all** the sets of one exercise, in their order |
+| `DELETE /strength-sessions/{date}/exercises/{id}?version=1` | Removes an exercise with its sets |
+| `PUT /strength-sessions/{date}/order` | The order of the exercises: `{ "exerciseIds": [12, 10, 11] }`, all of them |
+| `GET /strength-exercises/history?exercise=BENCH_PRESS&from=2025-10-05` | What was done of one exercise since a day. For an own one, `ownExerciseId=1` |
+
+`{date}` is the day of the device. **Every change answers with the complete session,** as `GET` does:
+
+```json
+{ "date": "2026-01-05", "volume": 480.00, "version": 4,
+  "exercises": [ {
+    "id": 10, "version": 1,
+    "exercise": { "exercise": "BENCH_PRESS", "ownExerciseId": null, "name": null, "muscleGroup": "CHEST",
+                  "type": "WEIGHT", "active": true },
+    "sets": [ { "kilos": 40.00, "repetitions": 10, "seconds": null, "warmUp": true, "done": true },
+              { "kilos": 60.00, "repetitions": 8, "seconds": null, "warmUp": false, "done": true },
+              { "kilos": 60.00, "repetitions": 8, "seconds": null, "warmUp": false, "done": false } ],
+    "volume": 480.00,
+    "best": { "kilos": 60.00, "repetitions": 8, "seconds": null, "warmUp": false, "done": true },
+    "last": { "date": "2025-12-29",
+              "sets": [ { "kilos": 57.50, "repetitions": 8, "seconds": null, "warmUp": false, "done": true } ] } } ] }
+```
+
+- **Which exercise:** a fixed one has the code in `exercise`, and the others have `ownExerciseId` and `name`, always the
+  current one. An exercise is only once in a session: to do it again, add sets to it.
+- **The sets:** `{ "sets": [ { "kilos": 60, "repetitions": 8, "warmUp": false, "done": true } ], "version": 1 }`, with the
+  `version` of the exercise. `warmUp` and `done` always go. The values are only the ones of the `type`: kilos (0 to 500, up to 2
+  decimals) and repetitions (1 to 200), only repetitions, or seconds (1 to 3,600). A set that isn't done needs them too, so
+  don't send a set that still has no numbers. Up to 20 sets, and 30 exercises in a session.
+- **Dumbbells:** the kilos are the printed ones, of one dumbbell. Nothing multiplies them.
+- **`volume`** is kilos × repetitions. Only the done sets count, without the warm-up ones. It is `null` in an exercise without
+  kilos, which adds nothing to the one of the session.
+- **`best`** is the set with most kilos, then with most repetitions or seconds, with the same rule. `null` if there is none.
+- **`last`** is the last session before this one with some done set of the exercise, with its done sets. `null` if there is none.
+  Warm-up sets come too, marked: "60 kg × 8, 8, 7" is without them.
+- **A hidden own exercise** (`active: false`) stays in its sessions, can be changed there and is copied with them, but can't
+  be added to others.
+
+The list has less: `{ "date", "exercises": [ { "exercise", "ownExerciseId", "name", … } ], "doneSets": 12, "volume": 4200.00 }`.
+`doneSets` counts the warm-up ones too. **It also has the sessions without done sets,** with `doneSets` 0, so the user can open or
+delete them.
+
+The history is `{ "exercise": { … }, "sessions": [ { "date", "sets", "best", "volume" } ] }`, newest first and without pages. It only
+has the sessions with some done set of the exercise, and only those sets, also the warm-up ones with their mark. A point of the
+chart can be missing: `best` is `null` if all were warm-up sets, and `volume` if the exercise has no kilos.
+
+**With a bad connection.** Repeating a request is always harmless, so after a failure send **the same one** again:
+
+- `PUT /strength-sessions/{date}` and adding an exercise: if it is already there nothing changes, and the answer is `200`
+  instead of `201`. That is also the answer if another place created the session: `copyFrom` isn't used then, so show what comes.
+- The sets: if they are already saved like that, the answer is `200` also with the old `version`.
+- Removing something that isn't there is a `404`: take it as done.
+
+**What conflicts.** The `version` of an exercise is only of its sets:
+
+- **Different exercises never conflict,** and the order never conflicts with the sets. Their requests can go at the same time.
+- **Two sets of the same exercise** go in the same request, so **save one at a time per exercise**: keep the second tap, and send it
+  when the first answer arrives, with its `version`. If the first one failed, repeat it before sending anything else.
+- **`409` on the sets or when removing an exercise:** it was changed in another place. Load the session, put the user's last change
+  on the sets that come, and offer "Try again". Never send the old list with the new `version`: it would delete the other change.
+  Put the change in the same position. If that set is already like the change, there is nothing to send: it was saved and only
+  its answer was lost. If another place put a different set there, add the user's at the end.
+- **`409` on the order:** an exercise was added or removed in another place. Load the session and let the user move it again. Two orders
+  at once don't conflict: the last one stays.
+- **`409` when deleting the session:** something changed since it was loaded, also a set. Load it and ask again.
+- **Answers can arrive in another order.** The `version` of the session goes up with every change, so ignore an answer with a lower
+  one than the one on the screen, and keep the taps that aren't saved yet.
 
 ## Goals
 

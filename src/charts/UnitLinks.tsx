@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
-import { ParamLinks } from '../charts/ParamLinks.tsx'
+import { ParamLinks } from './ParamLinks.tsx'
 import { t } from '../i18n/t.ts'
-import { readUnit } from './measures.ts'
+import { readUnit } from './unit.ts'
 
 /** The values as a part of the weight, or as an amount, in `?unit=`. */
 export function UnitLinks({ amount }: { amount: string }) {

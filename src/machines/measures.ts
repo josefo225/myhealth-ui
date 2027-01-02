@@ -1,3 +1,5 @@
+import type { UnitChoice } from '../charts/unit.ts'
+import type { ValueLine } from '../charts/valueText.ts'
 import { t, type MessageKey } from '../i18n/t.ts'
 import type { Composition, Part, WHOLE_BODY } from './types.ts'
 import { unitOf } from './values.ts'
@@ -40,23 +42,8 @@ export const MEASURES = [...WHOLE_BODY_MEASURES, ...PART_MEASURES]
 
 export const historyPath = ({ key }: Measure) => `/body/machines/history/${key}`
 
-/** How the values that exist as both are shown, in `?unit=`. */
-export type UnitChoice = 'percent' | 'amount'
-
-export const readUnit = (params: URLSearchParams): UnitChoice =>
-  params.get('unit') === 'amount' ? 'amount' : 'percent'
-
-/** A line of a measure's chart, and its column in the list. */
-export type MeasureLine = {
-  name: string
-  /** For a card, which is narrow. */
-  short: string
-  unit: string
-  read: (composition: Composition) => number | null
-}
-
 /** One line; for a part of the body, its lean mass and its fat. */
-export function linesOf(measure: Measure, choice: UnitChoice): MeasureLine[] {
+export function linesOf(measure: Measure, choice: UnitChoice): ValueLine<{ composition: Composition }>[] {
   if ('part' in measure) {
     const { part } = measure
     const fat = t('machine.value.fatKilos')
@@ -65,13 +52,13 @@ export function linesOf(measure: Measure, choice: UnitChoice): MeasureLine[] {
         name: t('machine.lean'),
         short: t('machine.lean.short'),
         unit: 'kg',
-        read: (composition) => composition[`lean${part}Kilos`],
+        read: ({ composition }) => composition[`lean${part}Kilos`],
       },
       {
         name: fat,
         short: fat,
         unit: 'kg',
-        read: (composition) => composition[`fat${part}Kilos`],
+        read: ({ composition }) => composition[`fat${part}Kilos`],
       },
     ]
   }
@@ -79,7 +66,7 @@ export function linesOf(measure: Measure, choice: UnitChoice): MeasureLine[] {
   const name = t(measure.name)
   return [
     percent && choice === 'percent'
-      ? { name, short: name, unit: '%', read: ({ percents }) => percents[percent] }
-      : { name, short: name, unit: unitOf(amount), read: (composition) => composition[amount] },
+      ? { name, short: name, unit: '%', read: ({ composition }) => composition.percents[percent] }
+      : { name, short: name, unit: unitOf(amount), read: ({ composition }) => composition[amount] },
   ]
 }

@@ -1,10 +1,8 @@
+import { labelWithUnit } from '../charts/valueText.ts'
 import { t } from '../i18n/t.ts'
 import { COMPOSITION_FIELDS, PARTS, WHOLE_BODY, type Composition, type CompositionField } from './types.ts'
 
 const UNITS = { Percent: '%', Kilos: 'kg', Liters: 'L', Kcal: 'kcal' }
-
-/** The decimals of a list, so its numbers line up. Any other value is shown as it came. */
-const DECIMALS: Partial<Record<string, number>> = { '%': 1, kg: 2, L: 2 }
 
 /** '' for a value without a unit, such as a level. */
 export function unitOf(field: CompositionField): string {
@@ -35,26 +33,6 @@ function labelOf(field: CompositionField, partTexts: 'part' | 'leanOf' | 'fatOf'
   const part = PARTS.find((one) => field.includes(one))
   const name = whole ? t(`machine.value.${whole}`) : part ? t(`machine.${partTexts}.${part}`) : field
   return labelWithUnit(name, unitOf(field))
-}
-
-/** "Water (L)". */
-export function labelWithUnit(name: string, unit: string): string {
-  return unit ? `${name} (${unit})` : name
-}
-
-/** '–' without a value: never 0. */
-export function formatValue(value: number | null, unit: string): string {
-  if (value === null) {
-    return '–'
-  }
-  const decimals = DECIMALS[unit]
-  return decimals === undefined ? String(value) : value.toFixed(decimals)
-}
-
-/** "46.20 L". */
-export function formatWithUnit(value: number | null, unit: string): string {
-  const text = formatValue(value, unit)
-  return value === null || !unit ? text : `${text}\u00a0${unit}`
 }
 
 /** The saved values as the form's texts: '' for the missing ones. */

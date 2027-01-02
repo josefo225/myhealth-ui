@@ -23,7 +23,7 @@ test('creates the profile, a weight and a goal, and changes them in the real bac
   await page.getByLabel('Light movement').check()
 
   await save.click()
-  await expect(page.getByText('At most 3 digits before the decimal point and 1 after it.')).toBeVisible()
+  await expect(page.getByText('Maximum digits: 3 before the decimal point and 1 after it.')).toBeVisible()
   await expect(height).toBeFocused()
 
   await height.fill('170,5')
